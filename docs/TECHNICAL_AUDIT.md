@@ -97,7 +97,7 @@ Alle bon-, export-, chat- en profielqueries lopen via `ReceiptController::owned(
 | # | Ernst | Bevinding | Status |
 |---|---|---|---|
 | R1 | H | Afhankelijkheden met bekende kwetsbaarheden (o.a. header-injectie in Symfony Mailer/Mime — relevant nu er mail wordt verstuurd —, host-injectie in de URL-generator, Guzzle host confusion op de OpenAI-client, kritieke `tar` in de buildketen). | Opgelost binnen bestaande versiegrenzen; 0 advisories |
-| R2 | M | Geen CI. | Opgelost: `.github/workflows/ci.yml` (tests, lint, build, secret-scan) — lokaal gesimuleerd op een schone checkout; de eerste echte run gebeurt bij de push |
+| R2 | M | Geen CI. | Opgelost: `.github/workflows/ci.yml` (tests, lint, build, secret-scan) — lokaal gesimuleerd op een schone checkout. De eerste run op GitHub startte niet: het GitHub-account is geblokkeerd door een betalingsprobleem |
 | R3 | M | Dode code: `Auth/RegisterController` (verwees naar `users.name`), `app/Http/Controllers/Kernel.php` (verkeerde namespace, nooit geladen), dubbele `pages/AuthContext.tsx`. | Opgelost: verwijderd |
 | R4 | L | `frontend/.git_disabled/`: een gecommitte kopie van een oude geneste repository (`Bekoo023/smartx`). Geen geheimen. | Opgelost: uit Git, staat in `.gitignore`; de map staat nog lokaal |
 | R5 | L | 2 lintfouten. | Opgelost |
@@ -124,7 +124,8 @@ Deze punten vragen een betaling, account of juridische beslissing. Details en en
 2. **OpenAI-tegoed** aanvullen, een maandbudget met melding bij 80% instellen en één echte bon testen.
 3. **Mailprovider** (bijv. Postmark, Resend of Amazon SES) met een geverifieerd afzenderdomein. Zonder provider worden herstel- en verificatiemails alleen gelogd.
 4. **Privacyverklaring en pilotafspraak** (OpenAI als subverwerker, opslaglocatie, bewaartermijn).
-5. **Vijf pilotgebruikers** werven en hun bank en exportformaat vragen (nodig voor fase 4).
+5. **GitHub-account**: het betalingsprobleem oplossen; tot dan start GitHub Actions geen enkele job.
+6. **Vijf pilotgebruikers** werven en hun bank en exportformaat vragen (nodig voor fase 4).
 
 ## 5. Controlebasis
 

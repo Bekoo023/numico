@@ -28,7 +28,8 @@ Legenda: `[x]` klaar en geverifieerd · `[ ]` open · **(eigenaar)** vraagt een 
 - [x] Tests kunnen nooit een betaalde API aanroepen (`Http::preventStrayRequests` globaal)
 - [x] TypeScript, lint (0 fouten) en productiebuild
 - [x] GitHub Actions: tests, lint, build, secret-scan — lokaal gesimuleerd op schone checkout
-- [ ] GitHub Actions: eerste groene run op GitHub (na de push)
+- [ ] GitHub Actions: eerste groene run op GitHub — **geblokkeerd**: de eerste run (10 dec) startte niet: "account is locked due to a billing issue". Geen codefout; alle drie de jobs slagen op een schone lokale checkout.
+- [ ] **(eigenaar)** Betalingsprobleem van het GitHub-account oplossen (Settings → Billing), daarna de workflow opnieuw starten
 - [x] Geen secrets in de repository of de Git-historie
 - [x] Afhankelijkheden: 0 bekende kwetsbaarheden (composer en npm)
 - [x] `docs/ARCHITECTURE.md`, `docs/AUTOPILOT_ROADMAP.md`, `docs/PROGRESS.md`, `docs/SETUP_AND_SERVICES.md`, `CLAUDE.md`
