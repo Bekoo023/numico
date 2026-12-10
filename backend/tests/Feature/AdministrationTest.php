@@ -162,15 +162,62 @@ class AdministrationTest extends TestCase
         Http::assertSent(fn ($request) => $request['store'] === false && $request['text']['format']['strict'] === true && $request['input'][0]['content'][1]['type'] === 'input_file');
     }
 
-    public function test_provider_failure_preserves_file_and_allows_retry_without_leaking_details(): void
+    public function test_exhausted_quota_keeps_receipt_waiting_and_stops_further_ai_calls(): void
     {
         $user = $this->account();
         Sanctum::actingAs($user);
         $receipt = $this->receipt($user, ['status' => 'uploaded']);
+        $second = $this->receipt($user, ['status' => 'uploaded']);
         Http::fake(['api.openai.com/*' => Http::response(['error' => ['code' => 'credit_balance_exhausted', 'type' => 'insufficient_quota', 'message' => 'sensitive-provider-error']], 429)]);
-        $this->postJson('/api/receipts/'.$receipt->id.'/extract')->assertStatus(503)->assertJsonPath('receipt.status', 'failed')->assertDontSee('sensitive-provider-error');
+        $this->postJson('/api/receipts/'.$receipt->id.'/extract')->assertStatus(503)
+            ->assertJsonPath('receipt.status', 'uploaded')->assertDontSee('sensitive-provider-error');
         Storage::disk('local')->assertExists($receipt->path);
-        $this->assertSame('failed', $receipt->fresh()->status);
+        $this->assertSame('uploaded', $receipt->fresh()->status);
+        $this->assertStringContainsString('tegoed', $receipt->fresh()->error);
+        // Circuit breaker: the next document is not sent to OpenAI at all (no paid, doomed retry).
+        $this->postJson('/api/receipts/'.$second->id.'/extract')->assertStatus(503)->assertJsonPath('receipt.status', 'uploaded');
+        $this->postJson('/api/administration/chat', ['message' => 'Hallo'])->assertStatus(503);
+        Http::assertSentCount(1);
+    }
+
+    public function test_quota_pause_expires_and_ai_works_again(): void
+    {
+        $user = $this->account();
+        Sanctum::actingAs($user);
+        $receipt = $this->receipt($user, ['status' => 'uploaded']);
+        \Illuminate\Support\Facades\Cache::put(\App\Services\AdministrationAi::QUOTA_PAUSE_KEY, true, 60);
+        Http::fake(['api.openai.com/*' => Http::response($this->aiReply(json_encode(['vendor' => 'KPN', 'receipt_date' => '2026-11-01', 'currency' => 'EUR', 'total_cents' => 4840, 'vat_cents' => 840, 'category' => 'Telefonie', 'notes' => null, 'warnings' => []])))]);
+        $this->postJson('/api/receipts/'.$receipt->id.'/extract')->assertStatus(503);
+        Http::assertNothingSent();
+        \Illuminate\Support\Facades\Cache::forget(\App\Services\AdministrationAi::QUOTA_PAUSE_KEY);
+        $this->postJson('/api/receipts/'.$receipt->id.'/extract')->assertOk()->assertJsonPath('receipt.status', 'review')->assertJsonPath('receipt.total_cents', 4840);
+        Http::assertSentCount(1);
+    }
+
+    public function test_temporary_provider_failures_mark_receipt_failed_but_keep_file_for_retry(): void
+    {
+        $user = $this->account();
+        Sanctum::actingAs($user);
+        $receipt = $this->receipt($user, ['status' => 'uploaded']);
+        Http::fake(['api.openai.com/*' => Http::sequence()
+            ->push(['error' => ['code' => 'rate_limit_exceeded', 'message' => 'sensitive-provider-error']], 429)
+            ->push(['error' => ['code' => 'server_error']], 500)
+            ->push($this->aiReply(json_encode(['vendor' => 'Winkel', 'receipt_date' => '2026-11-02', 'currency' => 'EUR', 'total_cents' => 1210, 'vat_cents' => 210, 'category' => 'Kantoor', 'notes' => null, 'warnings' => []])))]);
+        $this->postJson('/api/receipts/'.$receipt->id.'/extract')->assertStatus(503)->assertJsonPath('receipt.status', 'failed')->assertDontSee('sensitive-provider-error');
+        $this->postJson('/api/receipts/'.$receipt->id.'/extract')->assertStatus(503)->assertJsonPath('receipt.status', 'failed');
+        Storage::disk('local')->assertExists($receipt->path);
+        // A temporary failure does not trip the quota circuit breaker: the manual retry goes through.
+        $this->postJson('/api/receipts/'.$receipt->id.'/extract')->assertOk()->assertJsonPath('receipt.status', 'review');
+        Http::assertSentCount(3);
+    }
+
+    public function test_invalid_api_key_keeps_receipt_waiting(): void
+    {
+        $user = $this->account();
+        Sanctum::actingAs($user);
+        $receipt = $this->receipt($user, ['status' => 'uploaded']);
+        Http::fake(['api.openai.com/*' => Http::response(['error' => ['code' => 'invalid_api_key']], 401)]);
+        $this->postJson('/api/receipts/'.$receipt->id.'/extract')->assertStatus(503)->assertJsonPath('receipt.status', 'uploaded');
     }
 
     public function test_confirmation_checks_amounts_and_keeps_credit_notes_signed(): void
