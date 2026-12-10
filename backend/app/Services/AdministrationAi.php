@@ -3,40 +3,47 @@
 namespace App\Services;
 
 use App\Models\Receipt;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use RuntimeException;
 
 class AdministrationAi
 {
+    public const QUOTA_PAUSE_KEY = 'ai:quota-exhausted';
+
+    private const QUOTA_MESSAGE = 'Het AI-tegoed is op. Je document is bewaard en wacht; de beheerder is gewaarschuwd.';
+
     public function respond(array $payload): array
     {
         if (! config('services.openai.key')) {
-            throw new RuntimeException('De AI is nog niet ingesteld. Neem contact op met de beheerder.');
+            throw new AiException(AiException::NOT_CONFIGURED, 'De AI is nog niet ingesteld. Neem contact op met de beheerder.');
+        }
+        // Circuit breaker: once the provider reports an exhausted quota, every further call
+        // would fail the same way. Stop calling until the pause expires.
+        if (Cache::has(self::QUOTA_PAUSE_KEY)) {
+            throw new AiException(AiException::QUOTA, self::QUOTA_MESSAGE);
         }
         try {
             $defaults = ['model' => config('services.openai.model'), 'store' => false, 'max_output_tokens' => 6000];
             if (preg_match('/^gpt-[56]/', $defaults['model'])) {
                 $defaults['reasoning'] = ['effort' => 'low'];
             }
-            $response = Http::withToken(config('services.openai.key'))->connectTimeout(10)->timeout(100)
+            // No automatic retries here: a retry policy belongs to the caller (queue job, phase 1).
+            $response = Http::withToken(config('services.openai.key'))
+                ->connectTimeout(config('numico.ai.connect_timeout'))->timeout(config('numico.ai.timeout'))
                 ->post('https://api.openai.com/v1/responses', array_merge($defaults, $payload));
-        } catch (\Illuminate\Http\Client\ConnectionException $e) {
-            throw new RuntimeException('De AI reageert niet op tijd. Probeer het opnieuw.');
+        } catch (\Illuminate\Http\Client\ConnectionException) {
+            throw new AiException(AiException::TIMEOUT, 'De AI reageert niet op tijd. Probeer het opnieuw.');
         }
         if (! $response->successful()) {
-            $code = $response->json('error.code');
-            throw new RuntimeException(match (true) {
-                in_array($code, ['insufficient_quota', 'credit_balance_exhausted']) || $response->json('error.type') === 'insufficient_quota' => 'Het AI-tegoed is op. Laat de beheerder het OpenAI-tegoed controleren.',
-                $response->status() === 429 => 'De AI is momenteel druk. Probeer het over een minuut opnieuw.',
-                $response->status() === 401 => 'De AI-sleutel is ongeldig. Neem contact op met de beheerder.',
-                default => 'De AI kon deze aanvraag niet verwerken. Probeer het opnieuw of controleer de AI-configuratie.',
-            });
+            throw $this->failure($response);
         }
         $result = $response->json();
         if (($result['status'] ?? '') !== 'completed') {
-            throw new RuntimeException('Het AI-antwoord was onvolledig. Probeer het opnieuw.');
+            throw new AiException(AiException::PROVIDER, 'Het AI-antwoord was onvolledig. Probeer het opnieuw.');
         }
         $text = '';
         $sources = [];
@@ -53,7 +60,7 @@ class AdministrationAi
             }
         }
         if (trim($text) === '') {
-            throw new RuntimeException('De AI kon geen antwoord geven. Probeer een duidelijker document of een andere vraag.');
+            throw new AiException(AiException::INVALID_OUTPUT, 'De AI kon geen antwoord geven. Probeer een duidelijker document of een andere vraag.');
         }
 
         return ['text' => $text, 'sources' => array_values($sources)];
@@ -63,7 +70,7 @@ class AdministrationAi
     {
         $bytes = Storage::disk('local')->get($receipt->path);
         if (! $bytes) {
-            throw new RuntimeException('Het originele bestand is niet beschikbaar.');
+            throw new AiException(AiException::FILE_MISSING, 'Het originele bestand is niet beschikbaar.');
         }
         $uri = 'data:'.$receipt->mime.';base64,'.base64_encode($bytes);
         $file = $receipt->mime === 'application/pdf'
@@ -85,7 +92,7 @@ class AdministrationAi
         ]);
         $data = json_decode($answer['text'], true);
         if (! is_array($data)) {
-            throw new RuntimeException('De uitgelezen gegevens zijn ongeldig. Probeer opnieuw.');
+            throw new AiException(AiException::INVALID_OUTPUT, 'De uitgelezen gegevens zijn ongeldig. Probeer opnieuw.');
         }
         $validator = Validator::make($data, [
             'vendor' => 'present|nullable|string|max:255', 'receipt_date' => 'present|nullable|date_format:Y-m-d',
@@ -95,9 +102,33 @@ class AdministrationAi
             'warnings' => 'present|array', 'warnings.*' => 'string|max:1000',
         ]);
         if ($validator->fails()) {
-            throw new RuntimeException('Niet alle gegevens konden betrouwbaar worden gelezen. Vul de bon handmatig aan.');
+            throw new AiException(AiException::INVALID_OUTPUT, 'Niet alle gegevens konden betrouwbaar worden gelezen. Vul de bon handmatig aan.');
         }
 
         return $validator->validated();
+    }
+
+    private function failure(Response $response): AiException
+    {
+        $code = $response->json('error.code');
+        if (in_array($code, ['insufficient_quota', 'credit_balance_exhausted'], true) || $response->json('error.type') === 'insufficient_quota') {
+            // Warn the administrator once per pause window, not on every request.
+            if (Cache::add(self::QUOTA_PAUSE_KEY, true, now()->addMinutes(config('numico.ai.quota_pause_minutes')))) {
+                Log::critical('OpenAI quota exhausted: AI calls paused.', ['code' => $code, 'pause_minutes' => config('numico.ai.quota_pause_minutes')]);
+            }
+
+            return new AiException(AiException::QUOTA, self::QUOTA_MESSAGE);
+        }
+        if ($response->status() === 401 || $response->status() === 403) {
+            Log::critical('OpenAI rejected the API key.', ['status' => $response->status()]);
+
+            return new AiException(AiException::AUTH, 'De AI-sleutel is ongeldig. Neem contact op met de beheerder.');
+        }
+        if ($response->status() === 429) {
+            return new AiException(AiException::RATE_LIMIT, 'De AI is momenteel druk. Probeer het over een minuut opnieuw.');
+        }
+        Log::warning('OpenAI request failed.', ['status' => $response->status(), 'code' => $code]);
+
+        return new AiException(AiException::PROVIDER, 'De AI kon deze aanvraag niet verwerken. Probeer het opnieuw of controleer de AI-configuratie.');
     }
 }

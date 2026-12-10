@@ -4,11 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Receipt;
 use App\Services\AdministrationAi;
+use App\Services\AiException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
-use RuntimeException;
 
 class ReceiptController extends Controller
 {
@@ -83,9 +83,9 @@ class ReceiptController extends Controller
 
     public function extract(Request $request, int $receipt, AdministrationAi $ai)
     {
-        set_time_limit(120);
+        set_time_limit(config('numico.ai.request_time_limit'));
         $record = self::owned($request)->findOrFail($receipt);
-        $lock = Cache::lock('receipt:'.$record->id, 130);
+        $lock = Cache::lock('receipt:'.$record->id, config('numico.ai.lock_seconds'));
         if (! $lock->get()) {
             return response()->json(['message' => 'Deze bon wordt al verwerkt. Probeer het straks opnieuw.'], 409);
         }
@@ -98,8 +98,10 @@ class ReceiptController extends Controller
                 $data = $ai->extract($record);
                 $record->fill(collect($data)->except('warnings')->all());
                 $record->fill(['status' => 'review', 'extraction' => $data, 'error' => null])->save();
-            } catch (RuntimeException $e) {
-                $record->update(['status' => 'failed', 'error' => $e->getMessage()]);
+            } catch (AiException $e) {
+                // A configuration problem (quota, key) says nothing about the document: keep it waiting
+                // so it can be read once the administrator has fixed the problem.
+                $record->update(['status' => $e->isConfiguration() ? 'uploaded' : 'failed', 'error' => $e->getMessage()]);
 
                 return response()->json(['message' => $e->getMessage(), 'receipt' => $record->fresh()], 503);
             }
@@ -122,7 +124,7 @@ class ReceiptController extends Controller
         if (abs($data['vat_cents']) > abs($data['total_cents']) || ($data['total_cents'] < 0 && $data['vat_cents'] > 0) || ($data['total_cents'] >= 0 && $data['vat_cents'] < 0)) {
             throw ValidationException::withMessages(['vat_cents' => 'Controleer de btw: deze moet bij het totaalbedrag passen.']);
         }
-        $lock = Cache::lock('receipt:'.$record->id, 130);
+        $lock = Cache::lock('receipt:'.$record->id, config('numico.ai.lock_seconds'));
         if (! $lock->get()) {
             return response()->json(['message' => 'Wacht totdat het uitlezen klaar is.'], 409);
         }

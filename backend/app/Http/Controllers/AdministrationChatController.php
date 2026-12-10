@@ -20,9 +20,9 @@ class AdministrationChatController extends Controller
 
     public function store(Request $request, AdministrationAi $ai)
     {
-        set_time_limit(120);
+        set_time_limit(config('numico.ai.request_time_limit'));
         $data = $request->validate(['message' => 'required|string|max:4000', 'from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d|after_or_equal:from']);
-        $lock = Cache::lock('administration-chat:'.$request->user()->id, 130);
+        $lock = Cache::lock('administration-chat:'.$request->user()->id, config('numico.ai.lock_seconds'));
         if (! $lock->get()) {
             return response()->json(['message' => 'Er wordt al een antwoord gemaakt. Wacht even en probeer opnieuw.'], 409);
         }
