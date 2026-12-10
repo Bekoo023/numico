@@ -1,0 +1,111 @@
+# Architectuur
+
+Numico is één Laravel-backend met één React-frontend. Het Autopilot-plan (V2) houdt die stack aan en voegt een **worker** en **scheduler** toe. Dit document beschrijft de huidige situatie (na fase 0) en het doel aan het einde van de 90 dagen.
+
+## 1. Overzicht
+
+```
+                 ┌───────────────────────────┐
+  Browser ──────▶│ Vercel: React/Vite (SPA)  │  mynumico.com
+                 └─────────────┬─────────────┘
+                               │ HTTPS + Bearer-token (Sanctum)
+                               ▼  VITE_API_BASE_URL
+┌──────────────────────────────────────────────────────────────────┐
+│ Eén omgeving (te kiezen in week 1: Laravel Cloud of VPS + Forge) │
+│                                                                  │
+│  Laravel API ──▶ database (receipts, gebruikers, jobs, …)         │
+│      │       ──▶ privéopslag (originele bonnen)                   │
+│      │                                                           │
+│      └─ dispatch ─▶ Worker (queue:work) ──▶ OpenAI Responses API  │  ← fase 1
+│                     Scheduler (schedule:run) — herstel, meldingen │  ← fase 1
+│  Mail ──▶ mailprovider (herstel, verificatie, later inbox)        │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+API, worker en scheduler **moeten** dezelfde database en dezelfde privébestanden kunnen lezen. Vercel kan geen worker of scheduler draaien; alleen de frontend staat daar.
+
+## 2. Backend
+
+| Onderdeel | Bestand | Rol |
+|---|---|---|
+| Routes | `backend/routes/api.php` | Alle endpoints onder `/api`. Publieke accountroutes hebben rate limits; de rest vereist `auth:sanctum`. |
+| Accounts | `AuthController`, `ProfileController` | Registratie, login/logout, wachtwoordherstel, e-mailverificatie, profiel. |
+| Bonnen | `ReceiptController` | Lijst + totalen, upload, uitlezen, bevestigen, download. `owned()` begrenst elke query tot de ingelogde gebruiker. |
+| Export | `ReceiptExportController` | ZIP met `bonnetjes.csv` en originelen; alleen bevestigde bonnen. |
+| Assistent | `AdministrationChatController` | Vragen over eigen gecontroleerde bonnen; fiscale vragen alleen met officiële bron. |
+| AI | `Services/AdministrationAi`, `Services/AiException` | Eén plek voor alle OpenAI-aanroepen, foutclassificatie en de quota-circuit breaker. |
+| Instellingen | `config/numico.php` | Frontend-URL en AI-time-outs. |
+
+### Datamodel (nu)
+
+- `gebruikers` — accounts. **Foreign keys verwijzen naar `gebruikers`, niet naar `users`** (de tabel `users` bestaat wel uit de Laravel-basismigratie, maar wordt niet gebruikt).
+- `receipts` — één rij per bon. Bedragen in **gehele centen**. Statussen: `uploaded` → `processing` → `review` → `confirmed`, of `failed`. Uniek op `(user_id, sha256)`.
+- `administration_messages` — chatgeschiedenis per gebruiker.
+- `personal_access_tokens` — Sanctum, verlopen na `SANCTUM_EXPIRATION` minuten.
+- `password_reset_tokens` — herstel, 60 minuten geldig.
+- `jobs`, `failed_jobs`, `job_batches`, `cache` — klaar voor fase 1.
+
+De migraties voor fase 1–6 (M1–M4) staan in het plan, pagina 5, en in [`AUTOPILOT_ROADMAP.md`](AUTOPILOT_ROADMAP.md). Regels: alleen additief, eerst optionele kolommen, aanvullen in batches, dubbelen controleren vóór een unieke index.
+
+### Statussen en wie ze zet
+
+| Status | Betekenis | Gezet door |
+|---|---|---|
+| `uploaded` | Bestand bewaard, nog niet (succesvol) uitgelezen. **Ook:** wachtend na een configuratiefout (AI-tegoed op, ongeldige sleutel). | upload, AI-configuratiefout |
+| `processing` | Wordt uitgelezen. | extract |
+| `review` | Voorstel klaar; gebruiker moet controleren. | extract |
+| `confirmed` | Door de gebruiker bevestigd; telt mee in totalen en export. | `PATCH /receipts/{id}` |
+| `failed` | Uitlezen mislukt door het document of een tijdelijke storing. Handmatig invullen of opnieuw proberen. | extract |
+
+## 3. AI-foutafhandeling
+
+`AdministrationAi::respond()` gooit altijd een `AiException` met een `reason`:
+
+| reason | Tijdelijk? | Configuratie? | Gevolg voor de bon |
+|---|---|---|---|
+| `rate_limit`, `timeout`, `provider` | ja | nee | `failed`; opnieuw proberen mag |
+| `quota` | **nee** | ja | blijft `uploaded`; **circuit breaker**: 15 min geen enkele OpenAI-aanroep (`AI_QUOTA_PAUSE_MINUTES`), één `Log::critical` |
+| `auth`, `not_configured` | nee | ja | blijft `uploaded`; `Log::critical` bij `auth` |
+| `invalid_output`, `file_missing` | nee | nee | `failed` |
+
+`respond()` doet zelf **geen** retries. In fase 1 bepaalt de job het beleid: maximaal drie pogingen met oplopende wachttijd, en alleen als `isTemporary()` waar is.
+
+De gebruiker ziet nooit providerdetails; meldingen zijn vaste Nederlandse teksten.
+
+## 4. Time-outs
+
+Deze waarden horen bij elkaar. Pas ze samen aan, na een meting van de echte looptijd.
+
+| Waarde | Instelling | Standaard | Moet zijn |
+|---|---|---|---|
+| OpenAI-client | `OPENAI_TIMEOUT` | 100 s | kleinste |
+| PHP-limiet per verzoek / job-timeout | `AI_REQUEST_TIME_LIMIT` | 120 s | > client |
+| Queue `retry_after` | `DB_QUEUE_RETRY_AFTER` | 150 s | > job-timeout, anders draait een job dubbel |
+| Lock per bon / chat | `AI_LOCK_SECONDS` | 180 s | > retry_after |
+
+## 5. Frontend
+
+- `src/components/administration/api.ts` — **enige** bron voor `API_BASE` en `MIN_PASSWORD_LENGTH`, plus `useAdministrationApi()` (zet de token, vangt 401 af, vertaalt fouten).
+- `src/context/AuthContext.tsx` — sessie (gebruiker + token in `localStorage`).
+- Pagina's in `src/pages`, dashboardonderdelen in `src/components/administration`.
+- Stijl: `index.css` (basis) en `premium.css` / `dashboard-premium.css` (donker premiumthema). Nieuwe schermen hergebruiken bestaande klassen (`auth-card`, `auth-form`, `dash-card`, `admin-notice`, `admin-warning`).
+- Vercel serveert de SPA; elke directe route moet in `vercel.json` staan.
+
+## 6. Beveiliging
+
+- Elke query op gebruikersdata loopt via de eigenaar (`user_id`); getest met een toegangsmatrix.
+- Bestanden op de private disk, download met `nosniff` en `no-store`.
+- Rate limits op login, registratie, herstel, upload, uitlezen, export en chat.
+- Documenttekst, leveranciersnamen en chatgeschiedenis zijn onbetrouwbare invoer voor de AI.
+- Wachtwoordherstel onthult niet of een adres bestaat en trekt alle tokens in.
+- CI blokkeert getrackte `.env`-bestanden en sleutelpatronen; tests kunnen geen echte HTTP-aanroep doen.
+
+## 7. Doelarchitectuur (dag 90)
+
+Uit het plan, pagina 4. De verwerking van een document:
+
+1. **Invoer** — React en (fase 6) de mailwebhook gebruiken één `IntakeService`: eigenaar, bestandstype, omvang en SHA-256 controleren, origineel privé opslaan, bon als `uploaded`.
+2. **Wachtrij** — `ExtractReceipt` na de databasecommit. De worker claimt de juiste versie, zet `processing`, roept `AdministrationAi` aan, bewaart het ruwe voorstel. Geen open transactie tijdens AI.
+3. **Beslissing** — `ValidateReceipt`, `SuggestMatch`, `EvaluateRule`. Ontbrekende gegevens → `review`; technische uitval na retries → `failed`.
+4. **Bevestiging** — `ConfirmReceipt` voor mens én automatisering: zelfde validatie, versie- en eigenaarcontrole, één transactie.
+5. **Herstel** — de scheduler zoekt achtergebleven uploads en verlopen claims; een oude taak overschrijft nooit een nieuwere correctie.
