@@ -1,7 +1,8 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { API_BASE } from "./administration/api";
 export function Brand() {
   return <Link to="/" className="brand" aria-label="Numico home"><span className="brand-icon">n<span>·</span></span>numico<span className="brand-period">.</span></Link>;
 }
@@ -12,7 +13,7 @@ export default function Header() {
   const navigate = useNavigate();
   async function signOut() {
     setBusy(true);
-    try { await apiFetch(`${import.meta.env.VITE_API_BASE_URL || "https://backend.test"}/api/logout`, { method: "POST" }); }
+    try { await apiFetch(`${API_BASE}/api/logout`, { method: "POST" }); }
     catch { /* Local sign-out remains available offline. */ }
     finally { logout(); setBusy(false); setOpen(false); navigate("/login"); }
   }

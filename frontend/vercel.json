@@ -4,6 +4,8 @@
     { "source": "/pricing", "destination": "/index.html" },
     { "source": "/register", "destination": "/index.html" },
     { "source": "/login", "destination": "/index.html" },
+    { "source": "/wachtwoord-vergeten", "destination": "/index.html" },
+    { "source": "/wachtwoord-herstellen", "destination": "/index.html" },
     { "source": "/dashboard/:path*", "destination": "/index.html" }
   ]
 }

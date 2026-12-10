@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Building2, ShieldCheck, UserRound } from "lucide-react";
 import { errorMessage, jsonRequest, useAdministrationApi } from "./api";
 
-export type AccountProfile = { id: number; voornaam: string; achternaam: string; email: string; bedrijfsnaam?: string | null; kvk_nummer?: string | null; aantal_werknemers?: number | null };
+export type AccountProfile = { id: number; voornaam: string; achternaam: string; email: string; email_verified_at?: string | null; bedrijfsnaam?: string | null; kvk_nummer?: string | null; aantal_werknemers?: number | null };
 
 export default function AccountSettings({ profile, onSaved }: { profile: AccountProfile; onSaved: (profile: AccountProfile) => void }) {
   const api = useAdministrationApi();
@@ -18,7 +18,7 @@ export default function AccountSettings({ profile, onSaved }: { profile: Account
     setBusy(true); setError(""); setNotice("");
     try {
       const response = await api("/user", jsonRequest("PATCH", { ...form, bedrijfsnaam: form.bedrijfsnaam || null, kvk_nummer: form.kvk_nummer || null, aantal_werknemers: form.aantal_werknemers === "" ? null : Number(form.aantal_werknemers) }));
-      const result = await response.json(); onSaved(result.user); setForm({ ...form, email: result.user.email }); setNotice("Je gegevens zijn opgeslagen.");
+      const result = await response.json(); onSaved(result.user); setForm({ ...form, email: result.user.email }); setNotice(result.message || "Je gegevens zijn opgeslagen.");
     } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); }
   }}><fieldset disabled={busy} className="account-sections">
     <section className="dash-card"><div className="account-section-title"><UserRound size={20} /><h2>Persoonlijke gegevens</h2></div><div className="account-fields"><div className="admin-form-row">{field("voornaam", "Voornaam", "text", true)}{field("achternaam", "Achternaam", "text", true)}</div>{field("email", "E-mailadres", "email", true)}</div></section>

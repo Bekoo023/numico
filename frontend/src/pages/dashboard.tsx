@@ -11,9 +11,10 @@ import "./dashboard-pages.css";
 import "./workspace.css";
 import AccountSettings from "../components/administration/AccountSettings";
 import PeriodFilter from "../components/administration/PeriodFilter";
+import VerificationNotice from "../components/administration/VerificationNotice";
 
 
-type Profile = { id: number; voornaam: string; achternaam: string; email: string; bedrijfsnaam?: string | null; kvk_nummer?: string | null; aantal_werknemers?: number | null };
+type Profile = { id: number; voornaam: string; achternaam: string; email: string; email_verified_at?: string | null; bedrijfsnaam?: string | null; kvk_nummer?: string | null; aantal_werknemers?: number | null };
 type DashboardContext = { updateProfile: (profile: Profile) => void; refresh: number; profile: Profile | null; name: string; email: string; loggingOut: boolean; signOut: () => Promise<void> };
 const navigation = [
   { to: "/dashboard", label: "Overzicht", icon: LayoutDashboard },
@@ -93,6 +94,7 @@ export default function Dashboard() {
       <div className="dash-content">
         <section className="dash-heading"><div><h1>{pathname.endsWith("/assistent") ? "Numico Assistent" : title}</h1><p>{pathname.endsWith("/assistent") ? "Stel een vraag over je administratie." : pathname.endsWith("/upload") ? "Van bon naar administratie, in een paar stappen." : pathname.endsWith("/account") ? "Je persoonlijke gegevens en bedrijfsprofiel." : pathname.endsWith("/bonnetjes") ? "Al je bonnen, netjes op één plek." : "Je administratie in één oogopslag."}</p></div><div className="dash-heading-actions">{!pathname.endsWith("/upload") && <Link to="/dashboard/upload" className="dash-button admin-primary"><Upload size={16} />Nieuwe bon</Link>}<button className="dash-button" onClick={() => setRefresh(value => value + 1)} disabled={loading} aria-label="Vernieuwen"><RefreshCw size={16} className={loading ? "dash-spin" : ""} /><span>Vernieuwen</span></button></div></section>
         {error && <p className="admin-warning" role="alert">{error} <button onClick={() => setRefresh(value => value + 1)}>Opnieuw proberen</button></p>}
+        {profile && <VerificationNotice key={profile.email} verified={Boolean(profile.email_verified_at)} email={profile.email} />}
         <Outlet context={{ updateProfile: value => { setProfile(value); setUser(value); }, refresh, profile, name, email, loggingOut, signOut } satisfies DashboardContext} />
       </div>
     </main>
