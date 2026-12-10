@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
@@ -10,6 +10,13 @@ type FieldName = keyof typeof initialForm;
 export default function Register() {
   const [form, setForm] = useState(initialForm);
   const [step, setStep] = useState(1);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(step);
+  useEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+    stepHeading.current?.focus();
+  }, [step]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
@@ -55,7 +62,7 @@ export default function Register() {
     finally { setLoading(false); }
   }
   const field = (name: FieldName, label: string, type = "text", required = false, autoComplete?: string) => <div><label htmlFor={name}>{label}</label><input id={name} name={name} type={type} value={form[name]} onChange={e => update(name, e.target.value)} required={required} autoComplete={autoComplete} min={name === "leeftijd" ? 16 : name === "aantal_werknemers" ? 0 : undefined} max={name === "leeftijd" ? 120 : undefined} minLength={name.startsWith("password") ? 6 : undefined} inputMode={name === "kvk_nummer" ? "numeric" : undefined} maxLength={name === "kvk_nummer" ? 8 : undefined} aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `${name}-error` : undefined} />{errors[name] && <span id={`${name}-error`} className="field-error">{errors[name][0]}</span>}</div>;
-  return <section className="auth-page container"><AuthIntro register /><div className="auth-card"><div className="auth-steps" aria-label={`Stap ${step} van 3`}>{["Jouw account", "Je bedrijf", "Controle"].map((label, i) => <span className={step >= i + 1 ? "active" : ""} aria-current={step === i + 1 ? "step" : undefined} key={label}>{i + 1}. {label}</span>)}</div><h2>{step === 1 ? "Maak ruimte voor overzicht" : step === 2 ? "Vertel over je bedrijf" : "Klaar voor de start?"}</h2><p>{step === 1 ? "Maak je persoonlijke account aan." : step === 2 ? "Deze gegevens zijn optioneel. Je kunt ook direct verder." : "Controleer je gegevens en maak je account aan."}{selectedPlan && <> Je bekijkt het {selectedPlan}-plan.</>}</p>
+  return <section className="auth-page container"><AuthIntro register /><div className="auth-card"><div className="auth-steps" aria-label={`Stap ${step} van 3`}>{["Jouw account", "Je bedrijf", "Controle"].map((label, i) => <span className={step >= i + 1 ? "active" : ""} aria-current={step === i + 1 ? "step" : undefined} key={label}>{i + 1}. {label}</span>)}</div><h2 ref={stepHeading} tabIndex={-1}>{step === 1 ? "Maak ruimte voor overzicht" : step === 2 ? "Vertel over je bedrijf" : "Klaar voor de start?"}</h2><p>{step === 1 ? "Maak je persoonlijke account aan." : step === 2 ? "Deze gegevens zijn optioneel. Je kunt ook direct verder." : "Controleer je gegevens en maak je account aan."}{selectedPlan && <> Je bekijkt het {selectedPlan}-plan.</>}</p>
     <form className="auth-form" onSubmit={handleSubmit} aria-busy={loading}>{error && <div className="auth-error" role="alert">{error}</div>}
     {step === 1 && <><div className="form-row">{field("voornaam", "Voornaam *", "text", true, "given-name")}{field("achternaam", "Achternaam *", "text", true, "family-name")}</div>{field("email", "E-mailadres *", "email", true, "email")}{field("password", "Wachtwoord * · minimaal 6 tekens", "password", true, "new-password")}{field("password_confirmation", "Herhaal wachtwoord *", "password", true, "new-password")}<div className="form-row"><label htmlFor="aanhef">Aanhef<select id="aanhef" value={form.aanhef} onChange={e => update("aanhef", e.target.value)}><option value="meneer">Meneer</option><option value="mevrouw">Mevrouw</option></select></label>{field("leeftijd", "Leeftijd · optioneel", "number")}</div></>}
     {step === 2 && <>{field("bedrijfsnaam", "Bedrijfsnaam", "text", false, "organization")}{field("kvk_nummer", "KVK-nummer · 8 cijfers")}{field("aantal_werknemers", "Aantal werknemers", "number")}</>}
