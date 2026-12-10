@@ -23,6 +23,7 @@ class ReceiptController extends Controller
             'search' => 'nullable|string|max:255', 'status' => 'nullable|in:uploaded,processing,review,confirmed,failed',
             'from' => 'nullable|date_format:Y-m-d', 'to' => 'nullable|date_format:Y-m-d|after_or_equal:from',
             'page' => 'nullable|integer|min:1',
+            'attention' => 'nullable|boolean', 'undated' => 'nullable|boolean',
         ]);
         $base = self::owned($request)
             ->when($filters['from'] ?? null, fn ($q, $v) => $q->whereDate('receipt_date', '>=', $v))
@@ -37,6 +38,8 @@ class ReceiptController extends Controller
             'undated' => self::owned($request)->whereNull('receipt_date')->count(),
         ];
         $receipts = $base
+            ->when($filters['attention'] ?? false, fn ($q) => $q->where('status', '!=', 'confirmed'))
+            ->when($filters['undated'] ?? false, fn ($q) => $q->whereNull('receipt_date'))
             ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
             ->when($filters['search'] ?? null, fn ($q, $v) => $q->where(function ($q) use ($v) {
                 $q->where('vendor', 'like', '%'.$v.'%')->orWhere('original_name', 'like', '%'.$v.'%');

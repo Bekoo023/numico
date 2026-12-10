@@ -3,12 +3,17 @@ import { Camera, Download, CheckCheck, ChevronLeft, ChevronRight, FileText, Rece
 import { errorMessage, money, statusLabels, useAdministrationApi } from "./api";
 import type { Receipt, ReceiptResponse } from "./api";
 import ReceiptEditor from "./ReceiptEditor";
-import AdministrationProgress from "./AdministrationProgress";
-import { Link } from "react-router-dom";
+import PeriodFilter from "./PeriodFilter";
+import OverviewActivity from "./OverviewActivity";
+import ReceiptStatus from "./ReceiptStatus";
+import { Link, useSearchParams } from "react-router-dom";
 import "./administration.css";
 
 export default function Administration({ refresh, view }: { refresh: number; view: "overview" | "upload" | "receipts" }) {
   const api = useAdministrationApi();
+  const [routeParams] = useSearchParams();
+  const [attention, setAttention] = useState(routeParams.get("attention") === "1");
+  const [undated, setUndated] = useState(routeParams.get("undated") === "1");
   const [data, setData] = useState<ReceiptResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -18,10 +23,11 @@ export default function Administration({ refresh, view }: { refresh: number; vie
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [from, setFrom] = useState(routeParams.get("from") || "");
+  const [to, setTo] = useState(routeParams.get("to") || "");
   const [uploading, setUploading] = useState(false);
   const [uploadStatus, setUploadStatus] = useState("");
+  const [uploadStep, setUploadStep] = useState(0);
   const [selected, setSelected] = useState<Receipt | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
@@ -57,13 +63,15 @@ export default function Administration({ refresh, view }: { refresh: number; vie
     const params = new URLSearchParams({ page: String(page), search: query, status });
     if (from) params.set("from", from);
     if (to) params.set("to", to);
+    if (attention) params.set("attention", "1");
+    if (undated) params.set("undated", "1");
     setLoading(true); setError("");
     void api(`/receipts?${params}`, { signal: controller.signal }).then(response => response.json()).then(result => {
       if (!controller.signal.aborted) setData(result);
     }).catch(error => { if (!controller.signal.aborted) setError(errorMessage(error)); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [api, page, query, status, from, to, revision, refresh, invalidDates]);
+  }, [api, page, query, status, from, to, revision, refresh, invalidDates, attention, undated]);
 
   async function extract(receipt: Receipt) {
     try {
@@ -76,56 +84,58 @@ export default function Administration({ refresh, view }: { refresh: number; vie
     if (!file || uploading) return;
     if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type)) { setNotice("Kies een JPG, PNG, WebP of PDF."); return; }
     if (file.size > uploadLimit) { setNotice(`Je bestand mag op deze server maximaal ${uploadLimitLabel} MB zijn.`); return; }
-    setUploading(true); setNotice(""); setUploadStatus("Bonnetje veilig opslaan…");
+    setUploading(true); setUploadStep(1); setNotice(""); setUploadStatus("Bonnetje veilig opslaan…");
     try {
       const body = new FormData(); body.append("file", file);
       const response = await api("/receipts", { method: "POST", body });
       const result = await response.json();
       reload();
-      if (result.duplicate) { setNotice("Dit bestand staat al in je administratie. De bestaande bon is geopend."); setSelected(result.receipt); }
+      if (result.duplicate) { setUploadStep(0); setNotice("Dit bestand staat al in je administratie. De bestaande bon is geopend."); setSelected(result.receipt); }
       else {
-        setUploadStatus("Leverancier, datum, bedragen en btw worden uitgelezen…");
-        try { await extract(result.receipt); setNotice("Je bon is uitgelezen. Controleer de gegevens en sla ze op."); }
-        catch (error) { setNotice(`${errorMessage(error)} Je bon is bewaard. Je kunt later opnieuw uitlezen of de bedragen handmatig invullen.`); setSelected(result.receipt); }
+        setUploadStep(2); setUploadStatus("Leverancier, datum, bedragen en btw worden uitgelezen…");
+        try { await extract(result.receipt); setUploadStep(3); setNotice("Je bon is uitgelezen. Controleer de gegevens en sla ze op."); }
+        catch (error) { setUploadStep(0); setNotice(`${errorMessage(error)} Je bon is bewaard. Je kunt later opnieuw uitlezen of de bedragen handmatig invullen.`); setSelected(result.receipt); }
       }
-    } catch (error) { setNotice(errorMessage(error)); }
+    } catch (error) { setUploadStep(0); setNotice(errorMessage(error)); }
     finally { setUploading(false); setUploadStatus(""); if (input.current) input.current.value = ""; if (camera.current) camera.current.value = ""; }
   }
+  const receiptLink = `/dashboard/bonnetjes?${new URLSearchParams({ ...(from ? { from } : {}), ...(to ? { to } : {}) })}`;
   const summary = data?.summary;
   const euro = summary?.currencies.find(item => item.currency === "EUR");
   const stale = loading || Boolean(error) || invalidDates;
   const value = (n: string | number | undefined) => !data ? (loading ? "…" : "—") : n;
 
   return <>
-    {view !== "upload" && <div className="admin-period"><div><span className="dash-eyebrow">PERIODE</span></div><div className="admin-period-fields"><label>Van<input type="date" value={from} onChange={e => { setFrom(e.target.value); setPage(1); }} /></label><label>Tot en met<input type="date" value={to} min={from || undefined} onChange={e => { setTo(e.target.value); setPage(1); }} /></label>{(from || to) && <button className="dash-button" onClick={() => { setFrom(""); setTo(""); setPage(1); }}>Alles</button>}</div></div>}
-    {view !== "upload" && <div className="admin-export"><div><strong>Export voor je boekhouder</strong><p>CSV en originele bestanden van alle gecontroleerde bonnen in de gekozen periode. Zoek- en statusfilters gelden niet voor de export.</p></div><button className="dash-button" disabled={exporting || invalidDates || loading || !data?.summary.confirmed} onClick={() => void exportReceipts()}><Download size={17} />{exporting ? "Export maken…" : "Download ZIP"}</button></div>}
+    {view !== "upload" && <div className="workspace-toolbar"><PeriodFilter from={from} to={to} onChange={(start, end) => { setFrom(start); setTo(end); setPage(1); }} /><button className="dash-button" title="Exporteer gecontroleerde bonnen in deze periode, inclusief CSV en originele bestanden. Zoek- en statusfilters gelden niet." disabled={exporting || invalidDates || loading || !data?.summary.confirmed} onClick={() => void exportReceipts()}><Download size={16} />{exporting ? "Export maken…" : "Exporteren"}</button></div>}
     {invalidDates && <p className="admin-warning" role="alert">De einddatum moet op of na de begindatum liggen. Je ziet nog de vorige gegevens.</p>}
     {error && <p className="admin-warning" role="alert">{error} {data && "Je ziet de laatst opgehaalde gegevens."} <button onClick={reload}>Opnieuw proberen</button></p>}
     {view === "overview" && <><section className={`dash-stats ${stale ? "admin-is-loading" : ""}`} aria-label="Administratiecijfers" aria-busy={loading}>
       <article className="dash-stat dash-stat-featured"><div className="dash-stat-top"><span>Uitgaven inclusief btw</span><span className="dash-icon"><Wallet size={20} /></span></div><strong className="dash-stat-value admin-money">{value(money(euro?.total_cents ?? 0))}</strong><div className="dash-stat-foot">Gecontroleerde bonnen · EUR</div></article>
       <article className="dash-stat"><div className="dash-stat-top"><span>Btw op je bonnen</span><span className="dash-icon mint"><ReceiptText size={20} /></span></div><strong className="dash-stat-value admin-money">{value(money(euro?.vat_cents ?? 0))}</strong><div className="dash-stat-foot">Vermelde btw · niet automatisch aftrekbaar</div></article>
       <article className="dash-stat"><div className="dash-stat-top"><span>Bonnetjes</span><span className="dash-icon lavender"><FileText size={20} /></span></div><strong className="dash-stat-value">{value(summary?.count)}</strong><div className="dash-stat-foot">{summary?.confirmed ?? "—"} gecontroleerd in deze periode</div></article>
-      <article className="dash-stat"><div className="dash-stat-top"><span>Nog controleren</span><span className="dash-icon peach"><CheckCheck size={20} /></span></div><strong className="dash-stat-value">{value(summary?.pending)}</strong><div className="dash-stat-foot"><Link to="/dashboard/bonnetjes">Bekijk bonnetjes →</Link></div></article>
+      <article className="dash-stat"><div className="dash-stat-top"><span>Nog controleren</span><span className="dash-icon peach"><CheckCheck size={20} /></span></div><strong className="dash-stat-value">{value(summary?.pending)}</strong><div className="dash-stat-foot"><Link to={`${receiptLink}&attention=1`}>Bekijk bonnetjes →</Link></div></article>
     </section>
     {summary?.currencies.filter(item => item.currency !== "EUR").map(item => <p className="admin-currency-note" key={item.currency}>{item.currency}: {money(item.total_cents, item.currency)} uitgaven · {money(item.vat_cents, item.currency)} btw. Apart gehouden van je eurototalen.</p>)}
     {(from || to) && !!summary?.undated && <p className="admin-currency-note">{summary.undated} bon(nen) zonder datum vallen buiten het periodefilter. Kies ‘Alles’ om ze te controleren.</p>}
 
     </>}
-    {view === "upload" && <section className="admin-upload dash-card" id="upload" onDragOver={e => { e.preventDefault(); setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={e => { e.preventDefault(); setDragging(false); void upload(e.dataTransfer.files[0]); }} data-dragging={dragging}>
+    {view === "upload" && <section className="admin-upload dash-card" id="upload" onDragOver={e => { e.preventDefault(); setDragging(true); }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }} onDrop={e => { e.preventDefault(); setDragging(false); void upload(e.dataTransfer.files[0]); }} data-dragging={dragging}>
       <span className="admin-upload-icon"><Upload size={27} /></span><div><h2>{uploading ? "Je bonnetje wordt verwerkt" : "Upload een bon"}</h2><p>{uploading ? uploadStatus : "Sleep een bon hierheen of kies een bestand."}</p><span>JPG, PNG, WebP of PDF · maximaal {uploadLimitLabel} MB · één bon per bestand</span></div><button className="dash-button admin-primary" onClick={() => input.current?.click()} disabled={uploading}><Upload size={16} />{uploading ? "Bezig…" : "Bonnetje uploaden"}</button><input className="admin-sr-only" type="file" tabIndex={-1} ref={input} accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Bonnetje kiezen" onChange={e => void upload(e.target.files?.[0])} />
       <button className="dash-button" onClick={() => camera.current?.click()} disabled={uploading}><Camera size={18} />Foto maken</button>
       <input className="admin-sr-only" type="file" tabIndex={-1} ref={camera} accept="image/jpeg,image/png,image/webp" capture="environment" aria-label="Foto van je bon maken" onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; void upload(file); }} />
-      <p className="admin-upload-privacy">Op je telefoon opent Foto maken de camera als je browser dit ondersteunt. Je kunt ook een bestaande foto kiezen. Gegevens worden automatisch uitgelezen; controleer ze voordat je opslaat.</p>
+      <p className="admin-upload-privacy">Controleer de uitgelezen gegevens voordat je de bon opslaat.</p>
     </section>
     }
-    {view === "overview" && <div className="admin-overview-grid"><AdministrationProgress summary={summary} loading={loading} stale={stale} /><section className="dash-card dash-shortcuts"><h2>Snel naar</h2><Link to="/dashboard/upload"><Upload size={20} /><div><strong>Bon uploaden</strong><span>Voeg een foto of PDF toe</span></div><span>↗</span></Link><Link to="/dashboard/bonnetjes"><ReceiptText size={20} /><div><strong>Bonnetjes</strong><span>Bekijk en controleer je bonnen</span></div><span>↗</span></Link></section></div>}
+    {view === "overview" && <OverviewActivity data={data} loading={loading} unavailable={Boolean(error) || invalidDates} from={from} to={to} onOpen={setSelected} />}
+    {view === "upload" && uploadStep > 0 && <ol className="upload-steps" aria-label="Uploadvoortgang" aria-live="polite">{["Bestand ontvangen", "Gegevens uitlezen", "Klaar voor controle"].map((label, index) => <li key={label} className={uploadStep > index + 1 || uploadStep === 3 ? "is-complete" : uploadStep === index + 1 ? "is-current" : ""}><span>{uploadStep > index + 1 || uploadStep === 3 ? "✓" : index + 1}</span>{index === 0 && uploadStep === 1 ? "Bestand versturen…" : label}</li>)}</ol>}
     {notice && <p className="admin-notice" role="status">{notice}</p>}
 
     {view === "receipts" && <section className="dash-card admin-receipts" id="receipts"><div className="dash-section-heading"><div><h2>Bonnetjes</h2></div><span className="dash-tag">{data?.receipts.total ?? "—"} resultaten</span></div>
       <div className="admin-toolbar"><label className="admin-search"><Search size={16} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Zoek leverancier of bestandsnaam…" aria-label="Bonnetjes zoeken" maxLength={255} /></label><label><span className="admin-sr-only">Status filteren</span><select aria-label="Status filteren" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">Alle statussen</option>{Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label></div>
-      <div className="admin-table-wrap" aria-busy={loading} tabIndex={0} role="region" aria-label="Bonnetjes, horizontaal schuiven voor meer kolommen"><table className="admin-table"><thead><tr><th>Bon / leverancier</th><th>Datum</th><th>Totaal</th><th>Btw</th><th>Status</th><th><span className="admin-sr-only">Acties</span></th></tr></thead><tbody>
-        {data?.receipts.data.map(receipt => <tr key={receipt.id}><td><strong>{receipt.vendor || receipt.original_name}</strong><span>#{receipt.id} · {receipt.category || "Nog geen categorie"}</span></td><td data-label="Datum">{receipt.receipt_date ? new Date(`${receipt.receipt_date.slice(0, 10)}T12:00:00`).toLocaleDateString("nl-NL") : "—"}</td><td data-label="Totaal">{receipt.currency ? money(receipt.total_cents, receipt.currency) : "—"}</td><td data-label="Btw">{receipt.currency ? money(receipt.vat_cents, receipt.currency) : "—"}</td><td data-label="Status"><span className={`admin-status ${receipt.status}`}>{statusLabels[receipt.status]}</span></td><td><button className="admin-text-button" onClick={() => setSelected(receipt)}>{receipt.status === "confirmed" ? "Bekijken" : "Controleren"}</button></td></tr>)}
-        {(!data || !data.receipts.data.length) && <tr><td colSpan={6}><div className="admin-empty"><ReceiptText size={30} /><h3>{loading ? "Bonnetjes ophalen…" : error ? "Bonnetjes niet beschikbaar" : query || status || from || to ? "Geen bonnetjes voor deze selectie" : "Nog geen bonnetjes"}</h3><p>{query || status || from || to ? "Pas je zoekopdracht of filters aan." : "Upload je eerste bon om te beginnen."}</p></div></td></tr>}
+      {(attention || undated) && <div className="active-filters">{attention && <button className="dash-button" onClick={() => { setAttention(false); setPage(1); }}>Nog controleren ×</button>}{undated && <button className="dash-button" onClick={() => { setUndated(false); setPage(1); }}>Zonder datum ×</button>}</div>}
+      <div className="admin-table-wrap" aria-busy={loading} tabIndex={0} role="region" aria-label="Bonnetjes, horizontaal schuiven voor meer kolommen"><table className="admin-table"><thead><tr><th>Leverancier</th><th>Datum</th><th>Bedrag</th><th>Btw</th><th>Status</th><th><span className="admin-sr-only">Acties</span></th></tr></thead><tbody>
+        {data?.receipts.data.map(receipt => <tr key={receipt.id}><td><button className="receipt-vendor-button" onClick={() => setSelected(receipt)}>{receipt.vendor || receipt.original_name}</button><span>#{receipt.id} · {receipt.category || "Nog geen categorie"}</span></td><td data-label="Datum">{receipt.receipt_date ? new Date(`${receipt.receipt_date.slice(0, 10)}T12:00:00`).toLocaleDateString("nl-NL") : "—"}</td><td data-label="Totaal">{receipt.currency ? money(receipt.total_cents, receipt.currency) : "—"}</td><td data-label="Btw">{receipt.currency ? money(receipt.vat_cents, receipt.currency) : "—"}</td><td data-label="Status"><ReceiptStatus status={receipt.status} /></td><td><button className="admin-text-button" onClick={() => setSelected(receipt)}>{receipt.status === "confirmed" ? "Bekijken" : "Controleren"}</button></td></tr>)}
+        {(!data || !data.receipts.data.length) && <tr><td colSpan={6}><div className="admin-empty"><ReceiptText size={30} /><h3>{loading ? "Bonnetjes ophalen…" : error ? "Bonnetjes niet beschikbaar" : query || status || from || to || attention || undated ? "Geen bonnetjes voor deze selectie" : "Nog geen bonnetjes"}</h3><p>{query || status || from || to || attention || undated ? "Pas je zoekopdracht of filters aan." : "Upload je eerste bon om te beginnen."}</p></div></td></tr>}
       </tbody></table></div>
       <div className="admin-pagination"><span>Pagina {data?.receipts.current_page ?? 1} van {data?.receipts.last_page ?? 1}{loading ? " · bijwerken…" : ""}</span><div><button className="dash-button" aria-label="Vorige pagina" disabled={page <= 1 || loading} onClick={() => setPage(value => value - 1)}><ChevronLeft size={16} /></button><button className="dash-button" aria-label="Volgende pagina" disabled={!data || page >= data.receipts.last_page || loading} onClick={() => setPage(value => value + 1)}><ChevronRight size={16} /></button></div></div>
     </section>

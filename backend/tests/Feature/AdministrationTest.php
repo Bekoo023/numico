@@ -58,6 +58,26 @@ class AdministrationTest extends TestCase
         $this->postJson('/api/administration/chat', ['message' => 'Hallo'])->assertUnauthorized();
     }
 
+    public function test_attention_filters_are_owned_paginated_and_preserve_period_totals(): void
+    {
+        $user = $this->account();
+        Sanctum::actingAs($user);
+        $this->receipt($user);
+        for ($i = 0; $i < 13; $i++) {
+            $this->receipt($user, ['status' => 'review']);
+        }
+        $undated = $this->receipt($user, ['receipt_date' => null, 'status' => 'failed']);
+        $this->receipt($this->account('other@example.test'), ['receipt_date' => null, 'status' => 'review']);
+        $this->getJson('/api/receipts?attention=1&from=2026-10-01&to=2026-10-31')
+            ->assertOk()->assertJsonPath('receipts.total', 13)->assertJsonCount(12, 'receipts.data')
+            ->assertJsonPath('summary.count', 14)->assertJsonPath('summary.confirmed', 1);
+        $this->getJson('/api/receipts?attention=1&from=2026-10-01&to=2026-10-31&page=2')
+            ->assertOk()->assertJsonCount(1, 'receipts.data');
+        $this->getJson('/api/receipts?undated=1')->assertOk()
+            ->assertJsonPath('receipts.total', 1)->assertJsonPath('receipts.data.0.id', $undated->id);
+        $this->getJson('/api/receipts?attention=invalid')->assertUnprocessable();
+    }
+
     public function test_export_contains_only_owned_confirmed_receipts_in_period(): void
     {
         $user = $this->account();
