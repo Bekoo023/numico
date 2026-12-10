@@ -24,8 +24,19 @@ class ProfileController extends Controller
             'kvk_nummer' => ['sometimes', 'nullable', 'regex:/^[0-9]{8}$/'],
         ]);
 
-        $user->fill($validated)->save();
+        $user->fill($validated);
+        $emailChanged = $user->isDirty('email');
+        if ($emailChanged) {
+            // A new address must be confirmed again before it can be trusted for password recovery.
+            $user->email_verified_at = null;
+        }
+        $user->save();
+        if ($emailChanged) {
+            AuthController::sendVerification($user);
+        }
 
-        return response()->json(['user' => $user->fresh(), 'message' => 'Je gegevens zijn opgeslagen.']);
+        return response()->json(['user' => $user->fresh(), 'message' => $emailChanged
+            ? 'Je gegevens zijn opgeslagen. Bevestig je nieuwe e-mailadres via de link in je mail.'
+            : 'Je gegevens zijn opgeslagen.']);
     }
 }

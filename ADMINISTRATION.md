@@ -1,4 +1,4 @@
-﻿# Numico administratie
+# Numico administratie
 
 Het dashboard bevat drie gekoppelde onderdelen: bonnetjes uploaden en uitlezen, gecontroleerde uitgaven/btw per periode, en een administratie-assistent met opgeslagen gesprekken.
 
@@ -29,11 +29,11 @@ De AI leest uitsluitend de server-side `OPENAI_API_KEY` uit backend/.env. Het st
 
 `backend/public/.user.ini` stelt uploads in op 10 MB en POST-verzoeken op 12 MB voor PHP-FPM/FastCGI. PHP kan dit bestand enkele minuten cachen. Apache-module- en CLI-servers gebruiken hun eigen PHP-configuratie. Het dashboard toont daarom de werkelijk door de backend gerapporteerde uploadlimiet. Voor een losse ontwikkelserver kan PHP gestart worden met `php -d upload_max_filesize=10M -d post_max_size=12M artisan serve`.
 
-De frontend gebruikt `VITE_API_BASE_URL`, met `https://backend.test` als bestaande standaard. Laravel CORS staat lokale frontends op poort 5173 en 5174 toe, zowel via `localhost` als `127.0.0.1`. Vite kan poort 5174 gebruiken wanneer 5173 al bezet is. Pas de toegestane origins aan bij een ander frontend-adres en voer na een configuratiewijziging `php artisan config:clear` uit vanuit `backend`.
+De frontend gebruikt `VITE_API_BASE_URL`. Alleen tijdens lokale ontwikkeling (`npm run dev`) valt die terug op `https://backend.test`; een productiebuild heeft de variabele verplicht nodig. Laravel CORS staat lokale frontends op poort 5173 en 5174 toe; extra origins (zoals `https://mynumico.com`) komen uit `CORS_ALLOWED_ORIGINS`. Voer na een configuratiewijziging `php artisan config:clear` uit vanuit `backend`. Zie `docs/SETUP_AND_SERVICES.md`.
 
 Op deze Windows-machine gebruikt Herd PHP 8.3 via zijn eigen router, waardoor `backend/public/.user.ini` niet wordt toegepast. In `C:\Users\bekir\.config\herd\bin\php83\php.ini` zijn daarom `upload_max_filesize=10M` en `post_max_size=12M` ingesteld. PHP is herstart en de waarden zijn via de webserver gecontroleerd. Deze instellingen gelden voor alle lokale sites die dezelfde Herd PHP-versie gebruiken. De applicatie houdt daarnaast zelf de grens van 10 MB aan.
 
-Let op: de bestaande root-.gitignore sluit de volledige backend-map uit. De backendwijzigingen staan lokaal op schijf maar komen daardoor niet automatisch mee in een Git-commit. Neem de benodigde bronbestanden mee bij deployment; houd .env, databases, uploads en vendor buiten versiebeheer.
+De backend staat in Git; `.env`, databases, uploads en `vendor` blijven buiten versiebeheer.
 
 ## Assistent
 
@@ -47,5 +47,6 @@ Fiscale vragen worden met de webzoekfunctie ondersteund, beperkt tot Belastingdi
 - `cd frontend` en `npm run build`: TypeScript en productiebuild.
 - Browsercontrole uitgevoerd op 375, 768, 1024 en 1440 pixels voor upload, extractie, correctie, opslag, dubbele uploads, zoeken, chat, bronnen en foutafhandeling, met een gesimuleerde API.
 - Echte OpenAI-aanroep op 21 oktober 2026: HTTP 429, `credit_balance_exhausted`, type `insufficient_quota`. De sleutel wordt geladen, maar live extractie en AI-antwoorden kunnen pas volledig worden getest nadat het API-tegoed is aangevuld. Er zijn geen demo-bonnen in de applicatiedatabase toegevoegd.
+- Sinds fase 0: bij een opgebruikt tegoed blijft de bon wachten (status *Nog uitlezen*) in plaats van *mislukt*, roept Numico OpenAI 15 minuten niet meer aan en schrijft het een `critical`-melding voor de beheerder in de log. Zie `docs/ARCHITECTURE.md`.
 
 Officiële implementatiereferenties: [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs), [file inputs](https://developers.openai.com/api/docs/guides/file-inputs), [web search](https://developers.openai.com/api/docs/guides/tools-web-search) en [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna).

@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Leftover copy of an old nested repository; never commit it.
+.git_disabled/

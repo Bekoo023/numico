@@ -1,4 +1,19 @@
 /* The public experience: a continuous Three.js atmosphere and glass surfaces. */
+@keyframes premium-reveal {
+  from { opacity: .25; translate: 0 20px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .premium-shell .scroll-revealed { animation: premium-reveal .65s cubic-bezier(.22, 1, .36, 1) backwards; }
+  .premium-shell .product-stage.scroll-revealed,
+  .premium-shell .feature-card:nth-child(2).scroll-revealed,
+  .premium-shell .price-card:nth-child(2).scroll-revealed { animation-delay: .08s; }
+  .premium-shell .feature-card:nth-child(3).scroll-revealed,
+  .premium-shell .price-card:nth-child(3).scroll-revealed { animation-delay: .16s; }
+  .premium-shell .text-link svg { transition: transform .2s ease; }
+  .premium-shell .text-link:hover svg { transform: translateX(3px); }
+}
+.premium-shell .scroll-revealed:focus-within { animation: none; }
 .site-shell.premium-shell {
   --premium-text: #f1f5ff;
   --premium-muted: #a0afc7;
@@ -130,3 +145,7 @@
   .premium-shell .product-preview { transform: none; }
   .premium-shell .floating-receipt { transform: rotate(1deg); }
 }
+
+.premium-shell .auth-notice { color: #b1e2d9; background: #27504433; border-color: #87cab233; }
+.premium-shell .auth-forgot { color: #a4e6f5; }
+.premium-shell .auth-hint { color: #a5b6cd; }

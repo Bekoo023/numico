@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from "react-router-dom";
 import { Building2, CalendarDays, FileText, LayoutDashboard, LogOut, Menu, MessageCircle, RefreshCw, UserRound, Upload, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -8,10 +8,14 @@ import { API_BASE } from "../components/administration/api";
 import "./dashboard.css";
 import "./dashboard-premium.css";
 import "./dashboard-pages.css";
-const ThreeScene = lazy(() => import("../assets/ThreeScene"));
+import "./workspace.css";
+import AccountSettings from "../components/administration/AccountSettings";
+import PeriodFilter from "../components/administration/PeriodFilter";
+import VerificationNotice from "../components/administration/VerificationNotice";
 
-type Profile = { id: number; voornaam: string; achternaam: string; email: string; bedrijfsnaam?: string | null; kvk_nummer?: string | null; aantal_werknemers?: number | null };
-type DashboardContext = { refresh: number; profile: Profile | null; name: string; email: string; loggingOut: boolean; signOut: () => Promise<void> };
+
+type Profile = { id: number; voornaam: string; achternaam: string; email: string; email_verified_at?: string | null; bedrijfsnaam?: string | null; kvk_nummer?: string | null; aantal_werknemers?: number | null };
+type DashboardContext = { updateProfile: (profile: Profile) => void; refresh: number; profile: Profile | null; name: string; email: string; loggingOut: boolean; signOut: () => Promise<void> };
 const navigation = [
   { to: "/dashboard", label: "Overzicht", icon: LayoutDashboard },
   { to: "/dashboard/upload", label: "Uploaden", icon: Upload },
@@ -74,7 +78,7 @@ export default function Dashboard() {
   const email = profile?.email || user?.email || "";
   const initials = name.split(" ").map(part => part[0]).slice(0, 2).join("").toUpperCase();
   return <div className="dashboard-shell dashboard-premium dashboard-pages">
-    <div className="dash-atmosphere" aria-hidden="true"><Suspense fallback={null}><ThreeScene /></Suspense></div>
+    <div className="dash-atmosphere" aria-hidden="true" />
     <a className="dash-skip" href="#dashboard-content">Naar inhoud</a>
     <header className="dash-mobile-header"><Link to="/" className="dash-brand">numico<span className="dash-brand-dot">.</span></Link><button ref={menuButton} className="dash-button" aria-label={menuOpen ? "Menu sluiten" : "Menu openen"} aria-expanded={menuOpen} aria-controls="dashboard-sidebar" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></header>
     <aside id="dashboard-sidebar" className={"dash-sidebar" + (menuOpen ? " is-open" : "")} aria-label="Dashboard navigatie" onKeyDown={event => { if (event.key === "Escape") { setMenuOpen(false); menuButton.current?.focus(); } }}>
@@ -88,9 +92,10 @@ export default function Dashboard() {
     <main className="dash-main" id="dashboard-content" tabIndex={-1} ref={main}>
       <header className="dash-topbar"><div><span className="dash-breadcrumb">Werkruimte</span><span className="dash-slash">/</span><strong>{title}</strong></div><span className="dash-date"><CalendarDays size={15} />{new Date().toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })}</span></header>
       <div className="dash-content">
-        <section className="dash-heading"><h1>{title}</h1><div className="dash-heading-actions">{!pathname.endsWith("/upload") && <Link to="/dashboard/upload" className="dash-button admin-primary"><Upload size={16} />Nieuwe bon</Link>}<button className="dash-button" onClick={() => setRefresh(value => value + 1)} disabled={loading} aria-label="Vernieuwen"><RefreshCw size={16} className={loading ? "dash-spin" : ""} /><span>Vernieuwen</span></button></div></section>
+        <section className="dash-heading"><div><h1>{pathname.endsWith("/assistent") ? "Numico Assistent" : title}</h1><p>{pathname.endsWith("/assistent") ? "Stel een vraag over je administratie." : pathname.endsWith("/upload") ? "Van bon naar administratie, in een paar stappen." : pathname.endsWith("/account") ? "Je persoonlijke gegevens en bedrijfsprofiel." : pathname.endsWith("/bonnetjes") ? "Al je bonnen, netjes op één plek." : "Je administratie in één oogopslag."}</p></div><div className="dash-heading-actions">{!pathname.endsWith("/upload") && <Link to="/dashboard/upload" className="dash-button admin-primary"><Upload size={16} />Nieuwe bon</Link>}<button className="dash-button" onClick={() => setRefresh(value => value + 1)} disabled={loading} aria-label="Vernieuwen"><RefreshCw size={16} className={loading ? "dash-spin" : ""} /><span>Vernieuwen</span></button></div></section>
         {error && <p className="admin-warning" role="alert">{error} <button onClick={() => setRefresh(value => value + 1)}>Opnieuw proberen</button></p>}
-        <Outlet context={{ refresh, profile, name, email, loggingOut, signOut } satisfies DashboardContext} />
+        {profile && <VerificationNotice key={profile.email} verified={Boolean(profile.email_verified_at)} email={profile.email} />}
+        <Outlet context={{ updateProfile: value => { setProfile(value); setUser(value); }, refresh, profile, name, email, loggingOut, signOut } satisfies DashboardContext} />
       </div>
     </main>
   </div>;
@@ -107,13 +112,13 @@ export function DashboardAssistant() {
   const [to, setTo] = useState("");
   const invalid = Boolean(from && to && from > to);
   return <div className="dash-page dash-page-assistant">
-    <div className="admin-period"><span className="dash-eyebrow">PERIODE</span><div className="admin-period-fields"><label>Van<input type="date" value={from} onChange={e => setFrom(e.target.value)} /></label><label>Tot en met<input type="date" min={from || undefined} value={to} onChange={e => setTo(e.target.value)} /></label>{(from || to) && <button className="dash-button" onClick={() => { setFrom(""); setTo(""); }}>Alles</button>}</div></div>
+    <div className="workspace-toolbar"><PeriodFilter from={from} to={to} onChange={(start, end) => { setFrom(start); setTo(end); }} /></div>
     {invalid && <p className="admin-warning" role="alert">Kies een einddatum op of na de begindatum.</p>}
     <AdministrationChat key={refresh} from={from} to={to} revision={0} invalidPeriod={invalid} />
   </div>;
 }
 
 export function DashboardAccount() {
-  const { profile, name, email, loggingOut, signOut } = useOutletContext<DashboardContext>();
-  return <section className="dash-card dash-account dash-page" id="account"><h2>Accountgegevens</h2><dl className="dash-company-details"><div><dt>Naam</dt><dd>{name}</dd></div><div><dt>E-mailadres</dt><dd>{email}</dd></div><div><dt>Bedrijfsnaam</dt><dd>{profile?.bedrijfsnaam || "Niet ingevuld"}</dd></div><div><dt>KVK-nummer</dt><dd>{profile?.kvk_nummer || "Niet ingevuld"}</dd></div></dl><button className="dash-button dash-account-logout" disabled={loggingOut} onClick={() => void signOut()}><LogOut size={16} />Uitloggen</button></section>;
+  const { profile, updateProfile } = useOutletContext<DashboardContext>();
+  return profile ? <AccountSettings profile={profile} onSaved={updateProfile} /> : <section className="dash-card"><p className="dash-muted">Accountgegevens worden opgehaald. Gebruik Vernieuwen als dit niet lukt.</p></section>;
 }
