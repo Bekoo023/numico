@@ -9,6 +9,20 @@ import ProtectedRoute from "./pages/ProtectedRoute";
 import Login from "./pages/login";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import { API_BASE } from "./components/administration/api";
+
+function AccountPage({ children }: { children: React.ReactNode }) {
+  // Without a configured API, the static deployment cannot handle account requests.
+  if (API_BASE) return children;
+
+  return (
+    <section className="section container page-heading">
+      <h1>Accountfuncties tijdelijk niet beschikbaar</h1>
+      <p>Je kunt nu nog niet inloggen, een account aanmaken of je wachtwoord herstellen.</p>
+      <Link to="/" className="button">Terug naar de homepage</Link>
+    </section>
+  );
+}
 
 const App: React.FC = () => {
   return (
@@ -17,10 +31,10 @@ const App: React.FC = () => {
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="pricing" element={<Pricing />} />
-            <Route path="register" element={<Register />} />
-            <Route path="login" element={<Login />} />
-            <Route path="wachtwoord-vergeten" element={<ForgotPassword />} />
-            <Route path="wachtwoord-herstellen" element={<ResetPassword />} />
+            <Route path="register" element={<AccountPage><Register /></AccountPage>} />
+            <Route path="login" element={<AccountPage><Login /></AccountPage>} />
+            <Route path="wachtwoord-vergeten" element={<AccountPage><ForgotPassword /></AccountPage>} />
+            <Route path="wachtwoord-herstellen" element={<AccountPage><ResetPassword /></AccountPage>} />
             <Route path="*" element={<section className="section container page-heading"><span className="eyebrow">404 · PAGINA NIET GEVONDEN</span><h1>Even de weg kwijt?</h1><p>Deze pagina bestaat niet. Vanaf de homepage helpen we je weer op weg.</p><Link to="/" className="button">Terug naar de homepage</Link></section>} />
             <Route
               path="dashboard"
