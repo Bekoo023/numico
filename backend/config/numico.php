@@ -3,6 +3,11 @@
 return [
     'frontend_url' => rtrim(env('FRONTEND_URL', 'http://localhost:5173'), '/'),
 
+    'receipts' => [
+        'disk' => env('RECEIPTS_DISK', 'local'),
+        's3_bucket_owner_enforced' => (bool) env('RECEIPTS_S3_BUCKET_OWNER_ENFORCED', false),
+    ],
+
     'ai' => [
         // Keep these in step: client timeout < PHP time limit < cache lock < queue retry_after.
         // See docs/ARCHITECTURE.md ("Time-outs").

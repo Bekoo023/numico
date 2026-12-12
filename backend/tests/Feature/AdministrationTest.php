@@ -138,6 +138,86 @@ class AdministrationTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_receipt_flow_uses_configured_private_disk_including_zip_export(): void
+    {
+        config(['numico.receipts.disk' => 's3']);
+        $disk = Storage::fake('s3');
+        $owner = $this->account();
+        Sanctum::actingAs($owner);
+        $bytes = "%PDF-1.4\nSynthetic alternate disk receipt";
+        $makeFile = fn () => UploadedFile::fake()->createWithContent('bon.pdf', $bytes);
+        $uploaded = $this->postJson('/api/receipts', ['file' => $makeFile()])
+            ->assertCreated()->assertJsonMissingPath('receipt.path');
+        $id = $uploaded->json('receipt.id');
+        $receipt = Receipt::findOrFail($id);
+        $disk->assertExists($receipt->path, $bytes);
+        $this->assertSame('private', $disk->getVisibility($receipt->path));
+        Storage::disk('local')->assertMissing($receipt->path);
+        $this->postJson('/api/receipts', ['file' => $makeFile()])
+            ->assertOk()->assertJsonPath('duplicate', true)->assertJsonPath('receipt.id', $id);
+        $this->assertDatabaseCount('receipts', 1);
+        $disk->assertCount('receipts', 1, true);
+
+        $fields = ['vendor' => 'Winkel', 'receipt_date' => '2026-12-10', 'currency' => 'EUR', 'total_cents' => 1210, 'vat_cents' => 210, 'category' => 'Kantoor', 'notes' => null];
+        Http::fake(['api.openai.com/*' => Http::response($this->aiReply(json_encode($fields + ['warnings' => []])))]);
+        $this->postJson('/api/receipts/'.$id.'/extract')->assertOk()->assertJsonPath('receipt.status', 'review');
+        Http::assertSent(fn ($request) => $request['input'][0]['content'][1]['file_data'] === 'data:application/pdf;base64,'.base64_encode($bytes));
+        $this->patchJson('/api/receipts/'.$id, $fields)->assertOk()->assertJsonPath('receipt.status', 'confirmed');
+        $download = $this->getJson('/api/receipts/'.$id.'/file')->assertOk()->assertDownload('bon.pdf');
+        $this->assertSame($bytes, $download->streamedContent());
+
+        $export = $this->getJson('/api/receipts/export?from=2026-12-01&to=2026-12-31')->assertOk();
+        $path = $export->baseResponse->getFile()->getPathname();
+        $zip = new \ZipArchive;
+        try {
+            $this->assertTrue($zip->open($path));
+            $this->assertSame($bytes, $zip->getFromName('bonnen/bon-'.$id.'.pdf'));
+            $this->assertTrue($zip->close());
+        } finally {
+            @unlink($path);
+        }
+
+        Sanctum::actingAs($this->account('other@example.test'));
+        $this->getJson('/api/receipts/'.$id.'/file')->assertNotFound();
+        $this->postJson('/api/receipts/'.$id.'/extract')->assertNotFound();
+    }
+
+    public function test_bucket_owner_enforced_mode_sends_a_compatible_s3_upload(): void
+    {
+        $handler = new \Aws\MockHandler([new \Aws\Result]);
+        config([
+            'numico.receipts.disk' => 's3',
+            'numico.receipts.s3_bucket_owner_enforced' => true,
+            'filesystems.disks.s3.bucket' => 'numico-synthetic-receipts',
+            'filesystems.disks.s3.region' => 'us-east-1',
+            'filesystems.disks.s3.credentials' => false,
+            'filesystems.disks.s3.handler' => $handler,
+        ]);
+        Sanctum::actingAs($this->account());
+        $this->postJson('/api/receipts', ['file' => UploadedFile::fake()->createWithContent('bon.pdf', "%PDF-1.4\nSynthetic S3 request")])
+            ->assertCreated()->assertJsonMissingPath('receipt.path');
+
+        $command = $handler->getLastCommand();
+        $this->assertSame('PutObject', $command->getName());
+        $this->assertSame('bucket-owner-full-control', $command['ACL']);
+        $this->assertSame(Receipt::firstOrFail()->path, $command['Key']);
+    }
+
+    public function test_upload_cleans_configured_disk_when_database_save_fails(): void
+    {
+        config(['numico.receipts.disk' => 's3']);
+        $disk = Storage::fake('s3');
+        Sanctum::actingAs($this->account());
+        Receipt::creating(function () {
+            throw new \RuntimeException('Simulated database write failure');
+        });
+
+        $this->postJson('/api/receipts', ['file' => UploadedFile::fake()->createWithContent('bon.pdf', "%PDF-1.4\nSynthetic receipt")])
+            ->assertServerError();
+        $this->assertDatabaseCount('receipts', 0);
+        $disk->assertDirectoryEmpty('receipts');
+    }
+
     public function test_other_accounts_cannot_read_edit_extract_or_download_receipts(): void
     {
         $owner = $this->account();
