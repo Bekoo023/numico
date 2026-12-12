@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Receipt;
 use App\Services\AdministrationAi;
 use App\Services\AiException;
+use App\Services\ReceiptStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class ReceiptController extends Controller
@@ -58,7 +58,8 @@ class ReceiptController extends Controller
         if ($existing) {
             return response()->json(['receipt' => $existing, 'duplicate' => true]);
         }
-        $path = $file->store('receipts/'.$request->user()->id, 'local');
+        $disk = ReceiptStorage::disk();
+        $path = $disk->putFile('receipts/'.$request->user()->id, $file, ReceiptStorage::writeOptions());
         if (! $path) {
             return response()->json(['message' => 'Het bestand kon niet worden opgeslagen.'], 503);
         }
@@ -70,11 +71,11 @@ class ReceiptController extends Controller
             $receipt->user_id = $request->user()->id;
             $receipt->save();
         } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
-            Storage::disk('local')->delete($path);
+            $disk->delete($path);
 
             return response()->json(['receipt' => self::owned($request)->where('sha256', $hash)->firstOrFail(), 'duplicate' => true]);
         } catch (\Throwable $e) {
-            Storage::disk('local')->delete($path);
+            $disk->delete($path);
             throw $e;
         }
 
@@ -140,8 +141,9 @@ class ReceiptController extends Controller
     public function file(Request $request, int $receipt)
     {
         $record = self::owned($request)->findOrFail($receipt);
-        abort_unless(Storage::disk('local')->exists($record->path), 404);
+        $disk = ReceiptStorage::disk();
+        abort_unless($disk->exists($record->path), 404);
 
-        return Storage::disk('local')->download($record->path, $record->original_name, ['Content-Type' => $record->mime, 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store']);
+        return $disk->download($record->path, $record->original_name, ['Content-Type' => $record->mime, 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store']);
     }
 }

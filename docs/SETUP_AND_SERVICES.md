@@ -57,7 +57,7 @@ Daarna in Vercel `VITE_API_BASE_URL=https://api.mynumico.com` zetten en de front
 | `QUEUE_CONNECTION` | `database` | |
 | `DB_QUEUE_RETRY_AFTER` | `150` | Zie `ARCHITECTURE.md` §4 |
 | `CACHE_STORE` | `database` (of `redis`) | Locks en de AI-circuit breaker moeten tussen API en worker gedeeld worden; **niet** `file` bij meerdere servers |
-| `FILESYSTEM_DISK` | `local` (gedeelde disk) of `s3` | Privéopslag |
+| `RECEIPTS_DISK` | `local` (gedeelde persistente schijf) of `s3` | Privéopslag voor upload, uitlezen, download en ZIP-export |
 | `MAIL_MAILER` + provider-sleutel | bijv. `postmark` + `POSTMARK_TOKEN`, of `resend` + `RESEND_KEY` | Herstel- en verificatiemails |
 | `MAIL_FROM_ADDRESS` | `no-reply@mynumico.com` | Moet bij de provider geverifieerd zijn |
 | `OPENAI_API_KEY` | geheim | Alleen op de server |
@@ -66,6 +66,10 @@ Daarna in Vercel `VITE_API_BASE_URL=https://api.mynumico.com` zetten en de front
 | `AI_QUOTA_PAUSE_MINUTES` | `15` | Pauze na `insufficient_quota` |
 | `SANCTUM_EXPIRATION` | `43200` (30 dagen) | Levensduur van een login |
 | `LOG_LEVEL` | `warning` | Geen documentinhoud of bankomschrijvingen in logs |
+
+Bij `s3`: gebruik een privébucket zonder openbare toegang en vul `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION` en `AWS_BUCKET` in. Stel daarnaast `AWS_ENDPOINT` en zo nodig `AWS_USE_PATH_STYLE_ENDPOINT` in bij S3-compatibele opslag. Gebruik bij de standaardinstelling [Bucket owner enforced](https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html) van Amazon S3 ook `RECEIPTS_S3_BUCKET_OWNER_ENFORCED=true`. Gebruik dezelfde configuratie voor de API en worker. Gebruik nooit de schijf `public` voor bonnetjes.
+
+Laat `RECEIPTS_DISK=local` staan zolang er nog bestanden op de lokale schijf staan die niet zijn overgezet. Kopieer en verifieer bestaande bestanden op hetzelfde relatieve pad vóór je wisselt; de instelling verplaatst geen bestanden. Test in staging met een voorbeeldbon: upload, lees terug na een redeploy, download als eigenaar en maak een ZIP-export. Reserveer voor externe opslag voldoende tijdelijke schijfruimte voor zowel de opgehaalde bestanden als de ZIP (samen tot circa 400 MB per export).
 
 ### Frontend (Vercel → Project Settings → Environment Variables)
 

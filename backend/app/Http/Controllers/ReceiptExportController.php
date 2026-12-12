@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\ReceiptStorage;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use ZipArchive;
 
 class ReceiptExportController extends Controller
@@ -22,11 +22,14 @@ class ReceiptExportController extends Controller
         abort_if($receipts->count() > 1000, 422, 'Kies een kleinere periode: maximaal 1000 bonnen per export.');
         abort_unless(class_exists(ZipArchive::class), 503, 'ZIP-export is niet beschikbaar op deze server.');
 
-        $disk = Storage::disk('local');
+        $disk = ReceiptStorage::disk();
+        $local = ReceiptStorage::name() === 'local';
         $bytes = 0;
+        $sizes = [];
         foreach ($receipts as $receipt) {
             abort_unless($disk->exists($receipt->path), 409, 'Een origineel bestand ontbreekt. De export is niet gemaakt.');
-            $bytes += $disk->size($receipt->path);
+            $sizes[$receipt->id] = $disk->size($receipt->path);
+            $bytes += $sizes[$receipt->id];
         }
         abort_if($bytes > 200 * 1024 * 1024, 422, 'De bestanden zijn samen groter dan 200 MB. Kies een kleinere periode.');
 
@@ -34,6 +37,7 @@ class ReceiptExportController extends Controller
         abort_if($path === false, 503, 'De export kon niet worden gemaakt.');
         $zip = new ZipArchive;
         $opened = false;
+        $temporaryFiles = [];
         $csv = fopen('php://temp', 'w+');
         try {
             if ($zip->open($path, ZipArchive::OVERWRITE) !== true) {
@@ -47,7 +51,28 @@ class ReceiptExportController extends Controller
                     'application/pdf' => 'pdf', 'image/png' => 'png', 'image/webp' => 'webp', default => 'jpg',
                 };
                 $filename = 'bonnen/bon-'.$receipt->id.'.'.$extension;
-                if (! $zip->addFile($disk->path($receipt->path), $filename)) {
+                if ($local) {
+                    $source = $disk->path($receipt->path);
+                } else {
+                    // ZipArchive needs a local file until close(); stream remote files to disk.
+                    $source = tempnam(sys_get_temp_dir(), 'numico-zip-receipt-');
+                    if ($source === false) {
+                        throw new \RuntimeException('Cannot stage receipt for export');
+                    }
+                    $temporaryFiles[] = $source;
+                    $stream = $disk->readStream($receipt->path);
+                    if (! is_resource($stream)) {
+                        abort(409, 'Een origineel bestand is niet leesbaar. De export is niet gemaakt.');
+                    }
+                    try {
+                        if (file_put_contents($source, $stream) !== $sizes[$receipt->id]) {
+                            abort(409, 'Een origineel bestand kon niet volledig worden gelezen.');
+                        }
+                    } finally {
+                        fclose($stream);
+                    }
+                }
+                if (! $zip->addFile($source, $filename)) {
                     throw new \RuntimeException('Cannot add receipt to export');
                 }
                 fputcsv($csv, [
@@ -75,6 +100,9 @@ class ReceiptExportController extends Controller
             throw $error;
         } finally {
             fclose($csv);
+            foreach ($temporaryFiles as $temporaryFile) {
+                @unlink($temporaryFile);
+            }
         }
 
         return response()->download($path, 'numico-bonnen-'.now()->format('Y-m-d').'.zip', [

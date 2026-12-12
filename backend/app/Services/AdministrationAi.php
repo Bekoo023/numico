@@ -7,7 +7,6 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 
 class AdministrationAi
@@ -68,7 +67,7 @@ class AdministrationAi
 
     public function extract(Receipt $receipt): array
     {
-        $bytes = Storage::disk('local')->get($receipt->path);
+        $bytes = ReceiptStorage::disk()->get($receipt->path);
         if (! $bytes) {
             throw new AiException(AiException::FILE_MISSING, 'Het originele bestand is niet beschikbaar.');
         }
