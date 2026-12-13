@@ -31,6 +31,7 @@ export default function Login() {
   }
   return <section className="auth-page container"><AuthIntro /><div className="auth-card"><h2>Welkom terug</h2><p>Log in op je Numico-werkruimte.</p><form onSubmit={handleSubmit} className="auth-form" aria-busy={loading}>
     {linkStatus === "ongeldig" && !error && <div className="auth-error" role="alert">Deze bevestigingslink is ongeldig of verlopen. Log in en vraag een nieuwe link aan.</div>}
+    {linkStatus === "gelukt" && !error && <div className="auth-notice" role="status">Je e-mailadres is bevestigd. Je kunt nu inloggen.</div>}
     {location.state?.passwordReset && !error && <div className="auth-notice" role="status">Je wachtwoord is gewijzigd. Log in met je nieuwe wachtwoord.</div>}
     {error && <div className="auth-error" role="alert">{error}</div>}
     <label htmlFor="email">E-mailadres<input id="email" name="email" type="email" autoComplete="email" placeholder="jij@jouwbedrijf.nl" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} /></label>
