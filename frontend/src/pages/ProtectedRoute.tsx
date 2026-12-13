@@ -7,7 +7,9 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
   const location = useLocation();
 
   if (!user || !token) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    const emailVerified = location.pathname === "/dashboard"
+      && new URLSearchParams(location.search).get("verificatie") === "gelukt";
+    return <Navigate to={emailVerified ? "/login?verificatie=gelukt" : "/login"} state={{ from: location }} replace />;
   }
 
   return <>{children}</>;
