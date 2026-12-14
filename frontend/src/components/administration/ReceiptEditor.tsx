@@ -12,6 +12,7 @@ export default function ReceiptEditor({ receipt, onClose, onSaved, onExtract }: 
   const [error, setError] = useState("");
   const [preview, setPreview] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState("");
+  const [previewAttempt, setPreviewAttempt] = useState(0);
   useEffect(() => { dialog.current?.showModal(); }, []);
   useEffect(() => {
     const controller = new AbortController();
@@ -21,7 +22,7 @@ export default function ReceiptEditor({ receipt, onClose, onSaved, onExtract }: 
       url = URL.createObjectURL(blob); setPreview(url);
     }).catch(error => { if (!controller.signal.aborted) setPreviewError(errorMessage(error)); });
     return () => { controller.abort(); if (url) URL.revokeObjectURL(url); };
-  }, [api, receipt.id]);
+  }, [api, receipt.id, previewAttempt]);
   async function save(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
@@ -40,7 +41,7 @@ export default function ReceiptEditor({ receipt, onClose, onSaved, onExtract }: 
   return <dialog ref={dialog} className="admin-dialog" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }} aria-labelledby="receipt-title">
     <div className="admin-dialog-heading"><div><p className="dash-eyebrow">BON #{receipt.id} · {statusLabels[receipt.status]}</p><h2 id="receipt-title">Controleer je bonnetje</h2></div><button className="admin-icon-button" onClick={onClose} disabled={busy} aria-label="Sluiten"><X size={20} /></button></div>
     <div className="admin-editor-grid"><div className="admin-preview">
-      {preview ? <>{receipt.mime === "application/pdf" ? <iframe src={preview} title="Originele bon" /> : <img src={preview} alt="Origineel geüpload bonnetje" />}<a className="dash-button" href={preview} download={receipt.original_name}><Download size={15} />Origineel downloaden</a></> : <p role="status">{previewError || "Origineel ophalen…"}</p>}
+      {preview ? <>{receipt.mime === "application/pdf" ? <iframe src={preview} title="Originele bon" /> : <img src={preview} alt="Origineel geüpload bonnetje" />}<a className="dash-button" href={preview} download={receipt.original_name}><Download size={15} />Origineel downloaden</a></> : <div><p role="status">{previewError || "Origineel ophalen…"}</p>{previewError && <button type="button" className="dash-button" onClick={() => { setPreviewError(""); setPreviewAttempt(attempt => attempt + 1); }}><RefreshCw size={15} />Origineel opnieuw ophalen</button>}</div>}
     </div><form onSubmit={save} className="admin-form">
       <p className="dash-muted">Vergelijk de bedragen met het origineel. Pas na opslaan telt deze bon mee in je overzicht.</p>
       {receipt.extraction?.warnings?.map((warning, i) => <p className="admin-warning" key={i}>{warning}</p>)}
