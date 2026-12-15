@@ -6,10 +6,10 @@ Wat Numico nodig heeft om buiten de ontwikkelmachine te draaien. **Niets hiervan
 
 | Dienst | Nodig voor | Status | Kosten | Actie eigenaar |
 |---|---|---|---|---|
-| **Vercel** | Frontend (mynumico.com) | Actief | bestaand | `VITE_API_BASE_URL` instellen zodra de backend draait |
+| **Vercel** | Frontend (mynumico.com) | Actief | bestaand | Eerst testen in Vercel Preview; productie pas na acceptatie |
 | **Hosting backend** (Laravel Cloud, of VPS + Laravel Forge) | API, queue-worker, scheduler, database, privéopslag | **Ontbreekt** | betaald | Kiezen in week 1; zie §2 |
 | **OpenAI** | Bonnen uitlezen, assistent | Sleutel aanwezig, **tegoed op** (21 okt) | per gebruik | Tegoed aanvullen; maandbudget + melding bij 80% in het OpenAI-dashboard |
-| **Mailprovider** (Postmark, Resend of Amazon SES — Laravel ondersteunt ze alle drie standaard) | Wachtwoordherstel, e-mailverificatie; fase 6 ook inkomende mail | **Ontbreekt** (`MAIL_MAILER=log`) | meestal gratis tot een paar duizend mails/maand | Account, afzenderdomein verifiëren (SPF/DKIM op mynumico.com) |
+| **Mailprovider** (SMTP of een apart geïnstalleerde API-driver) | Wachtwoordherstel, e-mailverificatie; fase 6 ook inkomende mail | **Ontbreekt** (`MAIL_MAILER=log`) | provider-afhankelijk | Account, afzenderdomein verifiëren (SPF/DKIM op mynumico.com) |
 | **GitHub Actions** | CI | Workflow toegevoegd | gratis binnen de limieten | — |
 | Inkomende mail-webhook (fase 6) | Bonnen doorsturen | Later | provider-afhankelijk | Beslissen in fase 6; bij voorkeur dezelfde provider |
 
@@ -28,7 +28,7 @@ De gekozen omgeving moet:
 
 Uploadlimiet: PHP `upload_max_filesize ≥ 10M` en `post_max_size ≥ 12M` (zie `backend/public/.user.ini`).
 
-### Eerste deploy, in volgorde
+### Eerste deploy: besloten staging
 
 ```bash
 composer install --no-dev --optimize-autoloader
@@ -38,7 +38,15 @@ php artisan migrate --force          # alleen additieve migraties
 php artisan config:cache && php artisan route:cache
 ```
 
-Daarna in Vercel `VITE_API_BASE_URL=https://api.mynumico.com` zetten en de frontend opnieuw deployen. Controleer: `https://api.mynumico.com/up` geeft 200, registreren en inloggen op mynumico.com werken, een herstelmail komt aan.
+Voer dit uit op een **lege stagingomgeving** met een eigen database en privéopslag. Gebruik geen productiegegevens of echte bonnetjes. Stel `VITE_API_BASE_URL` alleen voor de besloten Vercel Preview in, met de HTTPS-URL van de staging-API. Zet `APP_URL` op diezelfde API-URL en gebruik voor `FRONTEND_URL` en `CORS_ALLOWED_ORIGINS` de exacte HTTPS-origin van de preview.
+
+Controleer vóór je productie koppelt:
+
+1. Registreer een testaccount via de preview. Open de verificatielink vanuit een echte testinbox, ook zonder actieve sessie, en log daarna in. Een geslaagde registratie of `/up` met HTTP 200 bewijst geen mailbezorging.
+2. Vraag een wachtwoordreset aan via de preview. Open de ontvangen link, wijzig het wachtwoord en log in met het nieuwe wachtwoord.
+3. Upload een fictieve PDF. Download het origineel en controleer na een redeploy dat het bestand en het origineel in de ZIP-export byte voor byte kloppen. Controleer met een tweede testaccount dat dit bestand niet toegankelijk is.
+
+Pas als deze controles slagen, stel je `VITE_API_BASE_URL` voor productie in en bouw je de frontend opnieuw.
 
 ## 3. Environment variables
 
@@ -58,7 +66,7 @@ Daarna in Vercel `VITE_API_BASE_URL=https://api.mynumico.com` zetten en de front
 | `DB_QUEUE_RETRY_AFTER` | `150` | Zie `ARCHITECTURE.md` §4 |
 | `CACHE_STORE` | `database` (of `redis`) | Locks en de AI-circuit breaker moeten tussen API en worker gedeeld worden; **niet** `file` bij meerdere servers |
 | `RECEIPTS_DISK` | `local` (gedeelde persistente schijf) of `s3` | Privéopslag voor upload, uitlezen, download en ZIP-export |
-| `MAIL_MAILER` + provider-sleutel | bijv. `postmark` + `POSTMARK_TOKEN`, of `resend` + `RESEND_KEY` | Herstel- en verificatiemails |
+| `MAIL_MAILER` | `smtp` met `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME` en `MAIL_PASSWORD` van de gekozen provider | Herstel- en verificatiemails |
 | `MAIL_FROM_ADDRESS` | `no-reply@mynumico.com` | Moet bij de provider geverifieerd zijn |
 | `OPENAI_API_KEY` | geheim | Alleen op de server |
 | `OPENAI_MODEL` | `gpt-6-luna` | |
@@ -66,6 +74,8 @@ Daarna in Vercel `VITE_API_BASE_URL=https://api.mynumico.com` zetten en de front
 | `AI_QUOTA_PAUSE_MINUTES` | `15` | Pauze na `insufficient_quota` |
 | `SANCTUM_EXPIRATION` | `43200` (30 dagen) | Levensduur van een login |
 | `LOG_LEVEL` | `warning` | Geen documentinhoud of bankomschrijvingen in logs |
+
+**Mail testen.** `MAIL_MAILER=log` bezorgt niets. Voor lokaal testen met Mailpit: `MAIL_MAILER=smtp`, `MAIL_HOST=127.0.0.1`, `MAIL_PORT=1025` als Laravel en Mailpit op dezelfde machine draaien; laat `MAIL_URL` en SMTP-inloggegevens leeg. Dat controleert de mails en links, niet bezorging bij een echte inbox. Gebruik voor staging SMTP volgens de instellingen van de gekozen provider. Wil je rechtstreeks de Postmark- of Resend-API gebruiken, voeg dan eerst de [Laravel-mailafhankelijkheden](https://laravel.com/docs/12.x/mail#driver-prerequisites) toe: de huidige lockfile bevat geen `symfony/postmark-mailer` of `resend/resend-php`.
 
 Bij `s3`: gebruik een privébucket zonder openbare toegang en vul `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_DEFAULT_REGION` en `AWS_BUCKET` in. Stel daarnaast `AWS_ENDPOINT` en zo nodig `AWS_USE_PATH_STYLE_ENDPOINT` in bij S3-compatibele opslag. Gebruik bij de standaardinstelling [Bucket owner enforced](https://docs.aws.amazon.com/AmazonS3/latest/userguide/about-object-ownership.html) van Amazon S3 ook `RECEIPTS_S3_BUCKET_OWNER_ENFORCED=true`. Gebruik dezelfde configuratie voor de API en worker. Gebruik nooit de schijf `public` voor bonnetjes.
 
@@ -75,7 +85,7 @@ Laat `RECEIPTS_DISK=local` staan zolang er nog bestanden op de lokale schijf sta
 
 | Variabele | Waarde | Waarom |
 |---|---|---|
-| `VITE_API_BASE_URL` | `https://api.mynumico.com` | **Verplicht.** Zonder deze waarde roept een productiebuild relatieve `/api`-paden aan en werkt niets. Wordt tijdens de build ingebakken: na wijzigen opnieuw deployen. |
+| `VITE_API_BASE_URL` | `https://api.mynumico.com` | Zonder deze waarde zijn de accountfuncties in productie uitgeschakeld. Wordt tijdens de build ingebakken: na wijzigen opnieuw deployen. |
 
 ### GitHub
 
