@@ -7,9 +7,14 @@ import type { Receipt } from "./api";
 export default function ReceiptEditor({ receipt, onClose, onSaved, onExtract }: { receipt: Receipt; onClose: () => void; onSaved: () => void; onExtract: (receipt: Receipt) => Promise<void> }) {
   const api = useAdministrationApi();
   const dialog = useRef<HTMLDialogElement>(null);
+  const totalInput = useRef<HTMLInputElement>(null);
+  const vatInput = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState({ vendor: receipt.vendor || "", receipt_date: receipt.receipt_date?.slice(0, 10) || "", currency: receipt.currency || "EUR", total: receipt.total_cents === null ? "" : (receipt.total_cents / 100).toFixed(2), vat: receipt.vat_cents === null ? "" : (receipt.vat_cents / 100).toFixed(2), category: receipt.category || "", notes: receipt.notes || "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [checkAmounts, setCheckAmounts] = useState(false);
+  const totalInvalid = checkAmounts && toCents(form.total) === null;
+  const vatInvalid = checkAmounts && toCents(form.vat) === null;
   const [preview, setPreview] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState("");
   const [previewAttempt, setPreviewAttempt] = useState(0);
@@ -27,7 +32,12 @@ export default function ReceiptEditor({ receipt, onClose, onSaved, onExtract }: 
     event.preventDefault();
     if (busy) return;
     const total = toCents(form.total), vat = toCents(form.vat);
-    if (total === null || vat === null) { setError("Vul bedragen in met maximaal twee decimalen, bijvoorbeeld 12,50."); return; }
+    if (total === null || vat === null) {
+      setCheckAmounts(true);
+      setError("");
+      (total === null ? totalInput : vatInput).current?.focus();
+      return;
+    }
     setBusy(true); setError("");
     try {
       await api(`/receipts/${receipt.id}`, jsonRequest("PATCH", { vendor: form.vendor, receipt_date: form.receipt_date, currency: form.currency.toUpperCase(), total_cents: total, vat_cents: vat, category: form.category, notes: form.notes || null }));
@@ -48,7 +58,7 @@ export default function ReceiptEditor({ receipt, onClose, onSaved, onExtract }: 
       {receipt.error && <p className="admin-warning">{receipt.error}</p>}
       <label>Leverancier<input autoFocus required maxLength={255} value={form.vendor} onChange={e => setForm({ ...form, vendor: e.target.value })} /></label>
       <div className="admin-form-row"><label>Datum<input type="date" required min="1900-01-01" max="2100-12-31" value={form.receipt_date} onChange={e => setForm({ ...form, receipt_date: e.target.value })} /></label><label>Valuta<input required pattern="[A-Za-z]{3}" maxLength={3} value={form.currency} onChange={e => setForm({ ...form, currency: e.target.value.toUpperCase() })} /></label></div>
-      <div className="admin-form-row"><label>Totaal inclusief btw<input required inputMode="decimal" placeholder="0,00" value={form.total} onChange={e => setForm({ ...form, total: e.target.value })} /></label><label>Btw op de bon<input required inputMode="decimal" placeholder="0,00" value={form.vat} onChange={e => setForm({ ...form, vat: e.target.value })} /></label></div>
+      <div className="admin-form-row"><div><label>Totaal inclusief btw<input ref={totalInput} required inputMode="decimal" aria-invalid={totalInvalid || undefined} aria-describedby={totalInvalid ? "receipt-total-error" : undefined} placeholder="0,00" value={form.total} onChange={e => setForm({ ...form, total: e.target.value })} /></label>{totalInvalid && <p id="receipt-total-error" className="admin-warning" role="alert">Vul een totaalbedrag in zoals 12,50.</p>}</div><div><label>Btw op de bon<input ref={vatInput} required inputMode="decimal" aria-invalid={vatInvalid || undefined} aria-describedby={vatInvalid ? "receipt-vat-error" : undefined} placeholder="0,00" value={form.vat} onChange={e => setForm({ ...form, vat: e.target.value })} /></label>{vatInvalid && <p id="receipt-vat-error" className="admin-warning" role="alert">Vul een btw-bedrag in zoals 2,17.</p>}</div></div>
       <label>Categorie<input required maxLength={255} list="receipt-categories" value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} /><datalist id="receipt-categories">{["Kantoor", "Reiskosten", "Software", "Inkoop", "Horeca", "Overig"].map(value => <option key={value} value={value} />)}</datalist></label>
       <label>Notities<textarea rows={2} maxLength={4000} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} /></label>
       <p className="dash-muted">Btw op de bon is niet automatisch aftrekbare btw. Vul 0 alleen in als er werkelijk geen btw is vermeld of verschuldigd.</p>
