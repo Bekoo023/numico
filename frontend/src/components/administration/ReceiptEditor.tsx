@@ -9,7 +9,8 @@ export default function ReceiptEditor({ receipt, onClose, onSaved, onExtract }: 
   const dialog = useRef<HTMLDialogElement>(null);
   const totalInput = useRef<HTMLInputElement>(null);
   const vatInput = useRef<HTMLInputElement>(null);
-  const [form, setForm] = useState({ vendor: receipt.vendor || "", receipt_date: receipt.receipt_date?.slice(0, 10) || "", currency: receipt.currency || "EUR", total: receipt.total_cents === null ? "" : (receipt.total_cents / 100).toFixed(2), vat: receipt.vat_cents === null ? "" : (receipt.vat_cents / 100).toFixed(2), category: receipt.category || "", notes: receipt.notes || "" });
+  const [originalForm] = useState(() => ({ vendor: receipt.vendor || "", receipt_date: receipt.receipt_date?.slice(0, 10) || "", currency: receipt.currency || "EUR", total: receipt.total_cents === null ? "" : (receipt.total_cents / 100).toFixed(2), vat: receipt.vat_cents === null ? "" : (receipt.vat_cents / 100).toFixed(2), category: receipt.category || "", notes: receipt.notes || "" }));
+  const [form, setForm] = useState(originalForm);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [checkAmounts, setCheckAmounts] = useState(false);
@@ -45,6 +46,9 @@ export default function ReceiptEditor({ receipt, onClose, onSaved, onExtract }: 
     } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); }
   }
   async function retry() {
+    if (busy) return;
+    const hasUnsavedChanges = JSON.stringify(form) !== JSON.stringify(originalForm);
+    if (hasUnsavedChanges && !window.confirm("Je hebt wijzigingen die nog niet zijn opgeslagen. Opnieuw uitlezen kan die vervangen. Wil je doorgaan?")) return;
     setBusy(true); setError("");
     try { await onExtract(receipt); } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); }
   }
