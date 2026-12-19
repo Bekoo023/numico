@@ -11,6 +11,7 @@ export default function ReceiptEditor({ receipt, onClose, onSaved, onExtract }: 
   const vatInput = useRef<HTMLInputElement>(null);
   const [originalForm] = useState(() => ({ vendor: receipt.vendor || "", receipt_date: receipt.receipt_date?.slice(0, 10) || "", currency: receipt.currency || "EUR", total: receipt.total_cents === null ? "" : (receipt.total_cents / 100).toFixed(2), vat: receipt.vat_cents === null ? "" : (receipt.vat_cents / 100).toFixed(2), category: receipt.category || "", notes: receipt.notes || "" }));
   const [form, setForm] = useState(originalForm);
+  const hasUnsavedChanges = JSON.stringify(form) !== JSON.stringify(originalForm);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [checkAmounts, setCheckAmounts] = useState(false);
@@ -45,15 +46,19 @@ export default function ReceiptEditor({ receipt, onClose, onSaved, onExtract }: 
       onSaved(); onClose();
     } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); }
   }
+  function closeEditor() {
+    if (busy) return;
+    if (hasUnsavedChanges && !window.confirm("Je wijzigingen zijn nog niet opgeslagen. Wil je dit bonnetje toch sluiten?")) return;
+    onClose();
+  }
   async function retry() {
     if (busy) return;
-    const hasUnsavedChanges = JSON.stringify(form) !== JSON.stringify(originalForm);
     if (hasUnsavedChanges && !window.confirm("Je hebt wijzigingen die nog niet zijn opgeslagen. Opnieuw uitlezen kan die vervangen. Wil je doorgaan?")) return;
     setBusy(true); setError("");
     try { await onExtract(receipt); } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); }
   }
-  return <dialog ref={dialog} className="admin-dialog" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }} aria-labelledby="receipt-title">
-    <div className="admin-dialog-heading"><div><p className="dash-eyebrow">BON #{receipt.id} · {statusLabels[receipt.status]}</p><h2 id="receipt-title">Controleer je bonnetje</h2></div><button className="admin-icon-button" onClick={onClose} disabled={busy} aria-label="Sluiten"><X size={20} /></button></div>
+  return <dialog ref={dialog} className="admin-dialog" onCancel={event => { event.preventDefault(); closeEditor(); }} aria-labelledby="receipt-title">
+    <div className="admin-dialog-heading"><div><p className="dash-eyebrow">BON #{receipt.id} · {statusLabels[receipt.status]}</p><h2 id="receipt-title">Controleer je bonnetje</h2></div><button className="admin-icon-button" onClick={closeEditor} disabled={busy} aria-label="Sluiten"><X size={20} /></button></div>
     <div className="admin-editor-grid"><div className="admin-preview">
       {preview ? <>{receipt.mime === "application/pdf" ? <iframe src={preview} title="Originele bon" /> : <img src={preview} alt="Origineel geüpload bonnetje" />}<a className="dash-button" href={preview} download={receipt.original_name}><Download size={15} />Origineel downloaden</a></> : <div><p role="status">{previewError || "Origineel ophalen…"}</p>{previewError && <button type="button" className="dash-button" onClick={() => { setPreviewError(""); setPreviewAttempt(attempt => attempt + 1); }}><RefreshCw size={15} />Origineel opnieuw ophalen</button>}</div>}
     </div><form onSubmit={save} className="admin-form">
