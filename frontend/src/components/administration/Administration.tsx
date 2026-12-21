@@ -82,7 +82,9 @@ export default function Administration({ refresh, view }: { refresh: number; vie
   }
   async function upload(file: File | undefined) {
     if (!file || uploading) return;
+    setUploadStep(0);
     if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type)) { setNotice("Kies een JPG, PNG, WebP of PDF."); return; }
+    if (file.size === 0) { setNotice("Dit bestand is leeg. Kies een ander bestand of maak een nieuwe foto."); return; }
     if (file.size > uploadLimit) { setNotice(`Je bestand mag op deze server maximaal ${uploadLimitLabel} MB zijn.`); return; }
     setUploading(true); setUploadStep(1); setNotice(""); setUploadStatus("Bonnetje veilig opslaan…");
     try {
@@ -97,7 +99,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
         catch (error) { setUploadStep(0); setNotice(`${errorMessage(error)} Je bon is bewaard. Je kunt later opnieuw uitlezen of de bedragen handmatig invullen.`); setSelected(result.receipt); }
       }
     } catch (error) { setUploadStep(0); setNotice(errorMessage(error)); }
-    finally { setUploading(false); setUploadStatus(""); if (input.current) input.current.value = ""; if (camera.current) camera.current.value = ""; }
+    finally { setUploading(false); setUploadStatus(""); }
   }
   const receiptLink = `/dashboard/bonnetjes?${new URLSearchParams({ ...(from ? { from } : {}), ...(to ? { to } : {}) })}`;
   const summary = data?.summary;
@@ -122,7 +124,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
 
     </>}
     {view === "upload" && <section className="admin-upload dash-card" id="upload" onDragOver={e => { e.preventDefault(); setDragging(true); }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }} onDrop={e => { e.preventDefault(); setDragging(false); void upload(e.dataTransfer.files[0]); }} data-dragging={dragging}>
-      <span className="admin-upload-icon"><Upload size={27} /></span><div><h2>{uploading ? "Je bonnetje wordt verwerkt" : "Upload een bon"}</h2><p>{uploading ? uploadStatus : "Sleep een bon hierheen of kies een bestand."}</p><span>JPG, PNG, WebP of PDF · maximaal {uploadLimitLabel} MB · één bon per bestand</span></div><button className="dash-button admin-primary" onClick={() => input.current?.click()} disabled={uploading}><Upload size={16} />{uploading ? "Bezig…" : "Bonnetje uploaden"}</button><input className="admin-sr-only" type="file" tabIndex={-1} ref={input} accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Bonnetje kiezen" onChange={e => void upload(e.target.files?.[0])} />
+      <span className="admin-upload-icon"><Upload size={27} /></span><div><h2>{uploading ? "Je bonnetje wordt verwerkt" : "Upload een bon"}</h2><p>{uploading ? uploadStatus : "Sleep een bon hierheen of kies een bestand."}</p><span>JPG, PNG, WebP of PDF · maximaal {uploadLimitLabel} MB · één bon per bestand</span></div><button className="dash-button admin-primary" onClick={() => input.current?.click()} disabled={uploading}><Upload size={16} />{uploading ? "Bezig…" : "Bonnetje uploaden"}</button><input className="admin-sr-only" type="file" tabIndex={-1} ref={input} accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Bonnetje kiezen" onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; void upload(file); }} />
       <button className="dash-button" onClick={() => camera.current?.click()} disabled={uploading}><Camera size={18} />Foto maken</button>
       <input className="admin-sr-only" type="file" tabIndex={-1} ref={camera} accept="image/jpeg,image/png,image/webp" capture="environment" aria-label="Foto van je bon maken" onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; void upload(file); }} />
       <p className="admin-upload-privacy">Controleer de uitgelezen gegevens voordat je de bon opslaat.</p>
