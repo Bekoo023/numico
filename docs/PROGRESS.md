@@ -137,10 +137,17 @@ Live sinds deploy 26 (23 dec). Uitleg: `ARCHITECTURE.md`, "Regels per leverancie
 - [ ] Meting loopt bij de testers (pilot)
 
 ## Fase 6 — E-mailverwerking (dag 54–60)
-- [ ] Migratie M4 (`inboxes`, `inbound_deliveries`)
-- [ ] Inkomend adres per gebruiker via dezelfde `IntakeService`
-- [ ] Webhookhandtekening, afzender, limieten, bijlagescan
-- [ ] Tests: herhaalde bezorging, ingetrokken adres, ongeldige bijlagen
+Staat op branch `feature/fase-6-email`. Ontvangen zit in elk Resend-abonnement (ook gratis); iedere ontvangen mail telt mee voor de maandlimiet. Uitleg: `ARCHITECTURE.md`, "Bonnen mailen"; aanzetten: `SETUP_AND_SERVICES.md` §6.
+
+- [x] Migratie M4 (`inboxes`, `inbound_deliveries`): alleen nieuwe tabellen. `--pretend` toont alleen `create table` en indexen. Lokaal 23 dec, met back-up vooraf: bonnen, totalen en btw per gebruiker vóór en na gelijk (`3 confirmed EUR 2 9681 1617`, 3 gebruikers)
+- [x] Inkomend adres per gebruiker via dezelfde intake als de upload (`App\Services\ReceiptIntake`, ook gebruikt door `POST /receipts`); niets wordt automatisch bevestigd — `InboundEmailTest::test_a_forwarded_receipt_becomes_a_receipt_through_the_same_intake_as_an_upload`, `test_with_background_reading_on_a_mailed_receipt_is_queued_like_an_upload`; bestaande upload- en bulktests groen
+- [x] Webhookhandtekening (Svix, max. 5 min oud), afzender (accountadres + max. 5 toegevoegde, SPF/DKIM/DMARC), limieten (10 bijlagen, 10 MB, 50 mails per dag), bijlagecontrole op de bytes (type, scripts in pdf, versleuteling, logo's) en alleen downloads van Resend zonder API-sleutel — `test_the_webhook_trusts_only_a_valid_recent_signature`, `test_only_verified_mail_from_allowed_senders_is_processed`, `test_invalid_unsafe_or_too_many_attachments_are_refused`, `test_mails_without_or_with_too_many_attachments_and_the_daily_limit`
+- [x] Tests: herhaalde bezorging (één bon, Resend één keer bevraagd; dezelfde pdf in een nieuwe mail = "stond er al"), ingetrokken of vervangen adres, ongeldige bijlagen, tijdelijke fouten opnieuw en daarna "mislukt" — `test_a_repeated_delivery_creates_nothing_twice`, `test_a_revoked_or_replaced_address_receives_nothing`, `test_a_mail_queued_before_the_address_was_revoked_is_not_processed`, `test_temporary_resend_errors_are_retried_and_then_marked_failed`
+- [x] Toegang vanuit een ander account, login verplicht, account verwijderen wist adres en geschiedenis — `test_other_accounts_never_see_or_receive_each_others_mail`, `test_inbox_routes_require_a_login`, `test_deleting_the_account_removes_the_address_and_its_history`
+- [x] Kaart *Bonnen mailen* op de pagina Uploaden. Browsertest 23 dec (headless Chrome, lokale stack): adres maken → `bon-…@in.numico.test`; afzender toevoegen (hoofdletters en eigen adres genormaliseerd); ondertekende webhook → 200, vervalste → 401; "Wordt verwerkt" onder *Laatst ontvangen*; nieuw adres → ander adres; uitzetten → knop "Mijn mailadres maken"
+- [x] `php artisan test` 138 geslaagd (1 bekende Windows-test), `npm run lint` en `npm run build` groen, `composer audit` en `npm audit` schoon — 23 dec
+- [ ] **(eigenaar)** Ontvangen aanzetten in Resend (MX-record, webhook) en variabelen in Laravel Cloud — `SETUP_AND_SERVICES.md` §6
+- [ ] Bonnen mailen op productie testen met een echte mail
 - [ ] **MVP opgeleverd** met handmatige eindcontrole
 
 ## Fase 7 — Autopilot en praktijktesten (dag 61–90)

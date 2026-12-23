@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\AdministrationMessage;
 use App\Models\AuditEvent;
 use App\Models\AutomationRule;
+use App\Models\InboundDelivery;
+use App\Models\Inbox;
 use App\Models\BankImport;
 use App\Models\BankTransaction;
 use App\Models\ReceiptMatch;
@@ -71,6 +73,8 @@ class ProfileController extends Controller
             // Matches and receipt links first: they point at bank transactions.
             ReceiptMatch::where('user_id', $user->id)->delete();
             AutomationRule::where('user_id', $user->id)->delete();
+            InboundDelivery::where('user_id', $user->id)->delete();
+            Inbox::where('user_id', $user->id)->delete();
             Receipt::where('user_id', $user->id)->update(['bank_transaction_id' => null]);
             BankTransaction::where('user_id', $user->id)->delete();
             BankImport::where('user_id', $user->id)->delete();

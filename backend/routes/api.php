@@ -5,6 +5,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BankImportController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\RuleController;
+use App\Http\Controllers\InboundWebhookController;
+use App\Http\Controllers\InboxController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReceiptExportController;
@@ -20,6 +22,8 @@ Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->midd
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1,reset-password');
 Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
     ->whereNumber('id')->middleware(['signed', 'throttle:10,1,verify-email'])->name('verification.verify');
+// Resend's webhook for forwarded receipts; authenticated by its signature, not by a login.
+Route::post('/inbound/resend', InboundWebhookController::class)->middleware('throttle:120,1,inbound-webhook');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -54,6 +58,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/rules/{rule}', [RuleController::class, 'update'])->whereNumber('rule')->middleware('throttle:60,1,rule-update');
     Route::post('/rules/{rule}/pause', [RuleController::class, 'pause'])->whereNumber('rule')->middleware('throttle:60,1,rule-pause');
     Route::post('/rules/{rule}/resume', [RuleController::class, 'resume'])->whereNumber('rule')->middleware('throttle:60,1,rule-resume');
+    // Personal address for forwarding receipts by e-mail (phase 6).
+    Route::get('/inbox', [InboxController::class, 'show'])->middleware('throttle:60,1,inbox');
+    Route::post('/inbox', [InboxController::class, 'store'])->middleware('throttle:10,1,inbox-create');
+    Route::delete('/inbox', [InboxController::class, 'destroy'])->middleware('throttle:10,1,inbox-revoke');
+    Route::put('/inbox/senders', [InboxController::class, 'senders'])->middleware('throttle:30,1,inbox-senders');
     Route::post('/rules/{rule}/revoke', [RuleController::class, 'revoke'])->whereNumber('rule')->middleware('throttle:60,1,rule-revoke');
     Route::patch('/receipts/{receipt}', [ReceiptController::class, 'update'])->whereNumber('receipt');
     Route::get('/receipts/{receipt}/file', [ReceiptController::class, 'file'])->whereNumber('receipt');

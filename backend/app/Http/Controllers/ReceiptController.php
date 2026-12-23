@@ -7,6 +7,8 @@ use App\Models\AuditEvent;
 use App\Models\Receipt;
 use App\Services\AiException;
 use App\Services\ReceiptExtraction;
+use App\Services\ReceiptIntake;
+use App\Services\ReceiptStorageException;
 use App\Services\ReceiptStorage;
 use App\Services\VendorRules;
 use Illuminate\Http\Request;
@@ -62,6 +64,7 @@ class ReceiptController extends Controller
         $file = $request->file('file');
         $batch = $request->filled('batch_id') ? strtolower($request->input('batch_id')) : null;
         $hash = hash_file('sha256', $file->getRealPath());
+        // A file that is already there is not a new upload, so it never counts against the batch limit.
         $existing = self::owned($request)->where('sha256', $hash)->first();
         if ($existing) {
             return response()->json(['receipt' => $existing, 'duplicate' => true]);
@@ -69,34 +72,13 @@ class ReceiptController extends Controller
         if ($batch && self::owned($request)->where('batch_id', $batch)->count() >= self::BATCH_LIMIT) {
             return response()->json(['message' => 'Je kunt maximaal '.self::BATCH_LIMIT.' bonnen tegelijk uploaden. Start een nieuwe upload voor de rest.'], 422);
         }
-        $disk = ReceiptStorage::disk();
-        $path = $disk->putFile('receipts/'.$request->user()->id, $file, ReceiptStorage::writeOptions());
-        if (! $path) {
+        try {
+            [$receipt, $duplicate] = ReceiptIntake::store($request->user()->id, $file, $file->getClientOriginalName(), 'upload', $batch);
+        } catch (ReceiptStorageException) {
             return response()->json(['message' => 'Het bestand kon niet worden opgeslagen.'], 503);
         }
-        $async = config('numico.receipts.async_extraction');
-        try {
-            $receipt = new Receipt([
-                'original_name' => mb_substr(basename($file->getClientOriginalName()), 0, 255),
-                'path' => $path, 'mime' => $file->getMimeType(), 'sha256' => $hash, 'source' => 'upload', 'batch_id' => $batch,
-                'status' => $async ? 'processing' : 'uploaded',
-            ]);
-            $receipt->user_id = $request->user()->id;
-            $receipt->save();
-            if ($async) {
-                ExtractReceipt::dispatch($receipt->id, 1);
-                AuditEvent::record($receipt, 'extraction_queued', 'system');
-            }
-        } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
-            $disk->delete($path);
 
-            return response()->json(['receipt' => self::owned($request)->where('sha256', $hash)->firstOrFail(), 'duplicate' => true]);
-        } catch (\Throwable $e) {
-            $disk->delete($path);
-            throw $e;
-        }
-
-        return response()->json(['receipt' => $receipt, 'duplicate' => false], 201);
+        return response()->json(['receipt' => $receipt, 'duplicate' => $duplicate], $duplicate ? 200 : 201);
     }
 
     public function extract(Request $request, int $receipt, ReceiptExtraction $extraction)
