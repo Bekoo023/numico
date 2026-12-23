@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\AdministrationMessage;
+use App\Models\AuditEvent;
+use App\Models\Export;
+use App\Models\ProcessingRun;
 use App\Models\Receipt;
 use App\Services\ReceiptStorage;
 use Illuminate\Http\Request;
@@ -61,6 +64,9 @@ class ProfileController extends Controller
         $paths = Receipt::where('user_id', $user->id)->pluck('path')->all();
         DB::transaction(function () use ($user) {
             // Explicit deletes instead of relying on foreign-key cascades alone.
+            ProcessingRun::where('user_id', $user->id)->delete();
+            AuditEvent::where('user_id', $user->id)->delete();
+            Export::where('user_id', $user->id)->delete();
             Receipt::where('user_id', $user->id)->delete();
             AdministrationMessage::where('user_id', $user->id)->delete();
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();

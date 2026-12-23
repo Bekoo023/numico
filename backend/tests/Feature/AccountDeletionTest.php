@@ -80,6 +80,24 @@ class AccountDeletionTest extends TestCase
         Storage::disk('local')->assertExists($kept->path);
     }
 
+    public function test_processing_history_audit_and_exports_are_deleted_too(): void
+    {
+        $user = $this->account('one@example.test');
+        $other = $this->account('other@example.test');
+        foreach ([$user, $other] as $account) {
+            $receipt = $this->receipt($account);
+            \App\Models\ProcessingRun::create(['user_id' => $account->id, 'receipt_id' => $receipt->id, 'receipt_version' => 1, 'status' => 'succeeded', 'started_at' => now()]);
+            \App\Models\AuditEvent::record($receipt, 'confirmed', 'user');
+            \App\Models\Export::create(['user_id' => $account->id, 'receipt_count' => 1, 'receipt_ids' => [$receipt->id]]);
+        }
+        Sanctum::actingAs($user);
+        $this->deleteJson('/api/user', ['password' => 'test-password'])->assertOk();
+        foreach (['processing_runs', 'audit_events', 'exports'] as $table) {
+            $this->assertSame(0, DB::table($table)->where('user_id', $user->id)->count(), $table);
+            $this->assertSame(1, DB::table($table)->where('user_id', $other->id)->count(), $table);
+        }
+    }
+
     public function test_wrong_or_missing_password_deletes_nothing(): void
     {
         $user = $this->account('one@example.test');
