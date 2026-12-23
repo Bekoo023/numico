@@ -1,0 +1,115 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\BankImport;
+use App\Models\BankTransaction;
+use App\Services\BankCsvParser;
+use App\Services\BankImportException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+/** Bank statement import in two steps: preview (nothing saved as transactions), then commit. */
+class BankImportController extends Controller
+{
+    private const SAMPLE_ROWS = 20;
+
+    public function index(Request $request)
+    {
+        $imports = BankImport::where('user_id', $request->user()->id)->where('status', 'committed')
+            ->orderByDesc('id')->limit(50)->get();
+
+        return response()->json(['imports' => $imports]);
+    }
+
+    public function preview(Request $request, BankCsvParser $parser)
+    {
+        $request->validate(['file' => 'required|file|max:5120|mimes:csv,txt']);
+        $file = $request->file('file');
+        try {
+            $parsed = $parser->parse((string) file_get_contents($file->getRealPath()));
+        } catch (BankImportException $e) {
+            return response()->json(['message' => $e->getMessage()], 422);
+        }
+        $rows = $parsed['rows'];
+        $existing = $this->existingFingerprints($request->user()->id, array_column($rows, 'fingerprint'));
+        $dates = array_column($rows, 'booked_on');
+        $accounts = array_values(array_unique(array_filter(array_column($rows, 'account_iban'))));
+
+        $import = new BankImport([
+            'bank' => $parsed['bank'], 'original_name' => mb_substr(basename($file->getClientOriginalName()), 0, 255),
+            'sha256' => hash_file('sha256', $file->getRealPath()), 'status' => 'preview',
+            'account_iban' => count($accounts) === 1 ? $accounts[0] : null,
+            'period_from' => min($dates), 'period_to' => max($dates), 'row_count' => count($rows),
+            'new_count' => count($rows) - count($existing), 'duplicate_count' => count($existing), 'preview_rows' => $rows,
+        ]);
+        $import->user_id = $request->user()->id;
+        $import->save();
+
+        $sample = array_map(fn ($row) => collect($row)->except('fingerprint')->all() + ['duplicate' => isset($existing[$row['fingerprint']])],
+            array_slice($rows, 0, self::SAMPLE_ROWS));
+        $out = array_filter($rows, fn ($row) => $row['amount_cents'] < 0);
+
+        return response()->json([
+            'import' => $import,
+            'accounts' => $accounts,
+            'currencies' => array_values(array_unique(array_column($rows, 'currency'))),
+            'outgoing_count' => count($out),
+            'sample' => $sample,
+        ], 201);
+    }
+
+    public function commit(Request $request, int $import)
+    {
+        $result = DB::transaction(function () use ($request, $import) {
+            $record = BankImport::where('user_id', $request->user()->id)->whereKey($import)->lockForUpdate()->firstOrFail();
+            if ($record->status !== 'preview') {
+                return null;
+            }
+            $now = now();
+            $inserted = 0;
+            foreach (array_chunk($record->preview_rows ?? [], 500) as $chunk) {
+                // The unique (user, fingerprint) index makes an overlapping or repeated import add nothing twice,
+                // also when two imports are committed at the same moment.
+                $inserted += DB::table('bank_transactions')->insertOrIgnore(array_map(fn ($row) => $row + [
+                    'user_id' => $record->user_id, 'bank_import_id' => $record->id, 'created_at' => $now, 'updated_at' => $now,
+                ], $chunk));
+            }
+            $record->fill([
+                'status' => 'committed', 'committed_at' => $now, 'preview_rows' => null,
+                'new_count' => $inserted, 'duplicate_count' => $record->row_count - $inserted,
+            ])->save();
+
+            return $record;
+        });
+        if (! $result) {
+            return response()->json(['message' => 'Deze import is al verwerkt. Upload het bestand opnieuw als je het nog eens wilt importeren.'], 422);
+        }
+
+        return response()->json(['import' => $result]);
+    }
+
+    public function transactions(Request $request)
+    {
+        $filters = $request->validate(['direction' => 'nullable|in:in,out', 'page' => 'nullable|integer|min:1']);
+        $transactions = BankTransaction::where('user_id', $request->user()->id)
+            ->when(($filters['direction'] ?? null) === 'out', fn ($q) => $q->where('amount_cents', '<', 0))
+            ->when(($filters['direction'] ?? null) === 'in', fn ($q) => $q->where('amount_cents', '>', 0))
+            ->orderByDesc('booked_on')->orderByDesc('id')->paginate(25);
+
+        return response()->json(['transactions' => $transactions]);
+    }
+
+    /** @return array<string, true> */
+    private function existingFingerprints(int $userId, array $fingerprints): array
+    {
+        $existing = [];
+        foreach (array_chunk($fingerprints, 1000) as $chunk) {
+            foreach (BankTransaction::where('user_id', $userId)->whereIn('fingerprint', $chunk)->pluck('fingerprint') as $fingerprint) {
+                $existing[$fingerprint] = true;
+            }
+        }
+
+        return $existing;
+    }
+}

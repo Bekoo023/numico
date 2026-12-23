@@ -100,9 +100,16 @@ Branch `feature/fase-3-controlelijst`. Geen migratie: de redenen worden bij het 
 - [ ] Interne versie opgeleverd — **(eigenaar)**, na de nulmeting
 
 ## Fase 4 — Bankimport en matching (dag 31–46)
-- [ ] Migratie M2 (`bank_imports`, `bank_transactions`, `receipt_matches`, `receipts.bank_transaction_id`)
-- [ ] Import gekozen formaat (CAMT.053 of bank-CSV): schemacontrole, voorvertoning, centen, overlap
-- [ ] Dezelfde import tweemaal = geen dubbele transacties
+Fase 4a (import) staat op branch `feature/fase-4a-bankimport`; 4b (koppelen) volgt. Formaatkeuze eigenaar 23 dec: CSV. De bank wordt herkend aan de kolomnamen; nu ING en Rabobank. Uitleg: `ARCHITECTURE.md`, "Bankimport".
+
+- [x] Migratie M2 (`bank_imports`, `bank_transactions`, `receipt_matches`, `receipts.bank_transaction_id`): alleen nieuwe tabellen, plus één optionele kolom met unieke index op `receipts`. Geen foreign key op `receipts`, omdat SQLite dan de hele tabel opnieuw opbouwt; zo gezien met `migrate --pretend` en daarna aangepast. `--pretend` toont nu alleen `alter table "receipts" add column` en `create unique index`. Lokaal 23 dec, met back-up vooraf: bonnen, totalen en btw per gebruiker vóór en na gelijk (`3 confirmed EUR 2 9681 1617`, 3 gebruikers)
+- [x] CSV-import: schemacontrole, voorvertoning, centen, overlap. Een voorvertoning schrijft geen transacties. Een fout in één regel weigert het hele bestand, met regelnummer en reden. Windows-1252 en BOM worden gelezen, komma én puntkomma ook — `BankImportTest::test_ing_export_is_previewed_without_saving_and_committed_in_whole_cents`, `test_rabobank_export_keeps_signs_and_foreign_currency_separate`, `test_unknown_or_broken_files_are_rejected_whole_with_a_clear_reason`, `test_windows_1252_files_and_byte_order_marks_are_read_as_utf8`, `test_amounts_are_parsed_to_cents_without_rounding`
+- [x] Dezelfde import tweemaal = geen dubbele transacties, ook bij een overlappende periode, twee voorvertoningen van één bestand en twee gelijke betalingen op één dag — `test_the_same_import_twice_and_an_overlapping_period_add_no_duplicates`, `test_committing_twice_or_two_previews_of_one_file_never_doubles_transactions`, `test_two_identical_payments_on_one_day_stay_two_transactions`
+- [x] Toegang vanuit een ander account (404 bij bevestigen, lege lijsten), login verplicht, opruimen van oude voorvertoningen, account verwijderen wist bankgegevens — `test_other_accounts_cannot_see_or_commit_each_others_imports`, `test_bank_routes_require_a_login`, `test_old_previews_are_pruned_and_committed_imports_kept`, `test_deleting_the_account_removes_its_bank_data_and_keeps_others`
+- [x] Pagina Bank (`/dashboard/bank`). Browsertest 23 dec (headless Chrome, lokale stack, fictieve ING-CSV): voorvertoning "5 nieuw · 4 uitgaven" → importeren → 5 transacties, filter Uitgaven → 4. Zelfde bestand opnieuw → "0 nieuw · 5 al geïmporteerd" en importknop uit
+- [x] `php artisan test` 95 geslaagd (1 bekende Windows-test), `npm run lint` en `npm run build` groen, `composer audit` en `npm audit` schoon — 23 dec
+- [ ] Kolomnamen controleren met een echte export van de testers (ING en Rabobank publiceren de indeling niet openbaar) — **(eigenaar)**: stuur alleen de eerste regel (de kolomnamen) van je eigen CSV
+- [ ] Na deploy: import op productie met een fictief bestand
 - [ ] Eén-op-één-koppeling; accept/reject
 - [ ] Lijst met betalingen zonder bon
 - [ ] Tests: gelijke bedragen, datumverschillen, vreemde valuta, gelijktijdige keuzes

@@ -45,6 +45,7 @@ API, worker en scheduler **moeten** dezelfde database en dezelfde privébestande
 - `password_reset_tokens` — herstel, 60 minuten geldig.
 - `jobs`, `failed_jobs`, `job_batches`, `cache` — queue en gedeelde locks.
 - Sinds M1 (fase 1): `receipts.version` (stijgt bij iedere nieuwe uitleesaanvraag en iedere correctie), `receipts.claimed_until` (claim van een job), plus `source`, `batch_id`, `invoice_number`, `vendor_key`, `review_reason`, `confirmed_by_type`. Tabellen `processing_runs` (tokens en kosten per AI-poging), `audit_events` (wie wat deed, per bonversie; geen documentinhoud) en `exports` (welke bonnen in welke export zaten).
+- Sinds M2 (fase 4): `bank_imports` (één rij per geüpload afschrift; de ingelezen regels staan alleen tussen voorvertoning en bevestigen in `preview_rows`), `bank_transactions` (bedrag in centen, negatief = afschrijving; uniek op `(user_id, fingerprint)`), `receipt_matches` (voor fase 4b) en `receipts.bank_transaction_id`. Die laatste kolom is optioneel en uniek, en heeft bewust geen foreign key: op SQLite bouwt een foreign key de hele `receipts`-tabel opnieuw op.
 
 ### Achtergrondverwerking (fase 1, schakelaar `RECEIPTS_ASYNC_EXTRACTION`)
 
@@ -69,6 +70,18 @@ Volgorde: uitlezen mislukt · nog niet uitgelezen · gegevens ontbreken · mogel
 | Datum controleren | De datum ligt meer dan één dag in de toekomst of meer dan twee jaar terug (Nederlandse datum). |
 
 De lijst toont maximaal 500 bonnen (`truncated`). De frontend (`/dashboard/controleren`) opent per bon het bestaande controlescherm met de redenen erbij. Bevestigen gaat via `PATCH /receipts/{id}`, zoals bij elke bon.
+
+### Bankimport (fase 4a)
+
+`POST /bank-imports/preview` leest een CSV-export (`App\Services\BankCsvParser`). De bank wordt herkend aan de kolomnamen, niet aan de volgorde: nu ING (komma of puntkomma, met of zonder `Saldo na mutatie`) en Rabobank. Bedragen worden zonder kommagetallen omgezet naar centen. Bestanden in Windows-1252 worden UTF-8. Kan één regel niet gelezen worden, dan wordt het hele bestand geweigerd, met regelnummer en reden. Maximaal 5 MB en 20.000 regels.
+
+De voorvertoning bewaart de regels in `bank_imports.preview_rows` en schrijft nog geen transacties. `POST /bank-imports/{id}/commit` voegt ze toe met `insertOrIgnore` op de unieke `(user_id, fingerprint)` en wist daarna `preview_rows`. Dezelfde of een overlappende import voegt daardoor niets dubbel toe, ook als twee imports tegelijk worden bevestigd.
+
+Vingerafdruk:
+- Rabobank: rekening + `Volgnr`.
+- ING: rekening, datum, bedrag, valuta, tegenrekening, naam, omschrijving, saldo (als dat er is) en het volgnummer van gelijke regels in het bestand. Twee gelijke koffies op één dag blijven zo twee transacties.
+
+`bank-imports:prune-previews` (dagelijks) verwijdert voorvertoningen die na een dag nog niet zijn bevestigd. Account verwijderen wist ook alle bankgegevens.
 
 De migraties voor fase 1–6 (M1–M4) staan in het plan, pagina 5, en in [`AUTOPILOT_ROADMAP.md`](AUTOPILOT_ROADMAP.md). Regels: alleen additief, eerst optionele kolommen, aanvullen in batches, dubbelen controleren vóór een unieke index.
 
