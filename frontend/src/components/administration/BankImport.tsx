@@ -4,10 +4,10 @@ import { errorMessage, money, useAdministrationApi } from "./api";
 
 type ImportInfo = { id: number; bank: string; original_name: string; account_iban: string | null; period_from: string | null; period_to: string | null; row_count: number; new_count: number; duplicate_count: number };
 type Transaction = { id?: number; booked_on: string; amount_cents: number; currency: string; counterparty_name: string | null; counterparty_iban: string | null; description: string | null; duplicate?: boolean };
-type Preview = { import: ImportInfo; accounts: string[]; currencies: string[]; outgoing_count: number; sample: Transaction[] };
+type Preview = { import: ImportInfo; accounts: string[]; currencies: string[]; outgoing_count: number; skipped_count: number; sample: Transaction[] };
 type TransactionPage = { data: Transaction[]; current_page: number; last_page: number; total: number };
 
-const bankNames: Record<string, string> = { ing: "ING", rabobank: "Rabobank" };
+const bankNames: Record<string, string> = { ing: "ING", rabobank: "Rabobank", revolut: "Revolut", abnamro: "ABN AMRO" };
 const date = (value: string | null) => value ? new Date(`${value.slice(0, 10)}T12:00:00`).toLocaleDateString("nl-NL") : "—";
 
 function TransactionRows({ rows, showDuplicate }: { rows: Transaction[]; showDuplicate?: boolean }) {
@@ -70,17 +70,17 @@ export default function BankImport({ refresh }: { refresh: number }) {
   return <>
     {!preview && <section className="admin-upload dash-card">
       <span className="admin-upload-icon"><Landmark size={27} /></span>
-      <div><h2>{busy ? "Bestand controleren…" : "Bankafschrift importeren"}</h2><p>Download bij je bank je af- en bijschrijvingen als CSV en kies het bestand hier. Je ziet eerst wat er wordt geïmporteerd.</p><span>ING of Rabobank · CSV · maximaal 5 MB</span></div>
-      <button className="dash-button admin-primary" onClick={() => input.current?.click()} disabled={busy}><Upload size={16} />{busy ? "Bezig…" : "CSV-bestand kiezen"}</button>
-      <input className="admin-sr-only" type="file" tabIndex={-1} ref={input} accept=".csv,.txt,text/csv,text/plain" aria-label="CSV-bestand van je bank kiezen" onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; void choose(file); }} />
+      <div><h2>{busy ? "Bestand controleren…" : "Bankafschrift importeren"}</h2><p>Download bij je bank je af- en bijschrijvingen en kies het bestand hier. Je ziet eerst wat er wordt geïmporteerd.</p><span>Revolut, ING of Rabobank: CSV · ABN AMRO: TXT · maximaal 5 MB</span></div>
+      <button className="dash-button admin-primary" onClick={() => input.current?.click()} disabled={busy}><Upload size={16} />{busy ? "Bezig…" : "Bankbestand kiezen"}</button>
+      <input className="admin-sr-only" type="file" tabIndex={-1} ref={input} accept=".csv,.txt,.tab,text/csv,text/plain" aria-label="Bankbestand kiezen" onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; void choose(file); }} />
       <p className="admin-upload-privacy">Een bestand dat je eerder importeerde, mag je gerust opnieuw kiezen: betalingen die er al in staan, worden overgeslagen.</p>
     </section>}
     {warning && <p className="admin-warning" role="alert">{warning}</p>}
     {notice && <p className="admin-notice" role="status">{notice}</p>}
 
     {preview && info && <section className="dash-card bank-preview" aria-label="Voorvertoning import">
-      <div className="dash-section-heading"><div><h2>Controleer je import</h2><p className="dash-muted">{bankNames[info.bank] ?? info.bank} · {preview.accounts.join(", ") || "rekening onbekend"} · {date(info.period_from)} t/m {date(info.period_to)}</p></div><span className="dash-tag">{info.row_count} regels</span></div>
-      <p className="admin-notice"><strong>{info.new_count} nieuw</strong>{info.duplicate_count ? ` · ${info.duplicate_count} al geïmporteerd (worden overgeslagen)` : ""} · {preview.outgoing_count} uitgaven{preview.currencies.some(currency => currency !== "EUR") ? ` · valuta: ${preview.currencies.join(", ")}` : ""}</p>
+      <div className="dash-section-heading"><div><h2>Controleer je import</h2><p className="dash-muted">{[bankNames[info.bank] ?? info.bank, preview.accounts.join(", ")].filter(Boolean).join(" · ")} · {date(info.period_from)} t/m {date(info.period_to)}</p></div><span className="dash-tag">{info.row_count} regels</span></div>
+      <p className="admin-notice"><strong>{info.new_count} nieuw</strong>{info.duplicate_count ? ` · ${info.duplicate_count} al geïmporteerd (worden overgeslagen)` : ""} · {preview.outgoing_count} uitgaven{preview.skipped_count ? ` · ${preview.skipped_count} nog niet voltooid (overgeslagen)` : ""}{preview.currencies.some(currency => currency !== "EUR") ? ` · valuta: ${preview.currencies.join(", ")}` : ""}</p>
       {info.row_count > preview.sample.length && <p className="dash-muted">Hieronder de eerste {preview.sample.length} regels.</p>}
       <TransactionRows rows={preview.sample} showDuplicate />
       <div className="admin-form-actions"><button className="dash-button" onClick={() => setPreview(null)} disabled={busy}>Annuleren</button><button className="dash-button admin-primary" onClick={() => void commit()} disabled={busy || info.new_count === 0}>{busy ? "Importeren…" : info.new_count === 0 ? "Niets nieuws om te importeren" : `${info.new_count} transacties importeren`}</button></div>
@@ -91,7 +91,7 @@ export default function BankImport({ refresh }: { refresh: number }) {
       <div className="admin-toolbar"><label><span className="admin-sr-only">Richting filteren</span><select aria-label="Richting filteren" value={direction} onChange={e => { setDirection(e.target.value); setPage(1); }}><option value="">Alle transacties</option><option value="out">Uitgaven</option><option value="in">Inkomsten</option></select></label></div>
       {listError ? <p className="admin-warning" role="alert">{listError} <button onClick={() => setRevision(value => value + 1)}>Opnieuw proberen</button></p>
         : transactions?.data.length ? <TransactionRows rows={transactions.data} />
-        : <div className="admin-empty"><Landmark size={30} /><h3>{transactions ? "Nog geen banktransacties" : "Transacties ophalen…"}</h3>{transactions && <p>Importeer hierboven een CSV-bestand van je bank.</p>}</div>}
+        : <div className="admin-empty"><Landmark size={30} /><h3>{transactions ? "Nog geen banktransacties" : "Transacties ophalen…"}</h3>{transactions && <p>Importeer hierboven een bestand van je bank.</p>}</div>}
       {!!transactions && transactions.last_page > 1 && <div className="admin-pagination"><span>Pagina {transactions.current_page} van {transactions.last_page}</span><div><button className="dash-button" aria-label="Vorige pagina" disabled={page <= 1} onClick={() => setPage(value => value - 1)}><ChevronLeft size={16} /></button><button className="dash-button" aria-label="Volgende pagina" disabled={page >= transactions.last_page} onClick={() => setPage(value => value + 1)}><ChevronRight size={16} /></button></div></div>}
     </section>
   </>;

@@ -24,7 +24,8 @@ class BankImportController extends Controller
 
     public function preview(Request $request, BankCsvParser $parser)
     {
-        $request->validate(['file' => 'required|file|max:5120|mimes:csv,txt']);
+        // ABN AMRO names its export .TAB. The parser rejects anything that is not text.
+        $request->validate(['file' => 'required|file|max:5120|extensions:csv,txt,tab']);
         $file = $request->file('file');
         try {
             $parsed = $parser->parse((string) file_get_contents($file->getRealPath()));
@@ -56,6 +57,8 @@ class BankImportController extends Controller
             'currencies' => array_values(array_unique(array_column($rows, 'currency'))),
             'outgoing_count' => count($out),
             'sample' => $sample,
+            // Revolut payments that are pending, declined or reverted moved no money.
+            'skipped_count' => $parsed['skipped'],
         ], 201);
     }
 
