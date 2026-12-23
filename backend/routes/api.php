@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BankImportController;
+use App\Http\Controllers\MatchController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReceiptExportController;
@@ -41,6 +42,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/bank-imports/preview', [BankImportController::class, 'preview'])->middleware('throttle:10,1,bank-preview');
     Route::post('/bank-imports/{import}/commit', [BankImportController::class, 'commit'])->whereNumber('import')->middleware('throttle:10,1,bank-commit');
     Route::get('/bank-transactions', [BankImportController::class, 'transactions'])->middleware('throttle:60,1,bank-transactions');
+    // Payment matching: suggestions are computed on reading; every link is the user's decision.
+    Route::get('/matches', [MatchController::class, 'index'])->middleware('throttle:60,1,matches');
+    Route::post('/matches/{match}/accept', [MatchController::class, 'accept'])->whereNumber('match')->middleware('throttle:60,1,match-accept');
+    Route::post('/matches/{match}/reject', [MatchController::class, 'reject'])->whereNumber('match')->middleware('throttle:60,1,match-reject');
+    Route::post('/matches/{match}/unlink', [MatchController::class, 'unlink'])->whereNumber('match')->middleware('throttle:60,1,match-unlink');
     Route::patch('/receipts/{receipt}', [ReceiptController::class, 'update'])->whereNumber('receipt');
     Route::get('/receipts/{receipt}/file', [ReceiptController::class, 'file'])->whereNumber('receipt');
     Route::get('/administration/chat', [AdministrationChatController::class, 'index']);

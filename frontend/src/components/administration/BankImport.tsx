@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Landmark, Upload } from "lucide-react";
 import { errorMessage, money, useAdministrationApi } from "./api";
+import MatchSuggestions from "./MatchSuggestions";
 
 type ImportInfo = { id: number; bank: string; original_name: string; account_iban: string | null; period_from: string | null; period_to: string | null; row_count: number; new_count: number; duplicate_count: number };
-type Transaction = { id?: number; booked_on: string; amount_cents: number; currency: string; counterparty_name: string | null; counterparty_iban: string | null; description: string | null; duplicate?: boolean };
+type Transaction = { id?: number; booked_on: string; amount_cents: number; currency: string; counterparty_name: string | null; counterparty_iban: string | null; description: string | null; duplicate?: boolean; receipt?: { id: number; vendor: string; match_id: number | null } | null };
 type Preview = { import: ImportInfo; accounts: string[]; currencies: string[]; outgoing_count: number; skipped_count: number; sample: Transaction[] };
 type TransactionPage = { data: Transaction[]; current_page: number; last_page: number; total: number };
 
 const bankNames: Record<string, string> = { ing: "ING", rabobank: "Rabobank", revolut: "Revolut", abnamro: "ABN AMRO" };
 const date = (value: string | null) => value ? new Date(`${value.slice(0, 10)}T12:00:00`).toLocaleDateString("nl-NL") : "—";
 
-function TransactionRows({ rows, showDuplicate }: { rows: Transaction[]; showDuplicate?: boolean }) {
-  return <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Transacties, horizontaal schuiven voor meer kolommen"><table className="admin-table"><thead><tr><th>Datum</th><th>Tegenpartij</th><th>Omschrijving</th><th>Bedrag</th></tr></thead><tbody>
+function TransactionRows({ rows, showDuplicate, onUnlink }: { rows: Transaction[]; showDuplicate?: boolean; onUnlink?: (matchId: number) => void }) {
+  return <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Transacties, horizontaal schuiven voor meer kolommen"><table className="admin-table"><thead><tr><th>Datum</th><th>Tegenpartij</th><th>Omschrijving</th><th>Bedrag</th>{onUnlink && <th>Bon</th>}</tr></thead><tbody>
     {rows.map((row, index) => <tr key={row.id ?? index}>
       <td data-label="Datum">{date(row.booked_on)}</td>
       <td>{row.counterparty_name || "—"}{showDuplicate && row.duplicate && <span>Al geïmporteerd</span>}</td>
       <td data-label="Omschrijving" className="bank-description"><span title={row.description ?? undefined}>{row.description || "—"}</span></td>
       <td data-label="Bedrag" className={row.amount_cents < 0 ? "bank-out" : "bank-in"}>{money(row.amount_cents, row.currency)}</td>
+      {onUnlink && <td data-label="Bon">{row.receipt ? <span className="bank-receipt">#{row.receipt.id} {row.receipt.vendor}{row.receipt.match_id && <button className="admin-text-button" onClick={() => onUnlink(row.receipt!.match_id!)}>Ontkoppelen</button>}</span> : row.amount_cents < 0 ? <span className="dash-muted">Geen bon</span> : "—"}</td>}
     </tr>)}
   </tbody></table></div>;
 }
@@ -33,6 +35,7 @@ export default function BankImport({ refresh }: { refresh: number }) {
   const [revision, setRevision] = useState(0);
   const [transactions, setTransactions] = useState<TransactionPage | null>(null);
   const [listError, setListError] = useState("");
+  const [unlinkError, setUnlinkError] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -43,6 +46,13 @@ export default function BankImport({ refresh }: { refresh: number }) {
     return () => controller.abort();
   }, [api, page, direction, revision, refresh]);
 
+  async function unlink(matchId: number) {
+    if (!window.confirm("Deze betaling loskoppelen van de bon? Numico stelt dit paar daarna niet opnieuw voor.")) return;
+    setUnlinkError("");
+    try { await api(`/matches/${matchId}/unlink`, { method: "POST" }); }
+    catch (error) { setUnlinkError(errorMessage(error)); }
+    finally { setRevision(value => value + 1); }
+  }
   async function choose(file: File | undefined) {
     if (!file || busy) return;
     setWarning(""); setNotice(""); setPreview(null);
@@ -86,11 +96,12 @@ export default function BankImport({ refresh }: { refresh: number }) {
       <div className="admin-form-actions"><button className="dash-button" onClick={() => setPreview(null)} disabled={busy}>Annuleren</button><button className="dash-button admin-primary" onClick={() => void commit()} disabled={busy || info.new_count === 0}>{busy ? "Importeren…" : info.new_count === 0 ? "Niets nieuws om te importeren" : `${info.new_count} transacties importeren`}</button></div>
     </section>}
 
+    {!preview && <MatchSuggestions revision={revision + refresh} onChanged={() => setRevision(value => value + 1)} />}
     <section className="dash-card admin-receipts" aria-label="Banktransacties">
       <div className="dash-section-heading"><div><h2>Banktransacties</h2></div><span className="dash-tag">{transactions?.total ?? "—"} resultaten</span></div>
-      <div className="admin-toolbar"><label><span className="admin-sr-only">Richting filteren</span><select aria-label="Richting filteren" value={direction} onChange={e => { setDirection(e.target.value); setPage(1); }}><option value="">Alle transacties</option><option value="out">Uitgaven</option><option value="in">Inkomsten</option></select></label></div>
+      <div className="admin-toolbar"><label><span className="admin-sr-only">Richting filteren</span><select aria-label="Richting filteren" value={direction} onChange={e => { setDirection(e.target.value); setPage(1); }}><option value="">Alle transacties</option><option value="out">Uitgaven</option><option value="in">Inkomsten</option><option value="unmatched">Afschrijvingen zonder bon</option></select></label></div>
       {listError ? <p className="admin-warning" role="alert">{listError} <button onClick={() => setRevision(value => value + 1)}>Opnieuw proberen</button></p>
-        : transactions?.data.length ? <TransactionRows rows={transactions.data} />
+        : transactions?.data.length ? <>{unlinkError && <p className="admin-warning" role="alert">{unlinkError}</p>}<TransactionRows rows={transactions.data} onUnlink={matchId => void unlink(matchId)} /></>
         : <div className="admin-empty"><Landmark size={30} /><h3>{transactions ? "Nog geen banktransacties" : "Transacties ophalen…"}</h3>{transactions && <p>Importeer hierboven een bestand van je bank.</p>}</div>}
       {!!transactions && transactions.last_page > 1 && <div className="admin-pagination"><span>Pagina {transactions.current_page} van {transactions.last_page}</span><div><button className="dash-button" aria-label="Vorige pagina" disabled={page <= 1} onClick={() => setPage(value => value - 1)}><ChevronLeft size={16} /></button><button className="dash-button" aria-label="Volgende pagina" disabled={page >= transactions.last_page} onClick={() => setPage(value => value + 1)}><ChevronRight size={16} /></button></div></div>}
     </section>

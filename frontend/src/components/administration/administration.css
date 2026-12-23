@@ -133,3 +133,9 @@
 .bank-description span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .bank-out, .bank-in { font-variant-numeric:tabular-nums; white-space:nowrap; }
 .bank-in { color:#3c7a4f; }
+.match-suggestions { margin:0 0 20px; }
+.match-pair { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; }
+.match-pair > span { min-width:180px; }
+.match-pair > span strong { display:block; font-size:13px; }
+.match-description { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.8; }
+.bank-receipt { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; font-size:12px; }

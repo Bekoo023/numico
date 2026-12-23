@@ -12,6 +12,6 @@ class ReceiptMatch extends Model
 
     protected function casts(): array
     {
-        return ['score' => 'integer', 'decided_at' => 'datetime'];
+        return ['score' => 'integer', 'decided_at' => 'datetime', 'receipt_id' => 'integer', 'bank_transaction_id' => 'integer'];
     }
 }
