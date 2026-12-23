@@ -129,6 +129,7 @@
 .review-empty { text-align:center; }
 .bank-preview { margin:0 0 20px; }
 .bank-preview .admin-form-actions { margin-top:14px; }
-.bank-description { max-width:320px; font-size:12px; overflow-wrap:anywhere; }
+.admin-table td.bank-description { white-space:normal; max-width:320px; font-size:12px; overflow-wrap:anywhere; }
+.bank-description span { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .bank-out, .bank-in { font-variant-numeric:tabular-nums; white-space:nowrap; }
 .bank-in { color:#3c7a4f; }

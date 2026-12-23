@@ -15,7 +15,7 @@ function TransactionRows({ rows, showDuplicate }: { rows: Transaction[]; showDup
     {rows.map((row, index) => <tr key={row.id ?? index}>
       <td data-label="Datum">{date(row.booked_on)}</td>
       <td>{row.counterparty_name || "—"}{showDuplicate && row.duplicate && <span>Al geïmporteerd</span>}</td>
-      <td data-label="Omschrijving" className="bank-description">{row.description || "—"}</td>
+      <td data-label="Omschrijving" className="bank-description"><span title={row.description ?? undefined}>{row.description || "—"}</span></td>
       <td data-label="Bedrag" className={row.amount_cents < 0 ? "bank-out" : "bank-in"}>{money(row.amount_cents, row.currency)}</td>
     </tr>)}
   </tbody></table></div>;
