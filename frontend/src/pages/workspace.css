@@ -150,3 +150,6 @@
 @media (prefers-reduced-motion: reduce) {
   .dashboard-pages *, .dashboard-pages *::before, .dashboard-pages *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+.dashboard-pages .rules-status { background: #ffffff14; color: #b9c4cf; }
+.dashboard-pages .rules-status.rules-on { background: #7fd6a126; color: #7fd6a1; }
+.dashboard-pages .rules-inline { background: #0f1a2b; border-color: #ffffff24; color: inherit; }

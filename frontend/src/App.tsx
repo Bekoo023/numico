@@ -4,7 +4,7 @@ import Home from "./pages/home";
 import Pricing from "./pages/pricing";
 import Layout from "./components/layout";
 import Register from "./pages/register";
-import Dashboard, { DashboardAccount, DashboardAdministration, DashboardAssistant, DashboardBank } from "./pages/dashboard";
+import Dashboard, { DashboardAccount, DashboardAdministration, DashboardAssistant, DashboardBank, DashboardRules } from "./pages/dashboard";
 import ProtectedRoute from "./pages/ProtectedRoute";
 import Login from "./pages/login";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -49,6 +49,7 @@ const App: React.FC = () => {
               <Route path="controleren" element={<DashboardAdministration view="review" />} />
               <Route path="bonnetjes" element={<DashboardAdministration view="receipts" />} />
               <Route path="bank" element={<DashboardBank />} />
+              <Route path="regels" element={<DashboardRules />} />
               <Route path="assistent" element={<DashboardAssistant />} />
               <Route path="account" element={<DashboardAccount />} />
               <Route path="*" element={<section className="dash-card dash-page"><h2>Pagina niet gevonden</h2><Link to="/dashboard" className="dash-button">Naar overzicht</Link></section>} />
