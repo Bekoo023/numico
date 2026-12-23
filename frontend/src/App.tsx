@@ -46,6 +46,7 @@ const App: React.FC = () => {
             >
               <Route index element={<DashboardAdministration view="overview" />} />
               <Route path="upload" element={<DashboardAdministration view="upload" />} />
+              <Route path="controleren" element={<DashboardAdministration view="review" />} />
               <Route path="bonnetjes" element={<DashboardAdministration view="receipts" />} />
               <Route path="assistent" element={<DashboardAssistant />} />
               <Route path="account" element={<DashboardAccount />} />

@@ -7,6 +7,8 @@ import PeriodFilter from "./PeriodFilter";
 import OverviewActivity from "./OverviewActivity";
 import ReceiptStatus from "./ReceiptStatus";
 import BulkUpload, { BATCH_LIMIT } from "./BulkUpload";
+import ReviewList from "./ReviewList";
+import type { ReviewReason } from "./ReviewList";
 import { Link, useSearchParams } from "react-router-dom";
 import "./administration.css";
 
@@ -16,7 +18,7 @@ class ExtractionError extends Error {
   constructor(message: string, receipt: Receipt) { super(message); this.receipt = receipt; }
 }
 
-export default function Administration({ refresh, view }: { refresh: number; view: "overview" | "upload" | "receipts" }) {
+export default function Administration({ refresh, view }: { refresh: number; view: "overview" | "upload" | "receipts" | "review" }) {
   const api = useAdministrationApi();
   const [routeParams] = useSearchParams();
   const [attention, setAttention] = useState(routeParams.get("attention") === "1");
@@ -36,6 +38,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
   const [uploadStatus, setUploadStatus] = useState("");
   const [uploadStep, setUploadStep] = useState(0);
   const [selected, setSelected] = useState<Receipt | null>(null);
+  const [selectedReasons, setSelectedReasons] = useState<ReviewReason[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
   const [exporting, setExporting] = useState(false);
@@ -132,7 +135,6 @@ export default function Administration({ refresh, view }: { refresh: number; vie
     } catch (error) { setUploadStep(0); setNotice(errorMessage(error)); }
     finally { setUploading(false); setUploadStatus(""); }
   }
-  const receiptLink = `/dashboard/bonnetjes?${new URLSearchParams({ ...(from ? { from } : {}), ...(to ? { to } : {}) })}`;
   const summary = data?.summary;
   const euro = summary?.currencies.find(item => item.currency === "EUR");
   const stale = loading || Boolean(error) || invalidDates;
@@ -142,14 +144,14 @@ export default function Administration({ refresh, view }: { refresh: number; vie
   const value = (n: string | number | undefined) => !data ? (loading ? "…" : "—") : n;
 
   return <>
-    {view !== "upload" && <div className="workspace-toolbar"><PeriodFilter from={from} to={to} onChange={(start, end) => { setFrom(start); setTo(end); setPage(1); }} /><button className="dash-button" title="Exporteer gecontroleerde bonnen in deze periode, inclusief CSV en originele bestanden. Zoek- en statusfilters gelden niet." disabled={exporting || invalidDates || loading || !data?.summary.confirmed} onClick={() => void exportReceipts()}><Download size={16} />{exporting ? "Export maken…" : "Exporteren"}</button></div>}
+    {(view === "overview" || view === "receipts") && <div className="workspace-toolbar"><PeriodFilter from={from} to={to} onChange={(start, end) => { setFrom(start); setTo(end); setPage(1); }} /><button className="dash-button" title="Exporteer gecontroleerde bonnen in deze periode, inclusief CSV en originele bestanden. Zoek- en statusfilters gelden niet." disabled={exporting || invalidDates || loading || !data?.summary.confirmed} onClick={() => void exportReceipts()}><Download size={16} />{exporting ? "Export maken…" : "Exporteren"}</button></div>}
     {invalidDates && <p className="admin-warning" role="alert">De einddatum moet op of na de begindatum liggen. {view === "overview" && data && "Je ziet nog de vorige gegevens."}</p>}
     {error && <p className="admin-warning" role="alert">{error} {view === "overview" && data && "Je ziet de laatst opgehaalde gegevens."} <button onClick={reload}>Opnieuw proberen</button></p>}
     {view === "overview" && <><section className={`dash-stats ${stale ? "admin-is-loading" : ""}`} aria-label="Administratiecijfers" aria-busy={loading}>
       <article className="dash-stat dash-stat-featured"><div className="dash-stat-top"><span>Uitgaven inclusief btw</span><span className="dash-icon"><Wallet size={20} /></span></div><strong className="dash-stat-value admin-money">{value(money(euro?.total_cents ?? 0))}</strong><div className="dash-stat-foot">Gecontroleerde bonnen · EUR</div></article>
       <article className="dash-stat"><div className="dash-stat-top"><span>Btw op je bonnen</span><span className="dash-icon mint"><ReceiptText size={20} /></span></div><strong className="dash-stat-value admin-money">{value(money(euro?.vat_cents ?? 0))}</strong><div className="dash-stat-foot">Vermelde btw · niet automatisch aftrekbaar</div></article>
       <article className="dash-stat"><div className="dash-stat-top"><span>Bonnetjes</span><span className="dash-icon lavender"><FileText size={20} /></span></div><strong className="dash-stat-value">{value(summary?.count)}</strong><div className="dash-stat-foot">{summary?.confirmed ?? "—"} gecontroleerd in deze periode</div></article>
-      <article className="dash-stat"><div className="dash-stat-top"><span>Nog controleren</span><span className="dash-icon peach"><CheckCheck size={20} /></span></div><strong className="dash-stat-value">{value(summary?.pending)}</strong><div className="dash-stat-foot"><Link to={`${receiptLink}&attention=1`}>Bekijk bonnetjes →</Link></div></article>
+      <article className="dash-stat"><div className="dash-stat-top"><span>Nog controleren</span><span className="dash-icon peach"><CheckCheck size={20} /></span></div><strong className="dash-stat-value">{value(summary?.pending)}</strong><div className="dash-stat-foot"><Link to="/dashboard/controleren">Nu controleren →</Link></div></article>
     </section>
     {summary?.currencies.filter(item => item.currency !== "EUR").map(item => <p className="admin-currency-note" key={item.currency}>{item.currency}: {money(item.total_cents, item.currency)} uitgaven · {money(item.vat_cents, item.currency)} btw. Apart gehouden van je eurototalen.</p>)}
     {(from || to) && !!summary?.undated && <p className="admin-currency-note">{summary.undated} bon(nen) zonder datum vallen buiten het periodefilter. Kies ‘Alles’ om ze te controleren.</p>}
@@ -167,6 +169,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
     {view === "upload" && uploadStep > 0 && <ol className="upload-steps" aria-label="Uploadvoortgang" aria-live="polite">{["Bestand ontvangen", "Gegevens uitlezen", "Klaar voor controle"].map((label, index) => <li key={label} className={uploadStep > index + 1 || uploadStep === 3 ? "is-complete" : uploadStep === index + 1 ? "is-current" : ""}><span>{uploadStep > index + 1 || uploadStep === 3 ? "✓" : index + 1}</span>{index === 0 && uploadStep === 1 ? "Bestand versturen…" : label}</li>)}</ol>}
     {notice && <p className="admin-notice" role="status">{notice}</p>}
 
+    {view === "review" && <ReviewList revision={revision + refresh} onOpen={(receipt, reasons) => { setSelectedReasons(reasons); setSelected(receipt); }} onOpenId={id => { setSelectedReasons([]); void openReceipt(id); }} />}
     {view === "receipts" && <section className="dash-card admin-receipts" id="receipts"><div className="dash-section-heading"><div><h2>Bonnetjes</h2></div><span className="dash-tag">{receiptPage?.total ?? "—"} resultaten</span></div>
       <div className="admin-toolbar"><label className="admin-search"><Search size={16} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Zoek leverancier of bestandsnaam…" aria-label="Bonnetjes zoeken" maxLength={255} /></label><label><span className="admin-sr-only">Status filteren</span><select aria-label="Status filteren" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">Alle statussen</option>{Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label></div>
       {(attention || undated) && <div className="active-filters">{attention && <button className="dash-button" onClick={() => { setAttention(false); setPage(1); }}>Nog controleren ×</button>}{undated && <button className="dash-button" onClick={() => { setUndated(false); setPage(1); }}>Zonder datum ×</button>}</div>}
@@ -177,6 +180,6 @@ export default function Administration({ refresh, view }: { refresh: number; vie
       <div className="admin-pagination"><span>{receiptPage ? `Pagina ${receiptPage.current_page} van ${receiptPage.last_page}` : ""}</span><div><button className="dash-button" aria-label="Vorige pagina" disabled={!receiptPage || page <= 1} onClick={() => setPage(value => value - 1)}><ChevronLeft size={16} /></button><button className="dash-button" aria-label="Volgende pagina" disabled={!receiptPage || page >= receiptPage.last_page} onClick={() => setPage(value => value + 1)}><ChevronRight size={16} /></button></div></div>
     </section>
     }
-    {selected && <ReceiptEditor key={`${selected.id}-${selected.updated_at || selected.status}`} receipt={selected} onClose={() => setSelected(null)} onSaved={() => { reload(); setNotice("Bon opgeslagen."); }} onExtract={async receipt => { await extract(receipt); }} />}
+    {selected && <ReceiptEditor key={`${selected.id}-${selected.updated_at || selected.status}`} receipt={selected} reasons={selectedReasons} onClose={() => { setSelected(null); setSelectedReasons([]); }} onSaved={() => { reload(); setNotice("Bon opgeslagen."); }} onExtract={async receipt => { await extract(receipt); }} />}
   </>;
 }
