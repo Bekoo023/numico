@@ -10,7 +10,8 @@ export default function ReceiptEditor({ receipt, reasons = [], onClose, onSaved,
   const dialog = useRef<HTMLDialogElement>(null);
   const totalInput = useRef<HTMLInputElement>(null);
   const vatInput = useRef<HTMLInputElement>(null);
-  const [originalForm] = useState(() => ({ vendor: receipt.vendor || "", receipt_date: receipt.receipt_date?.slice(0, 10) || "", currency: receipt.currency || "EUR", total: receipt.total_cents === null ? "" : (receipt.total_cents / 100).toFixed(2), vat: receipt.vat_cents === null ? "" : (receipt.vat_cents / 100).toFixed(2), category: receipt.category || "", notes: receipt.notes || "" }));
+  const [originalForm] = useState(() => ({ vendor: receipt.vendor || "", receipt_date: receipt.receipt_date?.slice(0, 10) || "", currency: receipt.currency || "EUR", total: receipt.total_cents === null ? "" : (receipt.total_cents / 100).toFixed(2), vat: receipt.vat_cents === null ? "" : (receipt.vat_cents / 100).toFixed(2), category: receipt.rule_suggestion?.category || receipt.category || "", notes: receipt.notes || "" }));
+  const rule = receipt.rule_suggestion;
   const [form, setForm] = useState(originalForm);
   const hasUnsavedChanges = JSON.stringify(form) !== JSON.stringify(originalForm);
   const [busy, setBusy] = useState(false);
@@ -67,6 +68,7 @@ export default function ReceiptEditor({ receipt, reasons = [], onClose, onSaved,
       {reasons.filter(reason => !["failed", "ai_warning", "ready"].includes(reason.code)).map(reason => <p className="admin-notice" key={reason.code}><strong>{reason.label}.</strong> {reason.detail}</p>)}
       {receipt.extraction?.warnings?.map((warning, i) => <p className="admin-warning" key={i}>{warning}</p>)}
       {receipt.error && <p className="admin-warning">{receipt.error}</p>}
+      {rule && <p className="admin-notice"><strong>Ingevuld door je regel.</strong> Je regel voor {rule.vendor_name} zette de categorie op {rule.category}{receipt.category && receipt.category !== rule.category ? ` (uitgelezen: ${receipt.category})` : ""}. Klopt het niet? Pas het gewoon aan.</p>}
       <label>Leverancier<input autoFocus required maxLength={255} value={form.vendor} onChange={e => setForm({ ...form, vendor: e.target.value })} /></label>
       <div className="admin-form-row"><label>Datum<input type="date" required min="1900-01-01" max="2100-12-31" value={form.receipt_date} onChange={e => setForm({ ...form, receipt_date: e.target.value })} /></label><label>Valuta<input required pattern="[A-Za-z]{3}" maxLength={3} value={form.currency} onChange={e => setForm({ ...form, currency: e.target.value.toUpperCase() })} /></label></div>
       <div className="admin-form-row"><div><label>Totaal inclusief btw<input ref={totalInput} required inputMode="decimal" aria-invalid={totalInvalid || undefined} aria-describedby={totalInvalid ? "receipt-total-error" : undefined} placeholder="0,00" value={form.total} onChange={e => setForm({ ...form, total: e.target.value })} /></label>{totalInvalid && <p id="receipt-total-error" className="admin-warning" role="alert">Vul een totaalbedrag in zoals 12,50.</p>}</div><div><label>Btw op de bon<input ref={vatInput} required inputMode="decimal" aria-invalid={vatInvalid || undefined} aria-describedby={vatInvalid ? "receipt-vat-error" : undefined} placeholder="0,00" value={form.vat} onChange={e => setForm({ ...form, vat: e.target.value })} /></label>{vatInvalid && <p id="receipt-vat-error" className="admin-warning" role="alert">Vul een btw-bedrag in zoals 2,17.</p>}</div></div>

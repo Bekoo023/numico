@@ -12,6 +12,7 @@ export type Receipt = {
   vendor: string | null; receipt_date: string | null; currency: string | null;
   total_cents: number | null; vat_cents: number | null; category: string | null;
   notes: string | null; error: string | null; extraction: { warnings?: string[] } | null;
+  rule_suggestion?: { rule_id: number; version: number; vendor_name: string; category: string; max_cents: number | null } | null;
 };
 export type Summary = {
   count: number; pending: number; confirmed: number; undated: number;

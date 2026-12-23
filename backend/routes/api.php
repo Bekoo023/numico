@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BankImportController;
 use App\Http\Controllers\MatchController;
+use App\Http\Controllers\RuleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReceiptExportController;
@@ -47,6 +48,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/matches/{match}/accept', [MatchController::class, 'accept'])->whereNumber('match')->middleware('throttle:60,1,match-accept');
     Route::post('/matches/{match}/reject', [MatchController::class, 'reject'])->whereNumber('match')->middleware('throttle:60,1,match-reject');
     Route::post('/matches/{match}/unlink', [MatchController::class, 'unlink'])->whereNumber('match')->middleware('throttle:60,1,match-unlink');
+    // Vendor rules (phase 5): they suggest a category; confirming stays with the user.
+    Route::get('/rules', [RuleController::class, 'index'])->middleware('throttle:60,1,rules');
+    Route::post('/rules', [RuleController::class, 'store'])->middleware('throttle:30,1,rule-create');
+    Route::patch('/rules/{rule}', [RuleController::class, 'update'])->whereNumber('rule')->middleware('throttle:60,1,rule-update');
+    Route::post('/rules/{rule}/pause', [RuleController::class, 'pause'])->whereNumber('rule')->middleware('throttle:60,1,rule-pause');
+    Route::post('/rules/{rule}/resume', [RuleController::class, 'resume'])->whereNumber('rule')->middleware('throttle:60,1,rule-resume');
+    Route::post('/rules/{rule}/revoke', [RuleController::class, 'revoke'])->whereNumber('rule')->middleware('throttle:60,1,rule-revoke');
     Route::patch('/receipts/{receipt}', [ReceiptController::class, 'update'])->whereNumber('receipt');
     Route::get('/receipts/{receipt}/file', [ReceiptController::class, 'file'])->whereNumber('receipt');
     Route::get('/administration/chat', [AdministrationChatController::class, 'index']);

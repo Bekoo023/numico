@@ -139,3 +139,13 @@
 .match-pair > span strong { display:block; font-size:13px; }
 .match-description { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; opacity:.8; }
 .bank-receipt { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; font-size:12px; }
+.rules-intro, .rules-candidates { margin:0 0 20px; }
+.rules-form { margin-top:14px; }
+.rules-form-fields { display:grid; grid-template-columns:2fr 2fr 1.4fr; gap:14px; }
+.rules-candidates h2 { display:flex; align-items:center; gap:8px; }
+.rules-table td .review-meta { display:block; }
+.rules-inline { width:100%; min-width:110px; padding:8px 10px; border-radius:8px; border:1px solid #d9e2d5; font:inherit; font-size:13px; }
+.rules-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+.rules-status { display:inline-block; font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; background:#eef0ec; color:#5d6b60; }
+.rules-status.rules-on { background:#e3f2e7; color:#2f6a40; }
+@media(max-width:760px) { .rules-form-fields { grid-template-columns:1fr; } }

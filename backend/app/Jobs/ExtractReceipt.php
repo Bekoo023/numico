@@ -6,6 +6,7 @@ use App\Models\AuditEvent;
 use App\Models\Receipt;
 use App\Services\AiException;
 use App\Services\ReceiptExtraction;
+use App\Services\VendorRules;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -85,6 +86,7 @@ class ExtractReceipt implements ShouldBeUnique, ShouldQueue
         $fields = collect($data)->except('warnings')->all();
         if ($this->finish($fields + ['status' => 'review', 'extraction' => $data, 'error' => null])) {
             AuditEvent::record($receipt->fresh(), 'extracted', 'system', ['attempt' => $attempt]);
+            VendorRules::recordSuggestion($receipt->fresh());
         }
     }
 

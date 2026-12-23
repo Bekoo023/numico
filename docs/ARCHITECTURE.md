@@ -46,6 +46,7 @@ API, worker en scheduler **moeten** dezelfde database en dezelfde privébestande
 - `jobs`, `failed_jobs`, `job_batches`, `cache` — queue en gedeelde locks.
 - Sinds M1 (fase 1): `receipts.version` (stijgt bij iedere nieuwe uitleesaanvraag en iedere correctie), `receipts.claimed_until` (claim van een job), plus `source`, `batch_id`, `invoice_number`, `vendor_key`, `review_reason`, `confirmed_by_type`. Tabellen `processing_runs` (tokens en kosten per AI-poging), `audit_events` (wie wat deed, per bonversie; geen documentinhoud) en `exports` (welke bonnen in welke export zaten).
 - Sinds M2 (fase 4): `bank_imports` (één rij per geüpload afschrift; de ingelezen regels staan alleen tussen voorvertoning en bevestigen in `preview_rows`), `bank_transactions` (bedrag in centen, negatief = afschrijving; uniek op `(user_id, fingerprint)`), `receipt_matches` (voorstellen en keuzes, fase 4b) en `receipts.bank_transaction_id`. Die laatste kolom is optioneel en uniek, en heeft bewust geen foreign key: op SQLite bouwt een foreign key de hele `receipts`-tabel opnieuw op.
+- Sinds M3 (fase 5): `automation_rules` (regels per leverancier, alleen voorstellen).
 
 ### Achtergrondverwerking (fase 1, schakelaar `RECEIPTS_ASYNC_EXTRACTION`)
 
@@ -96,6 +97,14 @@ Vingerafdruk:
 `App\Services\ReceiptMatcher` maakt bij het openen van `GET /matches` voorstellen in `receipt_matches` (status `suggested`). Een bon komt in aanmerking met status `review` of `confirmed`, een totaal, datum en valuta, en nog geen betaling. Een afschrijving past bij precies hetzelfde bedrag in dezelfde valuta, van 5 dagen vóór tot 35 dagen na de bondatum (late facturen). Valuta worden nooit omgerekend. Score: 100 min 2 per dag verschil, plus 20 als een woord uit de leveranciersnaam in de banktekst staat. Een paar dat al eens is voorgesteld, afgewezen of ontkoppeld wordt niet opnieuw voorgesteld.
 
 Alleen de gebruiker koppelt: `POST /matches/{id}/accept` zet `receipts.bank_transaction_id` binnen een transactie met `lockForUpdate`. Is de bon of de betaling al gekoppeld, dan volgt 409; de unieke index vangt gelijktijdige keuzes. `reject` wijst een voorstel af, `unlink` maakt een koppeling ongedaan (`payment_linked` / `payment_unlinked` in `audit_events`). Koppelen verandert geen bedragen, status of totalen. `GET /bank-transactions` geeft per transactie de gekoppelde bon en kent het filter `unmatched` (afschrijvingen zonder bon).
+
+### Regels per leverancier (fase 5)
+
+Tabel `automation_rules` (M3): `vendor_key`, `vendor_name`, `category`, `max_cents` (optioneel), `mode` = `suggest`, `version`, `enabled_at` (leeg = gepauzeerd), `revoked_at`. `App\Services\VendorRules::key()` vergelijkt leveranciers zonder hoofdletters, leestekens en rechtsvorm ("Bol.com B.V." = "bol.com"). `active_key` is gelijk aan `vendor_key` totdat de regel wordt ingetrokken en daarna leeg; de unieke index `(user_id, active_key)` staat zo één niet-ingetrokken regel per leverancier toe. Regels worden nooit verwijderd (behalve bij het verwijderen van het account), zodat oude beslissingen herleidbaar blijven.
+
+Een actieve regel stelt alleen een categorie voor bij bonnen met status `review`; met een maximum alleen voor positieve EUR-bedragen tot dat maximum. Het voorstel wordt bij iedere aanvraag live berekend (`rule_suggestion` in `/receipts`, `/receipts/{id}` en `/review-items`), dus pauzeren of intrekken werkt direct. De bewerker vult de categorie in en zegt dat de regel dat deed; de gebruiker bevestigt. Wijzigen van categorie of maximum geeft een nieuwe versie.
+
+Audit: `rule_created`, `rule_changed`, `rule_paused`, `rule_resumed`, `rule_revoked` (onderwerp `automation_rule`); `rule_suggested` na het uitlezen en `rule_decision` bij de eerste bevestiging (onderwerp `receipt`, met regel-id, versie, voorgestelde en gekozen categorie, `accepted`/`changed`). `GET /rules` telt daaruit per regel juist/totaal en per versie de reeks juiste voorstellen op rij, en stelt nieuwe regels voor uit leveranciers waarvan de laatste 3 gecontroleerde bonnen dezelfde categorie hadden.
 
 De migraties voor fase 1–6 (M1–M4) staan in het plan, pagina 5, en in [`AUTOPILOT_ROADMAP.md`](AUTOPILOT_ROADMAP.md). Regels: alleen additief, eerst optionele kolommen, aanvullen in batches, dubbelen controleren vóór een unieke index.
 
