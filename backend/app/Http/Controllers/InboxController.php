@@ -14,7 +14,7 @@ class InboxController extends Controller
 
     private static function available(): bool
     {
-        return config('numico.inbound.domain') && config('numico.inbound.webhook_secret');
+        return config('numico.inbound.domain') && (config('numico.inbound.webhook_secret') || config('numico.inbound.poll'));
     }
 
     private function active(Request $request): ?Inbox

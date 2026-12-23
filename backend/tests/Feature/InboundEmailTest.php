@@ -288,6 +288,42 @@ class InboundEmailTest extends TestCase
         $this->assertSame(['failed', 'error'], [$this->mail(2)->status, $this->mail(2)->reason]);
     }
 
+    public function test_without_a_webhook_the_scheduler_fetches_new_mail_once(): void
+    {
+        config(['numico.inbound.webhook_secret' => '', 'numico.inbound.poll' => true]);
+        $address = $this->address($this->account());
+        $this->assertTrue($this->getJson('/api/inbox')->json('available'));
+        $this->resend([['bytes' => self::PDF]]);
+        $mailAnswers = $this->resendAnswers;
+        $this->resendAnswers = fn (ClientRequest $request) => $request->url() === 'https://api.resend.com/emails/receiving?limit=100'
+            ? Http::response(['object' => 'list', 'has_more' => false, 'data' => [
+                ['id' => 'em_1', 'to' => [$address], 'created_at' => now()->subMinute()->toISOString()],
+                ['id' => 'em_other', 'to' => ['iemand@elders.test'], 'created_at' => now()->toISOString()],
+                ['id' => 'em_old', 'to' => [$address], 'created_at' => now()->subDays(4)->toISOString()],
+                ['id' => '../bad', 'to' => [$address]],
+            ]])
+            : $mailAnswers($request);
+
+        $this->artisan('inbound:poll')->assertSuccessful();
+        $this->artisan('inbound:poll')->assertSuccessful();
+
+        $this->assertSame(['em_1'], InboundDelivery::where('attachment_index', 0)->pluck('email_id')->all());
+        $this->assertSame(['processed', 1], [$this->mail()->status, Receipt::count()]);
+        Http::assertSentCount(2 + 3); // two list calls, one mail fetch, one attachment list, one download
+        $this->webhook($this->received($address))->assertNotFound(); // no secret: the webhook stays closed
+    }
+
+    public function test_polling_does_nothing_while_it_is_off_or_resend_fails(): void
+    {
+        $this->artisan('inbound:poll')->assertSuccessful();
+        Http::assertNothingSent();
+
+        config(['numico.inbound.poll' => true]);
+        $this->resendAnswers = fn () => Http::response(['message' => 'busy'], 503);
+        $this->artisan('inbound:poll')->assertFailed();
+        $this->assertSame(0, InboundDelivery::count());
+    }
+
     public function test_the_webhook_trusts_only_a_valid_recent_signature(): void
     {
         $address = $this->address($this->account());
