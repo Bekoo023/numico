@@ -73,12 +73,20 @@ De lijst toont maximaal 500 bonnen (`truncated`). De frontend (`/dashboard/contr
 
 ### Bankimport (fase 4a)
 
-`POST /bank-imports/preview` leest een CSV-export (`App\Services\BankCsvParser`). De bank wordt herkend aan de kolomnamen, niet aan de volgorde: nu ING (komma of puntkomma, met of zonder `Saldo na mutatie`) en Rabobank. Bedragen worden zonder kommagetallen omgezet naar centen. Bestanden in Windows-1252 worden UTF-8. Kan één regel niet gelezen worden, dan wordt het hele bestand geweigerd, met regelnummer en reden. Maximaal 5 MB en 20.000 regels.
+`POST /bank-imports/preview` leest een CSV-export (`App\Services\BankCsvParser`). De bank wordt herkend aan de kolomnamen, niet aan de volgorde. Ondersteund:
+- Revolut, met de kopregel in het Nederlands of het Engels. Alleen regels met status voltooid/completed worden geïmporteerd; andere statussen worden geteld als overgeslagen. Kosten worden een eigen uitgaande transactie.
+- ING, met komma of puntkomma, met of zonder `Saldo na mutatie`.
+- Rabobank.
+- ABN AMRO TXT/.TAB: geen kopregel, 8 vaste kolommen (rekening, munt, datum, beginsaldo, eindsaldo, rentedatum, bedrag, omschrijving), herkend aan de opbouw van de eerste regel en alleen op tabs gesplitst. Naam en IBAN van de tegenpartij komen uit de omschrijving (`/NAME/…/IBAN/…` of `Naam: … IBAN: …`); bij pinbetalingen blijft alleen de omschrijving.
+
+Bestanden met nul-bytes worden geweigerd. Bedragen worden zonder kommagetallen omgezet naar centen. Bestanden in Windows-1252 worden UTF-8. Kan één regel niet gelezen worden, dan wordt het hele bestand geweigerd, met regelnummer en reden. Maximaal 5 MB en 20.000 regels.
 
 De voorvertoning bewaart de regels in `bank_imports.preview_rows` en schrijft nog geen transacties. `POST /bank-imports/{id}/commit` voegt ze toe met `insertOrIgnore` op de unieke `(user_id, fingerprint)` en wist daarna `preview_rows`. Dezelfde of een overlappende import voegt daardoor niets dubbel toe, ook als twee imports tegelijk worden bevestigd.
 
 Vingerafdruk:
 - Rabobank: rekening + `Volgnr`.
+- Revolut: start- en eindtijd tot op de seconde, product en saldo, plus het volgnummer van gelijke regels.
+- ABN AMRO: begin- en eindsaldo per regel, plus het volgnummer van gelijke regels.
 - ING: rekening, datum, bedrag, valuta, tegenrekening, naam, omschrijving, saldo (als dat er is) en het volgnummer van gelijke regels in het bestand. Twee gelijke koffies op één dag blijven zo twee transacties.
 
 `bank-imports:prune-previews` (dagelijks) verwijdert voorvertoningen die na een dag nog niet zijn bevestigd. Account verwijderen wist ook alle bankgegevens.
