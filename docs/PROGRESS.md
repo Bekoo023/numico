@@ -123,7 +123,7 @@ Fase 4a (import) en 4b (koppelen) zijn live. Formaatkeuze eigenaar 23 dec: CSV. 
 - [ ] Pilot gestart met voorstellen; testers importeren 6–12 maanden historie
 
 ## Fase 5 — Zelflerende regels (dag 47–53)
-Staat op branch `feature/fase-5-regels`. Uitleg: `ARCHITECTURE.md`, "Regels per leverancier".
+Live sinds deploy 26 (23 dec). Uitleg: `ARCHITECTURE.md`, "Regels per leverancier".
 
 - [x] Migratie M3 (`automation_rules`): alleen een nieuwe tabel. `--pretend` toont alleen `create table "automation_rules"` en twee indexen. Lokaal 23 dec, met back-up vooraf: bonnen, totalen en btw per gebruiker vóór en na gelijk (`3 confirmed EUR 2 9681 1617`, 3 gebruikers). Eén regel per leverancier die niet is ingetrokken, afgedwongen met een unieke index op `(user_id, active_key)`; een ingetrokken regel blijft bewaard — `RulesTest::test_one_rule_per_vendor_until_it_is_revoked`
 - [x] Regels aanmaken, wijzigen (nieuwe versie), pauzeren, hervatten, intrekken; pauzeren en intrekken werken direct, want regels worden bij iedere aanvraag opnieuw opgezocht — `test_pausing_and_revoking_take_effect_immediately`, `test_a_changed_rule_is_a_new_version_and_its_measurement_starts_again`
@@ -133,7 +133,7 @@ Staat op branch `feature/fase-5-regels`. Uitleg: `ARCHITECTURE.md`, "Regels per 
 - [x] Toegang vanuit een ander account (404, geen voorstellen met andermans regels), login verplicht, account verwijderen wist regels — `test_other_accounts_cannot_see_use_or_change_each_others_rules`, `test_rule_routes_require_a_login`, `test_deleting_the_account_removes_its_rules`
 - [x] Pagina Regels (`/dashboard/regels`). Browsertest 23 dec (headless Chrome, lokale stack, fictieve bonnen): voorstel "Koffiebar Centraal → Horeca, 3 bonnen op rij" → overnemen (maximum € 7) → regel actief; bon in Controleren toont "Ingevuld door je regel" met categorie Horeca → opslaan → meting "1 van 1 juist"; pauzeren → "Gepauzeerd"; maximum wijzigen → "Versie 2", reeks 0; intrekken → regel weg, "1 ingetrokken regel bewaard"
 - [x] `php artisan test` 124 geslaagd (1 bekende Windows-test), `npm run lint` en `npm run build` groen, `composer audit` en `npm audit` schoon — 23 dec
-- [ ] Regels op productie testen
+- [x] Regels op productie (23 dec, deploy 26, tijdelijk testaccount met 5 ingevoegde fictieve bonnen, zonder OpenAI-aanroep). M3 gedraaid; de 2 bestaande bonnen (6047 cent, btw 895) ongewijzigd. Voorstel uit historie "Koffiebar Centraal → Horeca, 3 bonnen"; twee regels gemaakt (201), dubbele "BOL.COM B.V." → 409, lege leverancier → 422; `user_id` en `active_key` niet zichtbaar. Open bonnen kregen het voorstel van hun regel; na pauzeren direct geen voorstel, na wijzigen versie 2. Auditlog: `rule_created`, `rule_decision` (koffie: versie 1, `accepted`; Bol.com: versie 2, Kantoorartikelen → Software, `changed`), `rule_paused`, `rule_resumed`, `rule_changed` (van/naar), `rule_revoked`. Meting "1 van 2 voorstellen klopten". Na intrekken: pauzeren 422, voorstel uit historie terug. Onbekende regel 404, zonder login 401. In de browser op mynumico.com: Regels-pagina met meting en voorstel, pauzeren en hervatten. Daarna verwijderd via `DELETE /api/user`: 2 gebruikers, 2 bonnen ongewijzigd, 0 regels, 0 regel-auditregels, 0 failed_jobs
 - [ ] Meting loopt bij de testers (pilot)
 
 ## Fase 6 — E-mailverwerking (dag 54–60)
