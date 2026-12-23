@@ -76,10 +76,16 @@ Branch `feature/fase-1-achtergrondverwerking`. Alles staat achter `RECEIPTS_ASYN
 Bekend: `AdministrationTest::test_receipt_flow_uses_configured_private_disk_including_zip_export` faalt alleen op Windows. PHP negeert daar `chmod 0600`, dus de nepschijf meldt `public`. Dat gebeurt ook op `main`; op Linux slaagt de test.
 
 ## Fase 2 — Bulk upload (dag 15–21)
-- [ ] Meerdere bestanden kiezen/slepen (max. 20), max. 3 gelijktijdige uploads
-- [ ] Voortgang per bestand, opnieuw proberen per bestand
-- [ ] Voortgang overleeft herladen
-- [ ] Test: 20 bestanden met één duplicaat en één onleesbare bon
+Branch `feature/fase-2-bulk-upload`. `POST /receipts` blijft één bestand, met een optionele `batch_id`; nieuw is `GET /receipts/batches/{batch}` (eigen limiet `batch-status`, 60/min). Geen migratie: `receipts.batch_id` bestond al sinds M1.
+
+- [x] Meerdere bestanden kiezen/slepen (max. 20), max. 3 gelijktijdige uploads. De server weigert de 21e nieuwe bon in een batch; duplicaten tellen niet mee — `BulkUploadTest::test_a_batch_accepts_at_most_twenty_new_receipts_and_duplicates_do_not_count`. Browsertest 23 dec (headless Chrome, lokale stack met worker en nep-OpenAI): 6 bestanden in één keer gekozen
+- [x] Voortgang per bestand, opnieuw proberen per bestand. In de browsertest: 3× `Controleren`, 1× `Staat al in je administratie` met knop naar de bestaande bon, 1× `Uitlezen mislukt` met reden en knop `Opnieuw`, 1× leeg bestand al in de browser geweigerd (`Dit bestand is leeg.`, geen API-aanroep). 5 uploads, 4 batchstatus-aanvragen
+- [x] Voortgang overleeft herladen (`batch_id` in `localStorage` per gebruiker). Browsertest: na herladen dezelfde 6 regels en dezelfde samenvatting; `Openen` toont de bon met uitgelezen gegevens
+- [x] Toegang vanuit een ander account en ongeldige batch-id — `test_batch_status_is_owned_and_validated`; losse upload zonder batch ongewijzigd — `test_single_upload_without_batch_still_works`
+- [x] Test: 20 bestanden met één duplicaat en één onleesbare bon → 18 ter controle, 1 duplicaatmelding, 1 mislukt met reden, 19 AI-aanroepen — `test_twenty_files_with_one_duplicate_and_one_unreadable_receipt`
+- [x] `php artisan test` 77 geslaagd (1 bekende Windows-test, zie fase 1), `npm run lint` en `npm run build` groen, `composer audit` en `npm audit` schoon — 23 dec
+- [ ] Na deploy: bulkupload op productie met een paar fictieve bonnen
+- [ ] CI groen op GitHub (geblokkeerd door het betalingsprobleem van het account, zie fase 0)
 
 ## Fase 3 — Slimme controlelijst (dag 22–30)
 - [ ] `GET /review-items`, gegroepeerd per reden

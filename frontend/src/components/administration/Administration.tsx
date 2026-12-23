@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, Download, CheckCheck, ChevronLeft, ChevronRight, FileText, ReceiptText, Search, Upload, Wallet } from "lucide-react";
 import { errorMessage, money, statusLabels, useAdministrationApi } from "./api";
 import type { Receipt, ReceiptResponse } from "./api";
@@ -6,6 +6,7 @@ import ReceiptEditor from "./ReceiptEditor";
 import PeriodFilter from "./PeriodFilter";
 import OverviewActivity from "./OverviewActivity";
 import ReceiptStatus from "./ReceiptStatus";
+import BulkUpload, { BATCH_LIMIT } from "./BulkUpload";
 import { Link, useSearchParams } from "react-router-dom";
 import "./administration.css";
 
@@ -42,7 +43,9 @@ export default function Administration({ refresh, view }: { refresh: number; vie
   const uploadLimit = data?.upload_max_bytes ?? 10 * 1024 * 1024;
   const uploadLimitLabel = (uploadLimit / 1024 / 1024).toLocaleString("nl-NL", { maximumFractionDigits: 1 });
   const invalidDates = Boolean(from && to && from > to);
-  const reload = () => setRevision(value => value + 1);
+  // Stable, so the upload list does not restart its polling on every render.
+  const reload = useCallback(() => setRevision(value => value + 1), []);
+  const [bulk, setBulk] = useState<{ files: File[]; nonce: number }>({ files: [], nonce: 0 });
 
   async function exportReceipts() {
     if (exporting || invalidDates) return;
@@ -98,6 +101,16 @@ export default function Administration({ refresh, view }: { refresh: number; vie
       setSelected(response.status === 202 ? await waitForExtraction(result.receipt) : result.receipt);
     } finally { reload(); }
   }
+  // One file keeps the guided single-receipt flow; several go to the upload list.
+  function chooseFiles(list: FileList | File[] | null | undefined) {
+    const files = Array.from(list ?? []);
+    if (files.length === 1) void upload(files[0]);
+    else if (files.length > 1) setBulk(current => ({ files, nonce: current.nonce + 1 }));
+  }
+  async function openReceipt(id: number) {
+    try { setSelected((await (await api(`/receipts/${id}`)).json()).receipt); }
+    catch (error) { setNotice(errorMessage(error)); }
+  }
   async function upload(file: File | undefined) {
     if (!file || uploading) return;
     setUploadStep(0);
@@ -142,14 +155,15 @@ export default function Administration({ refresh, view }: { refresh: number; vie
     {(from || to) && !!summary?.undated && <p className="admin-currency-note">{summary.undated} bon(nen) zonder datum vallen buiten het periodefilter. Kies ‘Alles’ om ze te controleren.</p>}
 
     </>}
-    {view === "upload" && <section className="admin-upload dash-card" id="upload" onDragOver={e => { e.preventDefault(); setDragging(true); }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }} onDrop={e => { e.preventDefault(); setDragging(false); void upload(e.dataTransfer.files[0]); }} data-dragging={dragging}>
-      <span className="admin-upload-icon"><Upload size={27} /></span><div><h2>{uploading ? "Je bonnetje wordt verwerkt" : "Upload een bon"}</h2><p>{uploading ? uploadStatus : "Sleep een bon hierheen of kies een bestand."}</p><span>JPG, PNG, WebP of PDF · maximaal {uploadLimitLabel} MB · één bon per bestand</span></div><button className="dash-button admin-primary" onClick={() => input.current?.click()} disabled={uploading}><Upload size={16} />{uploading ? "Bezig…" : "Bonnetje uploaden"}</button><input className="admin-sr-only" type="file" tabIndex={-1} ref={input} accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Bonnetje kiezen" onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; void upload(file); }} />
+    {view === "upload" && <section className="admin-upload dash-card" id="upload" onDragOver={e => { e.preventDefault(); setDragging(true); }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }} onDrop={e => { e.preventDefault(); setDragging(false); if (!uploading) chooseFiles(e.dataTransfer.files); }} data-dragging={dragging}>
+      <span className="admin-upload-icon"><Upload size={27} /></span><div><h2>{uploading ? "Je bonnetje wordt verwerkt" : "Upload je bonnen"}</h2><p>{uploading ? uploadStatus : `Sleep een of meer bonnen hierheen of kies bestanden. Maximaal ${BATCH_LIMIT} tegelijk.`}</p><span>JPG, PNG, WebP of PDF · maximaal {uploadLimitLabel} MB per bestand · één bon per bestand</span></div><button className="dash-button admin-primary" onClick={() => input.current?.click()} disabled={uploading}><Upload size={16} />{uploading ? "Bezig…" : "Bonnetjes kiezen"}</button><input className="admin-sr-only" type="file" multiple tabIndex={-1} ref={input} accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Bonnetjes kiezen" onChange={e => { const files = Array.from(e.target.files ?? []); e.target.value = ""; chooseFiles(files); }} />
       <button className="dash-button" onClick={() => camera.current?.click()} disabled={uploading}><Camera size={18} />Foto maken</button>
       <input className="admin-sr-only" type="file" tabIndex={-1} ref={camera} accept="image/jpeg,image/png,image/webp" capture="environment" aria-label="Foto van je bon maken" onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; void upload(file); }} />
       <p className="admin-upload-privacy">Controleer de uitgelezen gegevens voordat je de bon opslaat.</p>
     </section>
     }
     {view === "overview" && <OverviewActivity data={data} loading={loading} unavailable={Boolean(error) || invalidDates} from={from} to={to} onOpen={setSelected} />}
+    {view === "upload" && <BulkUpload files={bulk.files} nonce={bulk.nonce} uploadLimit={uploadLimit} uploadLimitLabel={uploadLimitLabel} onOpen={id => void openReceipt(id)} onChanged={reload} />}
     {view === "upload" && uploadStep > 0 && <ol className="upload-steps" aria-label="Uploadvoortgang" aria-live="polite">{["Bestand ontvangen", "Gegevens uitlezen", "Klaar voor controle"].map((label, index) => <li key={label} className={uploadStep > index + 1 || uploadStep === 3 ? "is-complete" : uploadStep === index + 1 ? "is-current" : ""}><span>{uploadStep > index + 1 || uploadStep === 3 ? "✓" : index + 1}</span>{index === 0 && uploadStep === 1 ? "Bestand versturen…" : label}</li>)}</ol>}
     {notice && <p className="admin-notice" role="status">{notice}</p>}
 

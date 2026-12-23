@@ -114,3 +114,10 @@
 .admin-export p { font-size:12px; color:#a0b3cd; margin:6px 0 0; max-width:620px; }
 .admin-export .dash-button { flex-shrink:0; }
 @media(max-width:640px) { .admin-export { align-items:stretch; flex-direction:column; gap:12px; } }
+.bulk-upload { margin:0 0 24px; }
+.bulk-upload-list { list-style:none; margin:14px 0 0; padding:0; display:grid; gap:8px; }
+.bulk-upload-list li { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px 12px; border:1px solid #e3ebdc; border-radius:12px; background:#ffffffa6; }
+.bulk-upload-name { flex:1; min-width:160px; font-size:13px; overflow-wrap:anywhere; }
+.bulk-upload-actions { display:flex; gap:6px; }
+.bulk-upload-actions .dash-button { padding:6px 10px; font-size:12px; }
+.bulk-upload-error { flex-basis:100%; color:#9a614c; font-size:11px; }
