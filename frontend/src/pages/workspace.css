@@ -53,6 +53,7 @@
 .dashboard-pages .bulk-upload-name { color: var(--workspace-text); }
 .dashboard-pages .bulk-upload-error { color: #f0b8a4; }
 .dashboard-pages .review-reasons { color: var(--workspace-muted); }
+.dashboard-pages .bank-in { color: #7fd6a1; }
 .attention-item { display: flex; gap: 14px; padding: 26px 0; }
 .attention-count { display: flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; background: #e4c89512; color: #e4c895; border-radius: 10px; font-size: 18px; font-variant-numeric: tabular-nums; }
 .attention-item h3, .attention-empty h3 { margin: 0 0 7px; font-size: 14px; font-weight: 550; }
