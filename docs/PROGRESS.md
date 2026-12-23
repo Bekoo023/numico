@@ -39,9 +39,10 @@ Legenda: `[x]` klaar en geverifieerd · `[ ]` open · **(eigenaar)** vraagt een 
 - [ ] **(eigenaar)** Privacyverklaring vermeldt dat gebruikers hun account en gegevens zelf kunnen verwijderen
 
 ### Eigenaar
-- [x] **(eigenaar)** Hosting voor de API gekozen — `https://api.mynumico.com` draait achter Cloudflare (23 dec). Welke host en of worker, scheduler en privéopslag daar al draaien: nog vastleggen in `SETUP_AND_SERVICES.md`
+- [x] **(eigenaar)** Hosting voor de API gekozen — Laravel Cloud, app `numico`, omgeving `production` (eu-central-1), push-to-deploy vanaf `main`, deploy-commando `php artisan migrate --force`; database-schema `production`, cache Valkey (`CACHE_STORE=redis`), queue `database`
 - [x] **(eigenaar)** Backend deployen; `VITE_API_BASE_URL` in Vercel, `CORS_ALLOWED_ORIGINS` + `FRONTEND_URL` in de backend — bewijs 23 dec: productiebundle van mynumico.com bevat `https://api.mynumico.com`; `GET /up` → 200; `GET /api/user` zonder token → 401 JSON; eigenaar heeft via mynumico.com een nieuw account aangemaakt, is ingelogd, heeft de AI-assistent gebruikt en een bon geüpload
-- [ ] **(eigenaar)** Database, opslag, worker en scheduler controleren in die omgeving (worker en scheduler zijn nodig vanaf fase 1)
+- [ ] **(eigenaar)** Database, opslag, worker en scheduler controleren in die omgeving — opslag ✔ (23 dec): privébucket `numico-receipts-production` (Cloudflare R2, jurisdictie EU) als schijf `s3`, `RECEIPTS_DISK=s3`; schrijven met `writeOptions()`, teruglezen en verwijderen geslaagd op productie. Vóór die datum stonden bonbestanden op de tijdelijke schijf: van de 2 bestaande bonnen ontbreekt het origineel (gegevens in de database bestaan nog). Worker en scheduler: nog niet ingesteld; hibernatie staat aan (app slaapt na 5 min), wat een worker stillegt
+- [ ] **(eigenaar)** Mail: productie stond op `MAIL_MAILER=log` (23 dec) — verificatie- en herstelmails worden niet bezorgd
 - [ ] **(eigenaar)** Back-up maken én herstel testen
 - [ ] **(eigenaar)** Maandbudget met melding bij 80% in OpenAI — tegoed is aangevuld (de assistent antwoordt live, 23 dec); budgetmelding nog niet bevestigd
 - [ ] Eén echte bon live uitlezen (ook het model `gpt-6-luna` controleren) — bon is geüpload op 23 dec; nog bevestigen dat het uitlezen zelf slaagde
