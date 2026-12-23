@@ -11,6 +11,17 @@ return [
         'async_extraction' => (bool) env('RECEIPTS_ASYNC_EXTRACTION', false),
     ],
 
+    // Phase 6: receipts forwarded by e-mail to bon-<token>@<domain>, received by Resend.
+    // Without a domain and webhook secret the feature stays off and the webhook answers 404.
+    'inbound' => [
+        'domain' => strtolower((string) env('INBOUND_EMAIL_DOMAIN', '')),
+        'webhook_secret' => env('RESEND_INBOUND_WEBHOOK_SECRET', ''),
+        // Needs read access to received e-mails; falls back to the sending key.
+        'api_key' => env('RESEND_INBOUND_API_KEY', env('RESEND_KEY', '')),
+        'daily_limit' => (int) env('INBOUND_EMAIL_DAILY_LIMIT', 50),
+        'max_attachments' => 10,
+    ],
+
     'ai' => [
         // Keep these in step: client timeout < PHP time limit < cache lock < queue retry_after.
         // See docs/ARCHITECTURE.md ("Time-outs").
