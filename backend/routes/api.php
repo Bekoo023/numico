@@ -8,28 +8,30 @@ use App\Http\Controllers\ReceiptExportController;
 use App\Http\Controllers\AdministrationChatController;
 
 // Public account routes. Rate limits are per IP and protect against password guessing and mail abuse.
-Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
-Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
-Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1');
+// Every limit names its own counter (third argument): without it all limits of one user or IP share a
+// single counter, so polling a receipt could block deleting the account or the chat.
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1,register');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1,login');
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1,forgot-password');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1,reset-password');
 Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
-    ->whereNumber('id')->middleware(['signed', 'throttle:10,1'])->name('verification.verify');
+    ->whereNumber('id')->middleware(['signed', 'throttle:10,1,verify-email'])->name('verification.verify');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
     Route::patch('/user', [ProfileController::class, 'update']);
     // Deleting the account asks for the password; the limit stops password guessing from an open session.
-    Route::delete('/user', [ProfileController::class, 'destroy'])->middleware('throttle:5,1');
-    Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])->middleware('throttle:3,1');
+    Route::delete('/user', [ProfileController::class, 'destroy'])->middleware('throttle:5,1,delete-account');
+    Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])->middleware('throttle:3,1,resend-verification');
     Route::get('/receipts', [ReceiptController::class, 'index']);
-    Route::get('/receipts/export', ReceiptExportController::class)->middleware('throttle:10,1');
-    Route::post('/receipts', [ReceiptController::class, 'store'])->middleware('throttle:30,1');
-    Route::post('/receipts/{receipt}/extract', [ReceiptController::class, 'extract'])->whereNumber('receipt')->middleware('throttle:10,1');
+    Route::get('/receipts/export', ReceiptExportController::class)->middleware('throttle:10,1,export');
+    Route::post('/receipts', [ReceiptController::class, 'store'])->middleware('throttle:30,1,upload');
+    Route::post('/receipts/{receipt}/extract', [ReceiptController::class, 'extract'])->whereNumber('receipt')->middleware('throttle:10,1,extract');
     // Polled by the frontend while a receipt is read in the background.
-    Route::get('/receipts/{receipt}', [ReceiptController::class, 'show'])->whereNumber('receipt')->middleware('throttle:120,1');
+    Route::get('/receipts/{receipt}', [ReceiptController::class, 'show'])->whereNumber('receipt')->middleware('throttle:120,1,receipt-status');
     Route::patch('/receipts/{receipt}', [ReceiptController::class, 'update'])->whereNumber('receipt');
     Route::get('/receipts/{receipt}/file', [ReceiptController::class, 'file'])->whereNumber('receipt');
     Route::get('/administration/chat', [AdministrationChatController::class, 'index']);
-    Route::post('/administration/chat', [AdministrationChatController::class, 'store'])->middleware('throttle:10,1');
+    Route::post('/administration/chat', [AdministrationChatController::class, 'store'])->middleware('throttle:10,1,chat');
 });

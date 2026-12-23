@@ -66,8 +66,10 @@ Branch `feature/fase-1-achtergrondverwerking`. Alles staat achter `RECEIPTS_ASYN
 - [x] Oude taak overschrijft nooit een nieuwere correctie — `test_an_old_job_never_overwrites_a_newer_correction`, `test_a_result_arriving_after_a_correction_during_the_ai_call_is_discarded`, `test_failed_handler_only_touches_the_current_unfinished_version`
 - [x] Toegang vanuit een ander account op de nieuwe en gewijzigde routes — `test_other_accounts_cannot_view_or_queue_receipts`
 - [x] Frontend wacht bij HTTP 202 op het resultaat (`GET /receipts/{id}` elke 2 s, max. 6 min) — lint en build groen
-- [ ] Frontend-polling in staging doorlopen met een echte worker
-- [ ] API en worker lezen dezelfde privébestanden, ook na herstart — **(eigenaar)** te controleren in de hostingomgeving, zie `SETUP_AND_SERVICES.md` §5
+- [x] End-to-end op productie via de API (23 dec, tijdelijk testaccount, fictieve PDF-bon): upload → HTTP 201 `processing` → na 7 s `review`; leverancier, datum 2026-12-15, EUR, 1210 en 210 cent juist uitgelezen; `processing_runs` 390/74 tokens; events `extraction_queued`, `extracted`; download byte voor byte gelijk (sha256); testaccount kon bon 1 en 2 niet lezen (404); daarna verwijderd via `DELETE /api/user` → account, bon, runs, audit, tokens en bucketbestanden weg, overige data ongewijzigd
+- [ ] Frontend-polling visueel doorlopen in de browser (API-pad hierboven bewezen)
+- [x] Bug gevonden tijdens de end-to-end test: alle `throttle`-limieten van één gebruiker of IP deelden één teller, waardoor pollen het verwijderen van het account blokkeerde (429). Elke limiet heeft nu een eigen naam — `RateLimitTest` (5 tests; 4 falen zonder de oplossing)
+- [ ] API en worker lezen dezelfde privébestanden, ook na herstart — worker las de bon uit de bucket en de API leverde hem identiek terug (23 dec); "na herstart" nog te herhalen na de volgende deploy — **(eigenaar)** te controleren in de hostingomgeving, zie `SETUP_AND_SERVICES.md` §5
 - [x] **(eigenaar)** Worker en scheduler laten draaien, daarna `RECEIPTS_ASYNC_EXTRACTION=true` — productie 23 dec (zie fase 0). Open: modelprijzen `OPENAI_PRICE_*` invullen voor kosten per bon
 - [ ] CI groen op GitHub (geblokkeerd door het betalingsprobleem van het account, zie fase 0)
 
