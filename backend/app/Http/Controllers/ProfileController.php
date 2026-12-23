@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\AdministrationMessage;
 use App\Models\AuditEvent;
+use App\Models\BankImport;
+use App\Models\BankTransaction;
+use App\Models\ReceiptMatch;
 use App\Models\Export;
 use App\Models\ProcessingRun;
 use App\Models\Receipt;
@@ -64,6 +67,11 @@ class ProfileController extends Controller
         $paths = Receipt::where('user_id', $user->id)->pluck('path')->all();
         DB::transaction(function () use ($user) {
             // Explicit deletes instead of relying on foreign-key cascades alone.
+            // Matches and receipt links first: they point at bank transactions.
+            ReceiptMatch::where('user_id', $user->id)->delete();
+            Receipt::where('user_id', $user->id)->update(['bank_transaction_id' => null]);
+            BankTransaction::where('user_id', $user->id)->delete();
+            BankImport::where('user_id', $user->id)->delete();
             ProcessingRun::where('user_id', $user->id)->delete();
             AuditEvent::where('user_id', $user->id)->delete();
             Export::where('user_id', $user->id)->delete();
