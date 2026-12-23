@@ -123,10 +123,18 @@ Fase 4a (import) en 4b (koppelen) zijn live. Formaatkeuze eigenaar 23 dec: CSV. 
 - [ ] Pilot gestart met voorstellen; testers importeren 6–12 maanden historie
 
 ## Fase 5 — Zelflerende regels (dag 47–53)
-- [ ] Migratie M3 (`automation_rules`), één actieve regel per leverancier
-- [ ] Regels aanmaken, pauzeren, intrekken
-- [ ] Regelversie vastgelegd bij ieder voorstel
-- [ ] Meting gestart zonder automatische bevestiging
+Staat op branch `feature/fase-5-regels`. Uitleg: `ARCHITECTURE.md`, "Regels per leverancier".
+
+- [x] Migratie M3 (`automation_rules`): alleen een nieuwe tabel. `--pretend` toont alleen `create table "automation_rules"` en twee indexen. Lokaal 23 dec, met back-up vooraf: bonnen, totalen en btw per gebruiker vóór en na gelijk (`3 confirmed EUR 2 9681 1617`, 3 gebruikers). Eén regel per leverancier die niet is ingetrokken, afgedwongen met een unieke index op `(user_id, active_key)`; een ingetrokken regel blijft bewaard — `RulesTest::test_one_rule_per_vendor_until_it_is_revoked`
+- [x] Regels aanmaken, wijzigen (nieuwe versie), pauzeren, hervatten, intrekken; pauzeren en intrekken werken direct, want regels worden bij iedere aanvraag opnieuw opgezocht — `test_pausing_and_revoking_take_effect_immediately`, `test_a_changed_rule_is_a_new_version_and_its_measurement_starts_again`
+- [x] Een regel stelt alleen een categorie voor bij bonnen met status `review` (maximum alleen voor positieve EUR-bedragen) en bevestigt of wijzigt nooit zelf een bon — `test_a_rule_suggests_its_category_only_for_matching_receipts_in_review`
+- [x] Regelversie vastgelegd bij ieder voorstel (`rule_suggested` na het uitlezen) en iedere beslissing (`rule_decision` bij bevestigen, met voorgestelde en gekozen categorie en `accepted`/`changed`) — `test_every_decision_is_recorded_with_the_rule_version_and_measured`, `test_a_background_extraction_records_which_rule_version_will_suggest`
+- [x] Meting gestart zonder automatische bevestiging: per regel juist/totaal en per versie het aantal juiste voorstellen op rij (nodig voor fase 7b). Numico stelt regels voor uit de eigen gecontroleerde bonnen (3 op rij met dezelfde categorie) maar maakt ze niet zelf — `test_numico_proposes_rules_from_confirmed_history_but_creates_none`
+- [x] Toegang vanuit een ander account (404, geen voorstellen met andermans regels), login verplicht, account verwijderen wist regels — `test_other_accounts_cannot_see_use_or_change_each_others_rules`, `test_rule_routes_require_a_login`, `test_deleting_the_account_removes_its_rules`
+- [x] Pagina Regels (`/dashboard/regels`). Browsertest 23 dec (headless Chrome, lokale stack, fictieve bonnen): voorstel "Koffiebar Centraal → Horeca, 3 bonnen op rij" → overnemen (maximum € 7) → regel actief; bon in Controleren toont "Ingevuld door je regel" met categorie Horeca → opslaan → meting "1 van 1 juist"; pauzeren → "Gepauzeerd"; maximum wijzigen → "Versie 2", reeks 0; intrekken → regel weg, "1 ingetrokken regel bewaard"
+- [x] `php artisan test` 124 geslaagd (1 bekende Windows-test), `npm run lint` en `npm run build` groen, `composer audit` en `npm audit` schoon — 23 dec
+- [ ] Regels op productie testen
+- [ ] Meting loopt bij de testers (pilot)
 
 ## Fase 6 — E-mailverwerking (dag 54–60)
 - [ ] Migratie M4 (`inboxes`, `inbound_deliveries`)
