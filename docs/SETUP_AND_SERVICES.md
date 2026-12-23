@@ -1,14 +1,14 @@
 # Externe diensten, hosting en environment variables
 
-Wat Numico nodig heeft om buiten de ontwikkelmachine te draaien. **Niets hiervan is in fase 0 geactiveerd of betaald**; dat is een beslissing van de eigenaar.
+Wat Numico nodig heeft om buiten de ontwikkelmachine te draaien. Een dienst activeren of betalen is een beslissing van de eigenaar.
 
 ## 1. Externe diensten
 
 | Dienst | Nodig voor | Status | Kosten | Actie eigenaar |
 |---|---|---|---|---|
 | **Vercel** | Frontend (mynumico.com) | Actief | bestaand | Eerst testen in Vercel Preview; productie pas na acceptatie |
-| **Hosting backend** (Laravel Cloud, of VPS + Laravel Forge) | API, queue-worker, scheduler, database, privéopslag | **Ontbreekt** | betaald | Kiezen in week 1; zie §2 |
-| **OpenAI** | Bonnen uitlezen, assistent | Sleutel aanwezig, **tegoed op** (21 okt) | per gebruik | Tegoed aanvullen; maandbudget + melding bij 80% in het OpenAI-dashboard |
+| **Hosting backend** (Laravel Cloud, of VPS + Laravel Forge) | API, queue-worker, scheduler, database, privéopslag | **API live** op `api.mynumico.com`, achter Cloudflare (23 dec) | betaald | Host vastleggen; worker, scheduler, privéopslag en back-upherstel bevestigen (zie §2) |
+| **OpenAI** | Bonnen uitlezen, assistent | Actief: de assistent antwoordt live (23 dec) | per gebruik | Maandbudget + melding bij 80% in het OpenAI-dashboard |
 | **Mailprovider** (SMTP of een apart geïnstalleerde API-driver) | Wachtwoordherstel, e-mailverificatie; fase 6 ook inkomende mail | **Ontbreekt** (`MAIL_MAILER=log`) | provider-afhankelijk | Account, afzenderdomein verifiëren (SPF/DKIM op mynumico.com) |
 | **GitHub Actions** | CI | Workflow toegevoegd | gratis binnen de limieten | — |
 | Inkomende mail-webhook (fase 6) | Bonnen doorsturen | Later | provider-afhankelijk | Beslissen in fase 6; bij voorkeur dezelfde provider |

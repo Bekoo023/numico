@@ -38,17 +38,17 @@ Legenda: `[x]` klaar en geverifieerd · `[ ]` open · **(eigenaar)** vraagt een 
 - [ ] Account en alle data laten verwijderen door de gebruiker (privacy-eis uit het plan; vóór de eerste pilotgebruiker)
 
 ### Eigenaar
-- [ ] **(eigenaar)** Hosting kiezen voor API, worker, scheduler en privéopslag
-- [ ] **(eigenaar)** Backend deployen; `VITE_API_BASE_URL` in Vercel, `CORS_ALLOWED_ORIGINS` + `FRONTEND_URL` in de backend
-- [ ] **(eigenaar)** Database, opslag, worker en scheduler controleren in die omgeving
+- [x] **(eigenaar)** Hosting voor de API gekozen — `https://api.mynumico.com` draait achter Cloudflare (23 dec). Welke host en of worker, scheduler en privéopslag daar al draaien: nog vastleggen in `SETUP_AND_SERVICES.md`
+- [x] **(eigenaar)** Backend deployen; `VITE_API_BASE_URL` in Vercel, `CORS_ALLOWED_ORIGINS` + `FRONTEND_URL` in de backend — bewijs 23 dec: productiebundle van mynumico.com bevat `https://api.mynumico.com`; `GET /up` → 200; `GET /api/user` zonder token → 401 JSON; eigenaar heeft via mynumico.com een nieuw account aangemaakt, is ingelogd, heeft de AI-assistent gebruikt en een bon geüpload
+- [ ] **(eigenaar)** Database, opslag, worker en scheduler controleren in die omgeving (worker en scheduler zijn nodig vanaf fase 1)
 - [ ] **(eigenaar)** Back-up maken én herstel testen
-- [ ] **(eigenaar)** OpenAI-tegoed aanvullen, maandbudget met melding bij 80%
-- [ ] Eén echte bon live uitlezen (na tegoed; ook het model `gpt-6-luna` controleren)
+- [ ] **(eigenaar)** Maandbudget met melding bij 80% in OpenAI — tegoed is aangevuld (de assistent antwoordt live, 23 dec); budgetmelding nog niet bevestigd
+- [ ] Eén echte bon live uitlezen (ook het model `gpt-6-luna` controleren) — bon is geüpload op 23 dec; nog bevestigen dat het uitlezen zelf slaagde
 - [ ] **(eigenaar)** Mailprovider met geverifieerd afzenderdomein; één echte herstelmail en verificatiemail ontvangen
 - [ ] **(eigenaar)** Privacyverklaring (OpenAI als subverwerker, opslaglocatie, bewaartermijn) publiceren
 - [ ] **(eigenaar)** Korte schriftelijke pilotafspraak
 - [ ] **(eigenaar)** Vijf pilotgebruikers geworven; bank en exportformaat per tester bekend
-- [ ] PR `feature/autopilot-foundation` gereviewd en gemerged
+- [x] PR `feature/autopilot-foundation` gereviewd en gemerged — PR #3 (`be41214`)
 
 ## Fase 1 — Achtergrondverwerking en queues (dag 8–14)
 - [ ] Migratie M1 (receipts-kolommen, `processing_runs`, `audit_events`, `exports`) — additief, aantallen en totalen per gebruiker vergeleken
