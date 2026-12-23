@@ -148,8 +148,8 @@ Staat op branch `feature/fase-6-email`. Ontvangen zit in elk Resend-abonnement (
 - [x] `php artisan test` 138 geslaagd (1 bekende Windows-test), `npm run lint` en `npm run build` groen, `composer audit` en `npm audit` schoon — 23 dec
 - [x] Ophalen zonder webhook (gratis Resend heeft één webhookplek, bezet door Laravel Cloud): `inbound:poll` elke minuut. Bewijs: `test_without_a_webhook_the_scheduler_fetches_new_mail_once` (zelfde mail twee keer gezien → één bon; vreemd adres, mail > 72 uur en ongeldig id overgeslagen), `test_polling_does_nothing_while_it_is_off_or_resend_fails`
 - [x] Resend-domein `in.mynumico.com` aangemaakt (ontvangen aan, verzenden uit, eu-west-1) — 23 dec
-- [ ] **(eigenaar)** MX-record `in` → `receive-euw1.forge.rmta.net` (prioriteit 10) toevoegen in Vercel DNS; daarna variabelen in Laravel Cloud — `SETUP_AND_SERVICES.md` §6
-- [ ] Bonnen mailen op productie testen met een echte mail
+- [x] DNS in Vercel: MX `in` → `receive-euw1.forge.rmta.net` (10) en TXT `resend._domainkey.in` (DKIM). Resend-domein `in.mynumico.com` 23 dec op *verified* (DKIM en Receiving). Laravel Cloud: `INBOUND_EMAIL_DOMAIN=in.mynumico.com`, `INBOUND_EMAIL_POLL=true`, deploy 30
+- [x] Productietest 23 dec met een echte mail (tijdelijk e2e-account, extra afzender `no-reply@mynumico.com`): pdf via Resend naar `bon-…@in.mynumico.com` → binnen ~1 minuut opgehaald door `inbound:poll` → levering `processed`, bijlage `accepted` → bon met bron `email`, status `review`, uitgelezen als Testwinkel BV, 23-12-2026, EUR 1210 cent, btw 210. Les: mail die binnenkomt terwijl het domein nog *pending* staat, bewaart Resend niet. Opgeruimd via `DELETE /api/user` → 200; daarna 2 gebruikers, 2 bevestigde EUR-bonnen 6047/895, 0 adressen, 0 leveringen, 0 failed_jobs — gelijk aan de beginstand
 - [ ] **MVP opgeleverd** met handmatige eindcontrole
 
 ## Fase 7 — Autopilot en praktijktesten (dag 61–90)
