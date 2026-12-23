@@ -42,6 +42,9 @@ export function useAdministrationApi() {
     try { response = await apiFetch(`${API_BASE}/api${path}`, options); }
     catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") throw error;
+      if (path === "/receipts" && options.method === "POST") {
+        throw new Error("We konden niet controleren of je bon is opgeslagen. Kijk bij Bonnetjes voordat je het bestand opnieuw uploadt.");
+      }
       throw new Error("Geen verbinding met de server. Je invoer blijft behouden; probeer opnieuw.");
     }
     if (response.status === 401) { logout(); navigate("/login", { replace: true }); throw new Error("Je sessie is verlopen. Log opnieuw in."); }
