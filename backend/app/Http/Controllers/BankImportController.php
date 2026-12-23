@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\BankImport;
 use App\Models\BankTransaction;
+use App\Models\Receipt;
+use App\Models\ReceiptMatch;
 use App\Services\BankCsvParser;
 use App\Services\BankImportException;
 use Illuminate\Http\Request;
@@ -94,11 +96,26 @@ class BankImportController extends Controller
 
     public function transactions(Request $request)
     {
-        $filters = $request->validate(['direction' => 'nullable|in:in,out', 'page' => 'nullable|integer|min:1']);
-        $transactions = BankTransaction::where('user_id', $request->user()->id)
-            ->when(($filters['direction'] ?? null) === 'out', fn ($q) => $q->where('amount_cents', '<', 0))
+        // unmatched: payments going out that no receipt is linked to yet.
+        $filters = $request->validate(['direction' => 'nullable|in:in,out,unmatched', 'page' => 'nullable|integer|min:1']);
+        $userId = $request->user()->id;
+        $linked = Receipt::where('user_id', $userId)->whereNotNull('bank_transaction_id')->select('bank_transaction_id');
+        $transactions = BankTransaction::where('user_id', $userId)
+            ->when(in_array($filters['direction'] ?? null, ['out', 'unmatched'], true), fn ($q) => $q->where('amount_cents', '<', 0))
             ->when(($filters['direction'] ?? null) === 'in', fn ($q) => $q->where('amount_cents', '>', 0))
+            ->when(($filters['direction'] ?? null) === 'unmatched', fn ($q) => $q->whereNotIn('id', $linked))
             ->orderByDesc('booked_on')->orderByDesc('id')->paginate(25);
+
+        // Which receipt each payment on this page belongs to, and the match to undo it.
+        $ids = $transactions->getCollection()->pluck('id');
+        $receipts = Receipt::where('user_id', $userId)->whereIn('bank_transaction_id', $ids)->get(['id', 'vendor', 'original_name', 'bank_transaction_id'])->keyBy('bank_transaction_id');
+        $matches = ReceiptMatch::where('user_id', $userId)->where('status', 'accepted')->whereIn('bank_transaction_id', $ids)->get(['id', 'receipt_id', 'bank_transaction_id']);
+        $transactions->getCollection()->transform(function (BankTransaction $transaction) use ($receipts, $matches) {
+            $receipt = $receipts->get($transaction->id);
+            $match = $receipt ? $matches->first(fn ($m) => $m->receipt_id === $receipt->id && $m->bank_transaction_id === $transaction->id) : null;
+
+            return $transaction->setAttribute('receipt', $receipt ? ['id' => $receipt->id, 'vendor' => $receipt->vendor ?: $receipt->original_name, 'match_id' => $match?->id] : null);
+        });
 
         return response()->json(['transactions' => $transactions]);
     }

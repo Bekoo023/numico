@@ -12,6 +12,6 @@ class Receipt extends Model
 
     protected function casts(): array
     {
-        return ['total_cents' => 'integer', 'vat_cents' => 'integer', 'receipt_date' => 'date:Y-m-d', 'extraction' => 'array', 'confirmed_at' => 'datetime', 'version' => 'integer', 'claimed_until' => 'datetime'];
+        return ['total_cents' => 'integer', 'vat_cents' => 'integer', 'receipt_date' => 'date:Y-m-d', 'extraction' => 'array', 'confirmed_at' => 'datetime', 'version' => 'integer', 'claimed_until' => 'datetime', 'bank_transaction_id' => 'integer'];
     }
 }
