@@ -84,7 +84,7 @@ Branch `feature/fase-2-bulk-upload`. `POST /receipts` blijft één bestand, met 
 - [x] Toegang vanuit een ander account en ongeldige batch-id — `test_batch_status_is_owned_and_validated`; losse upload zonder batch ongewijzigd — `test_single_upload_without_batch_still_works`
 - [x] Test: 20 bestanden met één duplicaat en één onleesbare bon → 18 ter controle, 1 duplicaatmelding, 1 mislukt met reden, 19 AI-aanroepen — `test_twenty_files_with_one_duplicate_and_one_unreadable_receipt`
 - [x] `php artisan test` 77 geslaagd (1 bekende Windows-test, zie fase 1), `npm run lint` en `npm run build` groen, `composer audit` en `npm audit` schoon — 23 dec
-- [ ] Na deploy: bulkupload op productie met een paar fictieve bonnen
+- [x] Bulkupload op productie (23 dec, deploy 17, tijdelijk testaccount, fictieve PDF-bonnen): 4 uploads in één batch → 3× HTTP 201, de kopie gaf de bestaande bon terug; via `GET /receipts/batches/{batch}` na 12 s alle 3 `review` met juiste leverancier en totaal (1210, 2420, 605 cent); zonder token 401, ongeldige batch-id 404; live website bevat het nieuwe uploadscherm. Daarna verwijderd via `DELETE /api/user`: account, runs, audit en bucketbestanden weg, 0 mislukte jobs, overige 2 bonnen en totalen ongewijzigd
 - [ ] CI groen op GitHub (geblokkeerd door het betalingsprobleem van het account, zie fase 0)
 
 ## Fase 3 — Slimme controlelijst (dag 22–30)
