@@ -1,14 +1,14 @@
 # Externe diensten, hosting en environment variables
 
-Wat Numico nodig heeft om buiten de ontwikkelmachine te draaien. **Niets hiervan is in fase 0 geactiveerd of betaald**; dat is een beslissing van de eigenaar.
+Wat Numico nodig heeft om buiten de ontwikkelmachine te draaien. Een dienst activeren of betalen is een beslissing van de eigenaar.
 
 ## 1. Externe diensten
 
 | Dienst | Nodig voor | Status | Kosten | Actie eigenaar |
 |---|---|---|---|---|
 | **Vercel** | Frontend (mynumico.com) | Actief | bestaand | Eerst testen in Vercel Preview; productie pas na acceptatie |
-| **Hosting backend** (Laravel Cloud, of VPS + Laravel Forge) | API, queue-worker, scheduler, database, privéopslag | **Ontbreekt** | betaald | Kiezen in week 1; zie §2 |
-| **OpenAI** | Bonnen uitlezen, assistent | Sleutel aanwezig, **tegoed op** (21 okt) | per gebruik | Tegoed aanvullen; maandbudget + melding bij 80% in het OpenAI-dashboard |
+| **Hosting backend** (Laravel Cloud, of VPS + Laravel Forge) | API, queue-worker, scheduler, database, privéopslag | **API live** op `api.mynumico.com`, achter Cloudflare (23 dec) | betaald | Host vastleggen; worker, scheduler, privéopslag en back-upherstel bevestigen (zie §2) |
+| **OpenAI** | Bonnen uitlezen, assistent | Actief: de assistent antwoordt live (23 dec) | per gebruik | Maandbudget + melding bij 80% in het OpenAI-dashboard |
 | **Mailprovider** (SMTP of een apart geïnstalleerde API-driver) | Wachtwoordherstel, e-mailverificatie; fase 6 ook inkomende mail | **Ontbreekt** (`MAIL_MAILER=log`) | provider-afhankelijk | Account, afzenderdomein verifiëren (SPF/DKIM op mynumico.com) |
 | **GitHub Actions** | CI | Workflow toegevoegd | gratis binnen de limieten | — |
 | Inkomende mail-webhook (fase 6) | Bonnen doorsturen | Later | provider-afhankelijk | Beslissen in fase 6; bij voorkeur dezelfde provider |
@@ -72,6 +72,9 @@ Pas als deze controles slagen, stel je `VITE_API_BASE_URL` voor productie in en 
 | `OPENAI_MODEL` | `gpt-6-luna` | |
 | `OPENAI_TIMEOUT`, `OPENAI_CONNECT_TIMEOUT`, `AI_REQUEST_TIME_LIMIT`, `AI_LOCK_SECONDS` | `100`, `10`, `120`, `180` | Samen aanpassen |
 | `AI_QUOTA_PAUSE_MINUTES` | `15` | Pauze na `insufficient_quota` |
+| `RECEIPTS_ASYNC_EXTRACTION` | `false` tot worker en scheduler draaien, daarna `true` | Fase 1: uitlezen in een queue-job in plaats van in het HTTP-verzoek. Zie §5 |
+| `OPENAI_PRICE_INPUT_MICROS_PER_MILLION`, `OPENAI_PRICE_OUTPUT_MICROS_PER_MILLION` | prijs van `OPENAI_MODEL` per miljoen tokens in micro-dollars (2,50 USD = `2500000`) | Kosten per bon in `processing_runs.cost_micros`. Leeg: alleen tokens worden vastgelegd |
+| `OPENAI_BASE_URL` | **niet zetten** in staging of productie | Alleen voor een lokale nepserver bij het testen van een echte worker zonder kosten |
 | `SANCTUM_EXPIRATION` | `43200` (30 dagen) | Levensduur van een login |
 | `LOG_LEVEL` | `warning` | Geen documentinhoud of bankomschrijvingen in logs |
 
@@ -94,3 +97,17 @@ Geen secrets nodig. CI gebruikt geen OpenAI-sleutel; alle HTTP-aanroepen in test
 ## 4. Beheerdersmeldingen
 
 Bij een opgebruikt AI-tegoed of een ongeldige sleutel schrijft de backend een `critical`-regel naar de log (maximaal één per 15 minuten bij quota). Laat de hosting die regels doorsturen naar e-mail of Slack (bijvoorbeeld via een log-kanaal in `config/logging.php`); anders ziet niemand ze. Dit is een instelling bij de host, geen codewijziging.
+
+## 5. Achtergrondverwerking aanzetten (fase 1)
+
+Met `RECEIPTS_ASYNC_EXTRACTION=false` (standaard) werkt alles zoals vóór fase 1: uitlezen gebeurt in het HTTP-verzoek. Zet de schakelaar pas aan als het volgende in de omgeving klopt:
+
+1. `php artisan migrate --force` heeft migratie M1 (`2026_12_23_000001_add_background_processing_tables`) uitgevoerd. Vergelijk vooraf en achteraf het aantal bonnen en de totalen per gebruiker en status.
+2. Er draait een **permanente worker**: `php artisan queue:work --tries=3 --timeout=120`, met `QUEUE_CONNECTION=database` en `DB_QUEUE_RETRY_AFTER=150`.
+3. De **scheduler** draait elke minuut (`php artisan schedule:run`). Die voert `receipts:recover-extractions` uit: bonnen met een verlopen claim of zonder opgepakte taak gaan opnieuw in de wachtrij.
+4. API en worker gebruiken dezelfde database, dezelfde `CACHE_STORE` (niet `file` bij meerdere servers) en dezelfde privéopslag.
+5. Upload in staging een fictieve bon, herstart de worker terwijl die wordt uitgelezen en controleer dat de bon één keer op *Controleren* komt en dat `processing_runs` tokens bevat.
+
+Terugdraaien kan zonder datamigratie: zet de schakelaar weer op `false`. Bonnen die op dat moment in `processing` staan, kun je dan opnieuw laten uitlezen.
+
+**Lokaal testen met een echte worker, zonder kosten:** gebruik een kopie van de database (`DB_DATABASE`), zet `OPENAI_BASE_URL` naar een lokale nepserver, `OPENAI_API_KEY` op een nepwaarde en verlaag de time-outs (bijvoorbeeld `AI_REQUEST_TIME_LIMIT=10`, `DB_QUEUE_RETRY_AFTER=25`). Op Windows met Herd start je `php.exe` rechtstreeks; anders stopt `Stop-Process` alleen het tussenprogramma.

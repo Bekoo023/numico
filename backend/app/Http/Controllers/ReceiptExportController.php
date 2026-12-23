@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Export;
 use App\Services\ReceiptStorage;
 use Illuminate\Http\Request;
 use ZipArchive;
@@ -104,6 +105,11 @@ class ReceiptExportController extends Controller
                 @unlink($temporaryFile);
             }
         }
+        // Kept so later corrections can mark this export as possibly outdated (phase 7).
+        Export::create([
+            'user_id' => $request->user()->id, 'period_from' => $filters['from'] ?? null, 'period_to' => $filters['to'] ?? null,
+            'receipt_count' => $receipts->count(), 'receipt_ids' => $receipts->pluck('id')->all(),
+        ]);
 
         return response()->download($path, 'numico-bonnen-'.now()->format('Y-m-d').'.zip', [
             'Content-Type' => 'application/zip', 'Cache-Control' => 'private, no-store',

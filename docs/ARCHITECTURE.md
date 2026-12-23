@@ -43,7 +43,18 @@ API, worker en scheduler **moeten** dezelfde database en dezelfde privébestande
 - `administration_messages` — chatgeschiedenis per gebruiker.
 - `personal_access_tokens` — Sanctum, verlopen na `SANCTUM_EXPIRATION` minuten.
 - `password_reset_tokens` — herstel, 60 minuten geldig.
-- `jobs`, `failed_jobs`, `job_batches`, `cache` — klaar voor fase 1.
+- `jobs`, `failed_jobs`, `job_batches`, `cache` — queue en gedeelde locks.
+- Sinds M1 (fase 1): `receipts.version` (stijgt bij iedere nieuwe uitleesaanvraag en iedere correctie), `receipts.claimed_until` (claim van een job), plus `source`, `batch_id`, `invoice_number`, `vendor_key`, `review_reason`, `confirmed_by_type`. Tabellen `processing_runs` (tokens en kosten per AI-poging), `audit_events` (wie wat deed, per bonversie; geen documentinhoud) en `exports` (welke bonnen in welke export zaten).
+
+### Achtergrondverwerking (fase 1, schakelaar `RECEIPTS_ASYNC_EXTRACTION`)
+
+Upload of `POST /receipts/{id}/extract` zet de bon op `processing`, verhoogt de versie en plant `ExtractReceipt(bon, versie)` in na de commit (HTTP 202). De frontend vraagt `GET /receipts/{id}` op tot de status verandert. De job:
+
+1. **claimt** de bon alleen als versie en status nog kloppen en er geen geldige claim is (claim = `AI_REQUEST_TIME_LIMIT` + 10 s, korter dan `retry_after`);
+2. roept de AI aan **zonder open transactie** en legt de poging vast in `processing_runs`;
+3. schrijft het resultaat **alleen** als de versie nog dezelfde is en de status nog `processing`. Een correctie van de gebruiker tussendoor wint altijd.
+
+Dubbele taken worden tegengehouden door de unieke sleutel (bon + versie) en daarna door de claim. Na een gecrashte worker verloopt de claim en neemt de herhaalde taak het over. `receipts:recover-extractions` (elke minuut) plant bonnen met een verlopen claim, of zonder claim na 5 minuten, opnieuw in.
 
 De migraties voor fase 1–6 (M1–M4) staan in het plan, pagina 5, en in [`AUTOPILOT_ROADMAP.md`](AUTOPILOT_ROADMAP.md). Regels: alleen additief, eerst optionele kolommen, aanvullen in batches, dubbelen controleren vóór een unieke index.
 
@@ -52,8 +63,8 @@ De migraties voor fase 1–6 (M1–M4) staan in het plan, pagina 5, en in [`AUTO
 | Status | Betekenis | Gezet door |
 |---|---|---|
 | `uploaded` | Bestand bewaard, nog niet (succesvol) uitgelezen. **Ook:** wachtend na een configuratiefout (AI-tegoed op, ongeldige sleutel). | upload, AI-configuratiefout |
-| `processing` | Wordt uitgelezen. | extract |
-| `review` | Voorstel klaar; gebruiker moet controleren. | extract |
+| `processing` | Wordt uitgelezen of wacht in de queue. | extract; upload als de schakelaar aan staat |
+| `review` | Voorstel klaar; gebruiker moet controleren. | extract of `ExtractReceipt` |
 | `confirmed` | Door de gebruiker bevestigd; telt mee in totalen en export. | `PATCH /receipts/{id}` |
 | `failed` | Uitlezen mislukt door het document of een tijdelijke storing. Handmatig invullen of opnieuw proberen. | extract |
 
@@ -68,7 +79,7 @@ De migraties voor fase 1–6 (M1–M4) staan in het plan, pagina 5, en in [`AUTO
 | `auth`, `not_configured` | nee | ja | blijft `uploaded`; `Log::critical` bij `auth` |
 | `invalid_output`, `file_missing` | nee | nee | `failed` |
 
-`respond()` doet zelf **geen** retries. In fase 1 bepaalt de job het beleid: maximaal drie pogingen met oplopende wachttijd, en alleen als `isTemporary()` waar is.
+`respond()` doet zelf **geen** retries. De job `ExtractReceipt` bepaalt het beleid: maximaal drie pogingen, na 30 s en 120 s, en alleen als `isTemporary()` waar is. Quota en sleutelproblemen stoppen direct (bon blijft `uploaded`); ongeldige uitvoer wordt `failed` zonder nieuwe poging. Mislukt de laatste poging of loopt de job vast, dan zet `failed()` de bon op `failed`, mits de versie nog klopt.
 
 De gebruiker ziet nooit providerdetails; meldingen zijn vaste Nederlandse teksten.
 
@@ -81,6 +92,7 @@ Deze waarden horen bij elkaar. Pas ze samen aan, na een meting van de echte loop
 | OpenAI-client | `OPENAI_TIMEOUT` | 100 s | kleinste |
 | PHP-limiet per verzoek / job-timeout | `AI_REQUEST_TIME_LIMIT` | 120 s | > client |
 | Queue `retry_after` | `DB_QUEUE_RETRY_AFTER` | 150 s | > job-timeout, anders draait een job dubbel |
+| Claim van een job op een bon | afgeleid: `AI_REQUEST_TIME_LIMIT` + 10 | 130 s | > job-timeout, < retry_after, zodat een herhaalde job de claim kan overnemen |
 | Lock per bon / chat | `AI_LOCK_SECONDS` | 180 s | > retry_after |
 
 ## 5. Frontend

@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\ExtractReceipt;
+use App\Models\AuditEvent;
 use App\Models\Receipt;
-use App\Services\AdministrationAi;
 use App\Services\AiException;
+use App\Services\ReceiptExtraction;
 use App\Services\ReceiptStorage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class ReceiptController extends Controller
@@ -63,13 +66,19 @@ class ReceiptController extends Controller
         if (! $path) {
             return response()->json(['message' => 'Het bestand kon niet worden opgeslagen.'], 503);
         }
+        $async = config('numico.receipts.async_extraction');
         try {
             $receipt = new Receipt([
                 'original_name' => mb_substr(basename($file->getClientOriginalName()), 0, 255),
-                'path' => $path, 'mime' => $file->getMimeType(), 'sha256' => $hash, 'status' => 'uploaded',
+                'path' => $path, 'mime' => $file->getMimeType(), 'sha256' => $hash, 'source' => 'upload',
+                'status' => $async ? 'processing' : 'uploaded',
             ]);
             $receipt->user_id = $request->user()->id;
             $receipt->save();
+            if ($async) {
+                ExtractReceipt::dispatch($receipt->id, 1);
+                AuditEvent::record($receipt, 'extraction_queued', 'system');
+            }
         } catch (\Illuminate\Database\UniqueConstraintViolationException $e) {
             $disk->delete($path);
 
@@ -82,8 +91,11 @@ class ReceiptController extends Controller
         return response()->json(['receipt' => $receipt, 'duplicate' => false], 201);
     }
 
-    public function extract(Request $request, int $receipt, AdministrationAi $ai)
+    public function extract(Request $request, int $receipt, ReceiptExtraction $extraction)
     {
+        if (config('numico.receipts.async_extraction')) {
+            return $this->queueExtraction(self::owned($request)->findOrFail($receipt));
+        }
         set_time_limit(config('numico.ai.request_time_limit'));
         $record = self::owned($request)->findOrFail($receipt);
         $lock = Cache::lock('receipt:'.$record->id, config('numico.ai.lock_seconds'));
@@ -96,7 +108,7 @@ class ReceiptController extends Controller
             }
             $record->update(['status' => 'processing', 'error' => null]);
             try {
-                $data = $ai->extract($record);
+                $data = $extraction->read($record);
                 $record->fill(collect($data)->except('warnings')->all());
                 $record->fill(['status' => 'review', 'extraction' => $data, 'error' => null])->save();
             } catch (AiException $e) {
@@ -130,12 +142,48 @@ class ReceiptController extends Controller
             return response()->json(['message' => 'Wacht totdat het uitlezen klaar is.'], 409);
         }
         try {
-            $record->fill($data)->fill(['status' => 'confirmed', 'confirmed_at' => now(), 'error' => null])->save();
+            DB::transaction(function () use ($record, $data) {
+                // A new version makes any queued or running extraction discard its result.
+                $current = Receipt::whereKey($record->id)->lockForUpdate()->first();
+                $current->fill($data)->fill([
+                    'status' => 'confirmed', 'confirmed_at' => now(), 'confirmed_by_type' => 'user',
+                    'error' => null, 'claimed_until' => null, 'version' => $current->version + 1,
+                ])->save();
+                AuditEvent::record($current, 'confirmed', 'user');
+            });
         } finally {
             $lock->release();
         }
 
         return response()->json(['receipt' => $record->fresh()]);
+    }
+
+    public function show(Request $request, int $receipt)
+    {
+        return response()->json(['receipt' => self::owned($request)->findOrFail($receipt)]);
+    }
+
+    private function queueExtraction(Receipt $record)
+    {
+        $queued = DB::transaction(function () use ($record) {
+            $current = Receipt::whereKey($record->id)->lockForUpdate()->first();
+            if ($current->status === 'confirmed') {
+                return null;
+            }
+            // Asking again while a job is queued or running must not start a second, paid call.
+            if ($current->status !== 'processing') {
+                $current->fill(['status' => 'processing', 'error' => null, 'claimed_until' => null, 'version' => $current->version + 1])->save();
+                ExtractReceipt::dispatch($current->id, $current->version);
+                AuditEvent::record($current, 'extraction_queued', 'user');
+            }
+
+            return $current;
+        });
+        if (! $queued) {
+            return response()->json(['message' => 'Deze bon is al gecontroleerd. Je kunt de gegevens bewerken.'], 422);
+        }
+
+        return response()->json(['receipt' => $queued->fresh()], 202);
     }
 
     public function file(Request $request, int $receipt)

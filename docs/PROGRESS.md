@@ -39,28 +39,38 @@ Legenda: `[x]` klaar en geverifieerd · `[ ]` open · **(eigenaar)** vraagt een 
 - [ ] **(eigenaar)** Privacyverklaring vermeldt dat gebruikers hun account en gegevens zelf kunnen verwijderen
 
 ### Eigenaar
-- [ ] **(eigenaar)** Hosting kiezen voor API, worker, scheduler en privéopslag
-- [ ] **(eigenaar)** Backend deployen; `VITE_API_BASE_URL` in Vercel, `CORS_ALLOWED_ORIGINS` + `FRONTEND_URL` in de backend
-- [ ] **(eigenaar)** Database, opslag, worker en scheduler controleren in die omgeving
+- [x] **(eigenaar)** Hosting voor de API gekozen — `https://api.mynumico.com` draait achter Cloudflare (23 dec). Welke host en of worker, scheduler en privéopslag daar al draaien: nog vastleggen in `SETUP_AND_SERVICES.md`
+- [x] **(eigenaar)** Backend deployen; `VITE_API_BASE_URL` in Vercel, `CORS_ALLOWED_ORIGINS` + `FRONTEND_URL` in de backend — bewijs 23 dec: productiebundle van mynumico.com bevat `https://api.mynumico.com`; `GET /up` → 200; `GET /api/user` zonder token → 401 JSON; eigenaar heeft via mynumico.com een nieuw account aangemaakt, is ingelogd, heeft de AI-assistent gebruikt en een bon geüpload
+- [ ] **(eigenaar)** Database, opslag, worker en scheduler controleren in die omgeving (worker en scheduler zijn nodig vanaf fase 1)
 - [ ] **(eigenaar)** Back-up maken én herstel testen
-- [ ] **(eigenaar)** OpenAI-tegoed aanvullen, maandbudget met melding bij 80%
-- [ ] Eén echte bon live uitlezen (na tegoed; ook het model `gpt-6-luna` controleren)
+- [ ] **(eigenaar)** Maandbudget met melding bij 80% in OpenAI — tegoed is aangevuld (de assistent antwoordt live, 23 dec); budgetmelding nog niet bevestigd
+- [ ] Eén echte bon live uitlezen (ook het model `gpt-6-luna` controleren) — bon is geüpload op 23 dec; nog bevestigen dat het uitlezen zelf slaagde
 - [ ] **(eigenaar)** Mailprovider met geverifieerd afzenderdomein; één echte herstelmail en verificatiemail ontvangen
 - [ ] **(eigenaar)** Privacyverklaring (OpenAI als subverwerker, opslaglocatie, bewaartermijn) publiceren
 - [ ] **(eigenaar)** Korte schriftelijke pilotafspraak
 - [ ] **(eigenaar)** Vijf pilotgebruikers geworven; bank en exportformaat per tester bekend
-- [ ] PR `feature/autopilot-foundation` gereviewd en gemerged
+- [x] PR `feature/autopilot-foundation` gereviewd en gemerged — PR #3 (`be41214`)
 
 ## Fase 1 — Achtergrondverwerking en queues (dag 8–14)
-- [ ] Migratie M1 (receipts-kolommen, `processing_runs`, `audit_events`, `exports`) — additief, aantallen en totalen per gebruiker vergeleken
-- [ ] `ExtractReceipt`-job, gedispatcht na commit, claimt versie
-- [ ] Retry: max. 3, oplopende wachttijd, alleen bij tijdelijke fouten; quota stopt direct
-- [ ] Tokens en kosten per AI-aanroep in `processing_runs`
-- [ ] Extract-route → HTTP 202, achter feature-schakelaar
-- [ ] Scheduler herstelt achtergebleven uploads en verlopen claims
-- [ ] Test met echte worker: dubbele taak + herstart = één resultaat
-- [ ] Oude taak overschrijft nooit een nieuwere correctie
-- [ ] API en worker lezen dezelfde privébestanden, ook na herstart
+
+Branch `feature/fase-1-achtergrondverwerking`. Alles staat achter `RECEIPTS_ASYNC_EXTRACTION` (standaard uit); zonder schakelaar werkt de app zoals voorheen.
+
+- [x] Migratie M1 (receipts-kolommen, `processing_runs`, `audit_events`, `exports`) — additief: `migrate --pretend` toont alleen `add column`, `create table` en `create index`; `down()` leeg. Lokale database 23 dec: aantallen en totalen per gebruiker, status en valuta vóór en na identiek; bestaande bonnen krijgen `version` 1
+- [x] `ExtractReceipt`-job, gedispatcht na commit, claimt versie — `BackgroundExtractionTest::test_job_reads_receipt_for_review_and_records_tokens_and_cost`, `test_a_job_does_not_start_while_another_holds_a_valid_claim`
+- [x] Retry: max. 3, oplopende wachttijd (30 s, 120 s), alleen bij tijdelijke fouten; quota stopt direct — `test_temporary_failures_are_retried_with_delay_then_marked_failed`, `test_quota_stops_at_once_and_keeps_the_receipt_waiting`, `test_invalid_ai_output_marks_failed_without_retry`
+- [x] Tokens en kosten per AI-aanroep in `processing_runs`, ook in de synchrone route — `test_job_reads_receipt_for_review_and_records_tokens_and_cost`, `test_with_the_switch_off_upload_and_extract_stay_synchronous_and_are_measured`, `test_cost_stays_empty_without_configured_prices`
+- [x] Extract-route → HTTP 202, achter feature-schakelaar; een herhaald verzoek plant niets extra in — `test_upload_queues_one_job_and_repeated_extract_requests_do_not_queue_more`, `test_extract_request_for_a_failed_receipt_queues_a_new_version`
+- [x] Scheduler herstelt achtergebleven uploads en verlopen claims (`receipts:recover-extractions`, elke minuut) — `test_recovery_requeues_only_stuck_receipts`, `test_recovery_does_nothing_while_background_extraction_is_off`
+- [x] Test met echte worker: dubbele taak + herstart = één resultaat — 23 dec lokaal: `queue:work` op de databasequeue, kopie van de database, lokale nep-OpenAI-server. 3× ingepland → 2 taken (unieke sleutel); worker A hard gestopt tijdens de AI-aanroep; de geforceerde dubbele taak stopte zonder AI-aanroep (claim); na `retry_after` nam de herhaalde taak het over → status `review`, 1× `extracted`, kosten 2800 micro-USD, 0 mislukte jobs. Ook gedekt door `test_an_expired_claim_from_a_crashed_worker_is_taken_over`, `test_the_same_job_twice_gives_one_ai_call_and_one_result`
+- [x] Oude taak overschrijft nooit een nieuwere correctie — `test_an_old_job_never_overwrites_a_newer_correction`, `test_a_result_arriving_after_a_correction_during_the_ai_call_is_discarded`, `test_failed_handler_only_touches_the_current_unfinished_version`
+- [x] Toegang vanuit een ander account op de nieuwe en gewijzigde routes — `test_other_accounts_cannot_view_or_queue_receipts`
+- [x] Frontend wacht bij HTTP 202 op het resultaat (`GET /receipts/{id}` elke 2 s, max. 6 min) — lint en build groen
+- [ ] Frontend-polling in staging doorlopen met een echte worker
+- [ ] API en worker lezen dezelfde privébestanden, ook na herstart — **(eigenaar)** te controleren in de hostingomgeving, zie `SETUP_AND_SERVICES.md` §5
+- [ ] **(eigenaar)** Worker en scheduler laten draaien, modelprijzen invullen, daarna `RECEIPTS_ASYNC_EXTRACTION=true`
+- [ ] CI groen op GitHub (geblokkeerd door het betalingsprobleem van het account, zie fase 0)
+
+Bekend: `AdministrationTest::test_receipt_flow_uses_configured_private_disk_including_zip_export` faalt alleen op Windows. PHP negeert daar `chmod 0600`, dus de nepschijf meldt `public`. Dat gebeurt ook op `main`; op Linux slaagt de test.
 
 ## Fase 2 — Bulk upload (dag 15–21)
 - [ ] Meerdere bestanden kiezen/slepen (max. 20), max. 3 gelijktijdige uploads
