@@ -9,6 +9,12 @@ import ReceiptStatus from "./ReceiptStatus";
 import { Link, useSearchParams } from "react-router-dom";
 import "./administration.css";
 
+// A failed or stuck background extraction, carrying the receipt as the server last reported it.
+class ExtractionError extends Error {
+  receipt: Receipt;
+  constructor(message: string, receipt: Receipt) { super(message); this.receipt = receipt; }
+}
+
 export default function Administration({ refresh, view }: { refresh: number; view: "overview" | "upload" | "receipts" }) {
   const api = useAdministrationApi();
   const [routeParams] = useSearchParams();
@@ -73,11 +79,23 @@ export default function Administration({ refresh, view }: { refresh: number; vie
     return () => controller.abort();
   }, [api, page, query, status, from, to, revision, refresh, invalidDates, attention, undated]);
 
+  // With background extraction the server answers 202: poll until the receipt leaves "processing".
+  async function waitForExtraction(receipt: Receipt) {
+    const deadline = Date.now() + 6 * 60_000;
+    let current = receipt;
+    while (current.status === "processing") {
+      if (Date.now() > deadline) throw new ExtractionError("Het uitlezen duurt langer dan verwacht. Je bon staat bij Bonnetjes; kijk straks opnieuw.", current);
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      current = (await (await api(`/receipts/${receipt.id}`)).json()).receipt;
+    }
+    if (current.status === "failed" || current.status === "uploaded") throw new ExtractionError(current.error || "Het uitlezen is niet gelukt.", current);
+    return current;
+  }
   async function extract(receipt: Receipt) {
     try {
       const response = await api(`/receipts/${receipt.id}/extract`, { method: "POST" });
       const result = await response.json();
-      setSelected(result.receipt);
+      setSelected(response.status === 202 ? await waitForExtraction(result.receipt) : result.receipt);
     } finally { reload(); }
   }
   async function upload(file: File | undefined) {
@@ -96,7 +114,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
       else {
         setUploadStep(2); setUploadStatus("Leverancier, datum, bedragen en btw worden uitgelezen…");
         try { await extract(result.receipt); setUploadStep(3); setNotice("Je bon is uitgelezen. Controleer de gegevens en sla ze op."); }
-        catch (error) { setUploadStep(0); setNotice(`${errorMessage(error)} Je bon is bewaard. Je kunt later opnieuw uitlezen of de bedragen handmatig invullen.`); setSelected(result.receipt); }
+        catch (error) { setUploadStep(0); setNotice(`${errorMessage(error)} Je bon is bewaard. Je kunt later opnieuw uitlezen of de bedragen handmatig invullen.`); setSelected(error instanceof ExtractionError ? error.receipt : result.receipt); }
       }
     } catch (error) { setUploadStep(0); setNotice(errorMessage(error)); }
     finally { setUploading(false); setUploadStatus(""); }
