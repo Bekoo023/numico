@@ -56,6 +56,20 @@ Upload of `POST /receipts/{id}/extract` zet de bon op `processing`, verhoogt de 
 
 Dubbele taken worden tegengehouden door de unieke sleutel (bon + versie) en daarna door de claim. Na een gecrashte worker verloopt de claim en neemt de herhaalde taak het over. `receipts:recover-extractions` (elke minuut) plant bonnen met een verlopen claim, of zonder claim na 5 minuten, opnieuw in.
 
+### Controlelijst (fase 3)
+
+`GET /review-items` geeft alle open bonnen van de gebruiker, behalve `processing` (alleen geteld), gegroepeerd per eerste reden. `App\Services\ReviewReasons` bepaalt de redenen bij het opvragen. Er wordt niets opgeslagen, dus bonnen, totalen en exports blijven gelijk.
+
+Volgorde: uitlezen mislukt · nog niet uitgelezen · gegevens ontbreken · mogelijk dubbel · btw past niet bij het totaal · datum controleren · andere valuta · de AI twijfelt · klaar om te bevestigen.
+
+| Reden | Wanneer |
+|---|---|
+| Mogelijk dubbel | Een andere bon van dezelfde gebruiker heeft dezelfde leverancier (zonder hoofdletters), datum, valuta en hetzelfde totaal. De andere bon mag al gecontroleerd zijn. |
+| Btw past niet | Het btw-bedrag is minstens zo groot als het totaal, of het teken verschilt. Bij EUR ook: btw hoger dan 21,5% van het bedrag zonder btw. |
+| Datum controleren | De datum ligt meer dan één dag in de toekomst of meer dan twee jaar terug (Nederlandse datum). |
+
+De lijst toont maximaal 500 bonnen (`truncated`). De frontend (`/dashboard/controleren`) opent per bon het bestaande controlescherm met de redenen erbij. Bevestigen gaat via `PATCH /receipts/{id}`, zoals bij elke bon.
+
 De migraties voor fase 1–6 (M1–M4) staan in het plan, pagina 5, en in [`AUTOPILOT_ROADMAP.md`](AUTOPILOT_ROADMAP.md). Regels: alleen additief, eerst optionele kolommen, aanvullen in batches, dubbelen controleren vóór een unieke index.
 
 ### Statussen en wie ze zet

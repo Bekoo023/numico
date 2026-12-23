@@ -88,11 +88,16 @@ Branch `feature/fase-2-bulk-upload`. `POST /receipts` blijft één bestand, met 
 - [ ] CI groen op GitHub (geblokkeerd door het betalingsprobleem van het account, zie fase 0)
 
 ## Fase 3 — Slimme controlelijst (dag 22–30)
-- [ ] `GET /review-items`, gegroepeerd per reden
-- [ ] Per item: bronbestand, foutreden, correctie, handmatige bevestiging
-- [ ] **Nulmeting** bij iedere tester (actieve minuten per 20 documenten) — vóór dag 30
-- [ ] Bestaande bonnen, totalen en exports ongewijzigd
-- [ ] Interne versie opgeleverd
+Branch `feature/fase-3-controlelijst`. Geen migratie: de redenen worden bij het opvragen berekend (`App\Services\ReviewReasons`), niet opgeslagen. Uitleg per reden: `ARCHITECTURE.md`, "Controlelijst".
+
+- [x] `GET /review-items`, gegroepeerd per reden, in vaste volgorde (mislukt → nog niet uitgelezen → ontbreekt → mogelijk dubbel → btw → datum → valuta → AI twijfelt → klaar). Elke bon staat één keer in de lijst, onder de eerste reden, met al zijn redenen erbij. Eigen rate limit `review-items` (60/min) — `ReviewItemsTest::test_open_receipts_are_grouped_by_their_first_reason_in_priority_order`, `test_vat_is_flagged_only_when_it_cannot_match_the_total`
+- [x] Toegang vanuit een ander account: ziet de bonnen niet en telt ze ook niet als dubbel. Zonder login 401 — `test_other_accounts_never_see_or_match_each_others_receipts`, `test_the_list_requires_a_login`
+- [x] Per item: bronbestand, foutreden, correctie, handmatige bevestiging. `Controleren` opent het bestaande controlescherm (origineel, AI-waarschuwingen, de reden uit de lijst, velden, bevestigen); na bevestigen verdwijnt de bon uit de lijst — `test_correcting_and_confirming_an_item_removes_it_from_the_list`. Browsertest 23 dec (headless Chrome, lokale stack): 13 open bonnen in 7 groepen; bij `Garage Noord` de melding "Btw past niet bij het totaal", btw gecorrigeerd en opgeslagen → 12 open; `Bon #15 bekijken` bij een mogelijk dubbele bon opent de al gecontroleerde bon
+- [x] Bestaande bonnen, totalen en exports ongewijzigd: de lijst twee keer opvragen laat `receipts`, `audit_events`, `processing_runs` en de samenvatting (totalen per valuta en categorie) byte voor byte gelijk; export werkt — `test_reading_the_list_changes_no_receipt_total_or_export`
+- [x] `php artisan test` 83 geslaagd (1 bekende Windows-test, zie fase 1), `npm run lint` en `npm run build` groen, `composer audit` en `npm audit` schoon — 23 dec
+- [ ] Na deploy: controlelijst op productie bekijken
+- [ ] **Nulmeting** bij iedere tester (actieve minuten per 20 documenten) — vóór dag 30 — **(eigenaar)**
+- [ ] Interne versie opgeleverd — **(eigenaar)**, na de nulmeting
 
 ## Fase 4 — Bankimport en matching (dag 31–46)
 - [ ] Migratie M2 (`bank_imports`, `bank_transactions`, `receipt_matches`, `receipts.bank_transaction_id`)

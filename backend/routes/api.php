@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReceiptExportController;
+use App\Http\Controllers\ReviewItemController;
 use App\Http\Controllers\AdministrationChatController;
 
 // Public account routes. Rate limits are per IP and protect against password guessing and mail abuse.
@@ -32,6 +33,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/receipts/batches/{batch}', [ReceiptController::class, 'batch'])->whereUuid('batch')->middleware('throttle:60,1,batch-status');
     // Polled by the frontend while a receipt is read in the background.
     Route::get('/receipts/{receipt}', [ReceiptController::class, 'show'])->whereNumber('receipt')->middleware('throttle:120,1,receipt-status');
+    // The review list: open receipts grouped by why they need attention.
+    Route::get('/review-items', [ReviewItemController::class, 'index'])->middleware('throttle:60,1,review-items');
     Route::patch('/receipts/{receipt}', [ReceiptController::class, 'update'])->whereNumber('receipt');
     Route::get('/receipts/{receipt}/file', [ReceiptController::class, 'file'])->whereNumber('receipt');
     Route::get('/administration/chat', [AdministrationChatController::class, 'index']);

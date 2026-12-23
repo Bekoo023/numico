@@ -3,8 +3,9 @@ import type { FormEvent } from "react";
 import { Check, Download, RefreshCw, X } from "lucide-react";
 import { errorMessage, jsonRequest, statusLabels, toCents, useAdministrationApi } from "./api";
 import type { Receipt } from "./api";
+import type { ReviewReason } from "./ReviewList";
 
-export default function ReceiptEditor({ receipt, onClose, onSaved, onExtract }: { receipt: Receipt; onClose: () => void; onSaved: () => void; onExtract: (receipt: Receipt) => Promise<void> }) {
+export default function ReceiptEditor({ receipt, reasons = [], onClose, onSaved, onExtract }: { receipt: Receipt; reasons?: ReviewReason[]; onClose: () => void; onSaved: () => void; onExtract: (receipt: Receipt) => Promise<void> }) {
   const api = useAdministrationApi();
   const dialog = useRef<HTMLDialogElement>(null);
   const totalInput = useRef<HTMLInputElement>(null);
@@ -63,6 +64,7 @@ export default function ReceiptEditor({ receipt, onClose, onSaved, onExtract }: 
       {preview ? <>{receipt.mime === "application/pdf" ? <iframe src={preview} title="Originele bon" /> : <img src={preview} alt="Origineel geüpload bonnetje" />}<a className="dash-button" href={preview} download={receipt.original_name}><Download size={15} />Origineel downloaden</a></> : <div><p role="status">{previewError || "Origineel ophalen…"}</p>{previewError && <button type="button" className="dash-button" onClick={() => { setPreviewError(""); setPreviewAttempt(attempt => attempt + 1); }}><RefreshCw size={15} />Origineel opnieuw ophalen</button>}</div>}
     </div><form onSubmit={save} className="admin-form">
       <p className="dash-muted">Vergelijk de bedragen met het origineel. Pas na opslaan telt deze bon mee in je overzicht.</p>
+      {reasons.filter(reason => !["failed", "ai_warning", "ready"].includes(reason.code)).map(reason => <p className="admin-notice" key={reason.code}><strong>{reason.label}.</strong> {reason.detail}</p>)}
       {receipt.extraction?.warnings?.map((warning, i) => <p className="admin-warning" key={i}>{warning}</p>)}
       {receipt.error && <p className="admin-warning">{receipt.error}</p>}
       <label>Leverancier<input autoFocus required maxLength={255} value={form.vendor} onChange={e => setForm({ ...form, vendor: e.target.value })} /></label>

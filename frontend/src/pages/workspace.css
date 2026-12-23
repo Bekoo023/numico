@@ -49,9 +49,10 @@
 .recent-amount { text-align: right; flex-shrink: 0; }
 .recent-amount > strong { display: block; font-size: 14px; font-weight: 550; font-variant-numeric: tabular-nums; margin-bottom: 5px; }
 .dashboard-pages .admin-status { font-size: 11px; padding: 4px 7px; white-space: nowrap; }
-.dashboard-pages .bulk-upload-list li { background: var(--workspace-elevated); border-color: var(--workspace-border); }
+.dashboard-pages .bulk-upload-list > li { background: var(--workspace-elevated); border-color: var(--workspace-border); }
 .dashboard-pages .bulk-upload-name { color: var(--workspace-text); }
 .dashboard-pages .bulk-upload-error { color: #f0b8a4; }
+.dashboard-pages .review-reasons { color: var(--workspace-muted); }
 .attention-item { display: flex; gap: 14px; padding: 26px 0; }
 .attention-count { display: flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; background: #e4c89512; color: #e4c895; border-radius: 10px; font-size: 18px; font-variant-numeric: tabular-nums; }
 .attention-item h3, .attention-empty h3 { margin: 0 0 7px; font-size: 14px; font-weight: 550; }
