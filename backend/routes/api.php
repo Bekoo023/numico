@@ -21,7 +21,7 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1,forgot-password');
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1,reset-password');
 Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
-    ->whereNumber('id')->middleware(['signed', 'throttle:10,1,verify-email'])->name('verification.verify');
+    ->where('id', '[0-9]{1,18}')->middleware(['signed', 'throttle:10,1,verify-email'])->name('verification.verify');
 // Resend's webhook for forwarded receipts; authenticated by its signature, not by a login.
 Route::post('/inbound/resend', InboundWebhookController::class)->middleware('throttle:120,1,inbound-webhook');
 
@@ -35,37 +35,37 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/receipts', [ReceiptController::class, 'index']);
     Route::get('/receipts/export', ReceiptExportController::class)->middleware('throttle:10,1,export');
     Route::post('/receipts', [ReceiptController::class, 'store'])->middleware('throttle:30,1,upload');
-    Route::post('/receipts/{receipt}/extract', [ReceiptController::class, 'extract'])->whereNumber('receipt')->middleware('throttle:10,1,extract');
+    Route::post('/receipts/{receipt}/extract', [ReceiptController::class, 'extract'])->where('receipt', '[0-9]{1,18}')->middleware('throttle:10,1,extract');
     // Polled by the frontend while the receipts of an upload batch are read in the background.
     Route::get('/receipts/batches/{batch}', [ReceiptController::class, 'batch'])->whereUuid('batch')->middleware('throttle:60,1,batch-status');
     // Polled by the frontend while a receipt is read in the background.
-    Route::get('/receipts/{receipt}', [ReceiptController::class, 'show'])->whereNumber('receipt')->middleware('throttle:120,1,receipt-status');
+    Route::get('/receipts/{receipt}', [ReceiptController::class, 'show'])->where('receipt', '[0-9]{1,18}')->middleware('throttle:120,1,receipt-status');
     // The review list: open receipts grouped by why they need attention.
     Route::get('/review-items', [ReviewItemController::class, 'index'])->middleware('throttle:60,1,review-items');
     // Bank statements: preview first (nothing is imported), then commit.
     Route::get('/bank-imports', [BankImportController::class, 'index'])->middleware('throttle:60,1,bank-imports');
     Route::post('/bank-imports/preview', [BankImportController::class, 'preview'])->middleware('throttle:10,1,bank-preview');
-    Route::post('/bank-imports/{import}/commit', [BankImportController::class, 'commit'])->whereNumber('import')->middleware('throttle:10,1,bank-commit');
+    Route::post('/bank-imports/{import}/commit', [BankImportController::class, 'commit'])->where('import', '[0-9]{1,18}')->middleware('throttle:10,1,bank-commit');
     Route::get('/bank-transactions', [BankImportController::class, 'transactions'])->middleware('throttle:60,1,bank-transactions');
     // Payment matching: suggestions are computed on reading; every link is the user's decision.
     Route::get('/matches', [MatchController::class, 'index'])->middleware('throttle:60,1,matches');
-    Route::post('/matches/{match}/accept', [MatchController::class, 'accept'])->whereNumber('match')->middleware('throttle:60,1,match-accept');
-    Route::post('/matches/{match}/reject', [MatchController::class, 'reject'])->whereNumber('match')->middleware('throttle:60,1,match-reject');
-    Route::post('/matches/{match}/unlink', [MatchController::class, 'unlink'])->whereNumber('match')->middleware('throttle:60,1,match-unlink');
+    Route::post('/matches/{match}/accept', [MatchController::class, 'accept'])->where('match', '[0-9]{1,18}')->middleware('throttle:60,1,match-accept');
+    Route::post('/matches/{match}/reject', [MatchController::class, 'reject'])->where('match', '[0-9]{1,18}')->middleware('throttle:60,1,match-reject');
+    Route::post('/matches/{match}/unlink', [MatchController::class, 'unlink'])->where('match', '[0-9]{1,18}')->middleware('throttle:60,1,match-unlink');
     // Vendor rules (phase 5): they suggest a category; confirming stays with the user.
     Route::get('/rules', [RuleController::class, 'index'])->middleware('throttle:60,1,rules');
     Route::post('/rules', [RuleController::class, 'store'])->middleware('throttle:30,1,rule-create');
-    Route::patch('/rules/{rule}', [RuleController::class, 'update'])->whereNumber('rule')->middleware('throttle:60,1,rule-update');
-    Route::post('/rules/{rule}/pause', [RuleController::class, 'pause'])->whereNumber('rule')->middleware('throttle:60,1,rule-pause');
-    Route::post('/rules/{rule}/resume', [RuleController::class, 'resume'])->whereNumber('rule')->middleware('throttle:60,1,rule-resume');
+    Route::patch('/rules/{rule}', [RuleController::class, 'update'])->where('rule', '[0-9]{1,18}')->middleware('throttle:60,1,rule-update');
+    Route::post('/rules/{rule}/pause', [RuleController::class, 'pause'])->where('rule', '[0-9]{1,18}')->middleware('throttle:60,1,rule-pause');
+    Route::post('/rules/{rule}/resume', [RuleController::class, 'resume'])->where('rule', '[0-9]{1,18}')->middleware('throttle:60,1,rule-resume');
     // Personal address for forwarding receipts by e-mail (phase 6).
     Route::get('/inbox', [InboxController::class, 'show'])->middleware('throttle:60,1,inbox');
     Route::post('/inbox', [InboxController::class, 'store'])->middleware('throttle:10,1,inbox-create');
     Route::delete('/inbox', [InboxController::class, 'destroy'])->middleware('throttle:10,1,inbox-revoke');
     Route::put('/inbox/senders', [InboxController::class, 'senders'])->middleware('throttle:30,1,inbox-senders');
-    Route::post('/rules/{rule}/revoke', [RuleController::class, 'revoke'])->whereNumber('rule')->middleware('throttle:60,1,rule-revoke');
-    Route::patch('/receipts/{receipt}', [ReceiptController::class, 'update'])->whereNumber('receipt');
-    Route::get('/receipts/{receipt}/file', [ReceiptController::class, 'file'])->whereNumber('receipt');
+    Route::post('/rules/{rule}/revoke', [RuleController::class, 'revoke'])->where('rule', '[0-9]{1,18}')->middleware('throttle:60,1,rule-revoke');
+    Route::patch('/receipts/{receipt}', [ReceiptController::class, 'update'])->where('receipt', '[0-9]{1,18}');
+    Route::get('/receipts/{receipt}/file', [ReceiptController::class, 'file'])->where('receipt', '[0-9]{1,18}');
     Route::get('/administration/chat', [AdministrationChatController::class, 'index']);
     Route::post('/administration/chat', [AdministrationChatController::class, 'store'])->middleware('throttle:10,1,chat');
 });

@@ -14,7 +14,7 @@ export default function AccountSettings({ profile, onSaved }: { profile: Account
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
-  const field = (key: keyof typeof form, label: string, type = "text", required = false) => <label>{label}<input type={type} required={required} maxLength={255} min={type === "number" ? 0 : undefined} max={type === "number" ? 2147483647 : undefined} pattern={key === "kvk_nummer" ? "[0-9]{8}" : undefined} value={form[key]} onChange={event => { setForm({ ...form, [key]: event.target.value }); setNotice(""); }} /></label>;
+  const field = (key: keyof typeof form, label: string, type = "text", required = false) => <label>{label}<input type={type} required={required} maxLength={255} min={type === "number" ? 0 : undefined} max={type === "number" ? 2147483647 : undefined} pattern={key === "kvk_nummer" ? "[0-9]{8}" : undefined} title={key === "kvk_nummer" ? "8 cijfers" : undefined} value={form[key]} onChange={event => { setForm({ ...form, [key]: event.target.value }); setNotice(""); }} /></label>;
   return <><form className="admin-form account-form" onSubmit={async event => {
     event.preventDefault(); if (busy || !dirty) return;
     setBusy(true); setError(""); setNotice("");
@@ -51,7 +51,7 @@ function DeleteAccount() {
     <section className="dash-card"><div className="account-section-title"><Trash2 size={20} /><h2>Account verwijderen</h2></div>
       <p>Hiermee verwijder je je account, al je bonnetjes met de originele bestanden en je gesprekken met de assistent. Dit kun je niet ongedaan maken. Wil je je bonnen bewaren? Maak eerst een export.</p>
       <div className="account-fields"><label>Je wachtwoord<input type="password" autoComplete="current-password" required maxLength={255} value={password} onChange={event => { setPassword(event.target.value); setError(""); }} /></label>
-        <label><input type="checkbox" checked={understood} onChange={event => setUnderstood(event.target.checked)} /> Ik begrijp dat al mijn gegevens definitief worden verwijderd.</label></div>
+        <label className="account-check"><input type="checkbox" checked={understood} onChange={event => setUnderstood(event.target.checked)} /> Ik begrijp dat al mijn gegevens definitief worden verwijderd.</label></div>
       <div className="account-actions"><button className="dash-button" disabled={busy || !understood || !password}>{busy ? "Verwijderen…" : "Account definitief verwijderen"}</button></div>
       {error && <p className="admin-warning" role="alert">{error}</p>}</section>
   </fieldset></form>;
