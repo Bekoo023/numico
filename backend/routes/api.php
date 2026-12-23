@@ -28,6 +28,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/receipts/export', ReceiptExportController::class)->middleware('throttle:10,1,export');
     Route::post('/receipts', [ReceiptController::class, 'store'])->middleware('throttle:30,1,upload');
     Route::post('/receipts/{receipt}/extract', [ReceiptController::class, 'extract'])->whereNumber('receipt')->middleware('throttle:10,1,extract');
+    // Polled by the frontend while the receipts of an upload batch are read in the background.
+    Route::get('/receipts/batches/{batch}', [ReceiptController::class, 'batch'])->whereUuid('batch')->middleware('throttle:60,1,batch-status');
     // Polled by the frontend while a receipt is read in the background.
     Route::get('/receipts/{receipt}', [ReceiptController::class, 'show'])->whereNumber('receipt')->middleware('throttle:120,1,receipt-status');
     Route::patch('/receipts/{receipt}', [ReceiptController::class, 'update'])->whereNumber('receipt');

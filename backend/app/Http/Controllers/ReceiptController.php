@@ -15,6 +15,8 @@ use Illuminate\Validation\ValidationException;
 
 class ReceiptController extends Controller
 {
+    public const BATCH_LIMIT = 20;
+
     public static function owned(Request $request)
     {
         return Receipt::where('user_id', $request->user()->id);
@@ -54,12 +56,16 @@ class ReceiptController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate(['file' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:10240']);
+        $request->validate(['file' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:10240', 'batch_id' => 'nullable|uuid']);
         $file = $request->file('file');
+        $batch = $request->filled('batch_id') ? strtolower($request->input('batch_id')) : null;
         $hash = hash_file('sha256', $file->getRealPath());
         $existing = self::owned($request)->where('sha256', $hash)->first();
         if ($existing) {
             return response()->json(['receipt' => $existing, 'duplicate' => true]);
+        }
+        if ($batch && self::owned($request)->where('batch_id', $batch)->count() >= self::BATCH_LIMIT) {
+            return response()->json(['message' => 'Je kunt maximaal '.self::BATCH_LIMIT.' bonnen tegelijk uploaden. Start een nieuwe upload voor de rest.'], 422);
         }
         $disk = ReceiptStorage::disk();
         $path = $disk->putFile('receipts/'.$request->user()->id, $file, ReceiptStorage::writeOptions());
@@ -70,7 +76,7 @@ class ReceiptController extends Controller
         try {
             $receipt = new Receipt([
                 'original_name' => mb_substr(basename($file->getClientOriginalName()), 0, 255),
-                'path' => $path, 'mime' => $file->getMimeType(), 'sha256' => $hash, 'source' => 'upload',
+                'path' => $path, 'mime' => $file->getMimeType(), 'sha256' => $hash, 'source' => 'upload', 'batch_id' => $batch,
                 'status' => $async ? 'processing' : 'uploaded',
             ]);
             $receipt->user_id = $request->user()->id;
@@ -156,6 +162,15 @@ class ReceiptController extends Controller
         }
 
         return response()->json(['receipt' => $record->fresh()]);
+    }
+
+    /** Status of one upload batch, so the progress list survives a page reload. */
+    public function batch(Request $request, string $batch)
+    {
+        $receipts = self::owned($request)->where('batch_id', strtolower($batch))->orderBy('id')
+            ->get(['id', 'original_name', 'status', 'error', 'vendor', 'currency', 'total_cents', 'updated_at']);
+
+        return response()->json(['receipts' => $receipts]);
     }
 
     public function show(Request $request, int $receipt)
