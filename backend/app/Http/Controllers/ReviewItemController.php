@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\ReviewReasons;
+use App\Services\VendorRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
@@ -27,13 +28,14 @@ class ReviewItemController extends Controller
 
         // Users are Dutch: "today" is the Dutch date, not the server's UTC date.
         $today = Carbon::now('Europe/Amsterdam')->startOfDay();
+        VendorRules::attach($open, $request->user()->id);
         $groups = [];
         foreach ($open as $receipt) {
             $reasons = ReviewReasons::for($receipt, $others, $today);
             $code = $reasons[0]['code'];
             $groups[$code] ??= ['reason' => $code, 'label' => ReviewReasons::LABELS[$code], 'items' => []];
             $groups[$code]['items'][] = [
-                'receipt' => $receipt->only(['id', 'original_name', 'mime', 'status', 'vendor', 'receipt_date', 'currency', 'total_cents', 'vat_cents', 'category', 'notes', 'error', 'extraction', 'updated_at']),
+                'receipt' => $receipt->only(['id', 'original_name', 'mime', 'status', 'vendor', 'receipt_date', 'currency', 'total_cents', 'vat_cents', 'category', 'notes', 'error', 'extraction', 'updated_at', 'rule_suggestion']),
                 'reasons' => $reasons,
             ];
         }

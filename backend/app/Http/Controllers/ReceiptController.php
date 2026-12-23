@@ -8,6 +8,7 @@ use App\Models\Receipt;
 use App\Services\AiException;
 use App\Services\ReceiptExtraction;
 use App\Services\ReceiptStorage;
+use App\Services\VendorRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +50,7 @@ class ReceiptController extends Controller
             ->when($filters['search'] ?? null, fn ($q, $v) => $q->where(function ($q) use ($v) {
                 $q->where('vendor', 'like', '%'.$v.'%')->orWhere('original_name', 'like', '%'.$v.'%');
             }))->orderByDesc('id')->paginate(12);
+        VendorRules::attach($receipts->getCollection(), $request->user()->id);
         $upload_max_bytes = min(10 * 1024 * 1024, ini_parse_quantity(ini_get('upload_max_filesize')), max(0, ini_parse_quantity(ini_get('post_max_size')) - 65536));
 
         return response()->json(compact('receipts', 'summary', 'upload_max_bytes'));
@@ -117,6 +119,7 @@ class ReceiptController extends Controller
                 $data = $extraction->read($record);
                 $record->fill(collect($data)->except('warnings')->all());
                 $record->fill(['status' => 'review', 'extraction' => $data, 'error' => null])->save();
+                VendorRules::recordSuggestion($record);
             } catch (AiException $e) {
                 // A configuration problem (quota, key) says nothing about the document: keep it waiting
                 // so it can be read once the administrator has fixed the problem.
@@ -151,17 +154,22 @@ class ReceiptController extends Controller
             DB::transaction(function () use ($record, $data) {
                 // A new version makes any queued or running extraction discard its result.
                 $current = Receipt::whereKey($record->id)->lockForUpdate()->first();
+                $before = clone $current;
                 $current->fill($data)->fill([
                     'status' => 'confirmed', 'confirmed_at' => now(), 'confirmed_by_type' => 'user',
                     'error' => null, 'claimed_until' => null, 'version' => $current->version + 1,
                 ])->save();
                 AuditEvent::record($current, 'confirmed', 'user');
+                VendorRules::recordDecision($before, $current);
             });
         } finally {
             $lock->release();
         }
 
-        return response()->json(['receipt' => $record->fresh()]);
+        $saved = $record->fresh();
+        VendorRules::attach([$saved], $saved->user_id);
+
+        return response()->json(['receipt' => $saved]);
     }
 
     /** Status of one upload batch, so the progress list survives a page reload. */
@@ -175,7 +183,10 @@ class ReceiptController extends Controller
 
     public function show(Request $request, int $receipt)
     {
-        return response()->json(['receipt' => self::owned($request)->findOrFail($receipt)]);
+        $record = self::owned($request)->findOrFail($receipt);
+        VendorRules::attach([$record], $record->user_id);
+
+        return response()->json(['receipt' => $record]);
     }
 
     private function queueExtraction(Receipt $record)
