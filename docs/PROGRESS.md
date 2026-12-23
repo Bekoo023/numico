@@ -35,7 +35,8 @@ Legenda: `[x]` klaar en geverifieerd · `[ ]` open · **(eigenaar)** vraagt een 
 - [x] `docs/ARCHITECTURE.md`, `docs/AUTOPILOT_ROADMAP.md`, `docs/PROGRESS.md`, `docs/SETUP_AND_SERVICES.md`, `CLAUDE.md`
 - [x] Visuele controle publieke pagina's (prijzen, login, registratie, wachtwoord vergeten/herstellen) op 1440 px en 600 px — headless Chrome tegen de productiebuild
 - [ ] Visuele controle van de verificatiebanner in het dashboard (vereist ingelogde sessie tegen een draaiende backend)
-- [ ] Account en alle data laten verwijderen door de gebruiker (privacy-eis uit het plan; vóór de eerste pilotgebruiker)
+- [x] Account en alle data laten verwijderen door de gebruiker (privacy-eis uit het plan; vóór de eerste pilotgebruiker) — `DELETE /api/user` met wachtwoord, max. 5 per minuut; verwijdert bonnen, originele bestanden, chatgeschiedenis, tokens en hersteltokens; knop onder Accountinstellingen — `AccountDeletionTest` (6 tests, incl. ander account onaangetast, verkeerd wachtwoord verwijdert niets, rate limit). Nog niet visueel gecontroleerd met een ingelogde sessie
+- [ ] **(eigenaar)** Privacyverklaring vermeldt dat gebruikers hun account en gegevens zelf kunnen verwijderen
 
 ### Eigenaar
 - [ ] **(eigenaar)** Hosting kiezen voor API, worker, scheduler en privéopslag

@@ -33,6 +33,7 @@ export default function Login() {
     {linkStatus === "ongeldig" && !error && <div className="auth-error" role="alert">Deze bevestigingslink is ongeldig of verlopen. Log in en vraag een nieuwe link aan.</div>}
     {linkStatus === "gelukt" && !error && <div className="auth-notice" role="status">Je e-mailadres is bevestigd. Je kunt nu inloggen.</div>}
     {location.state?.passwordReset && !error && <div className="auth-notice" role="status">Je wachtwoord is gewijzigd. Log in met je nieuwe wachtwoord.</div>}
+    {location.state?.accountDeleted && !error && <div className="auth-notice" role="status">Je account en al je gegevens zijn verwijderd.</div>}
     {error && <div className="auth-error" role="alert">{error}</div>}
     <label htmlFor="email">E-mailadres<input id="email" name="email" type="email" autoComplete="email" placeholder="jij@jouwbedrijf.nl" required value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} /></label>
     <div><label htmlFor="password">Wachtwoord</label><div className="password-field"><input id="password" name="password" type={visible ? "text" : "password"} autoComplete="current-password" placeholder="Je wachtwoord" required value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} /><button type="button" aria-label={visible ? "Wachtwoord verbergen" : "Wachtwoord tonen"} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></div>

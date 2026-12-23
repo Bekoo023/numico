@@ -19,6 +19,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/user', [AuthController::class, 'user']);
     Route::patch('/user', [ProfileController::class, 'update']);
+    // Deleting the account asks for the password; the limit stops password guessing from an open session.
+    Route::delete('/user', [ProfileController::class, 'destroy'])->middleware('throttle:5,1');
     Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])->middleware('throttle:3,1');
     Route::get('/receipts', [ReceiptController::class, 'index']);
     Route::get('/receipts/export', ReceiptExportController::class)->middleware('throttle:10,1');

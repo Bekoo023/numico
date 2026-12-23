@@ -2,8 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdministrationMessage;
+use App\Models\Receipt;
+use App\Services\ReceiptStorage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ProfileController extends Controller
 {
@@ -38,5 +45,37 @@ class ProfileController extends Controller
         return response()->json(['user' => $user->fresh(), 'message' => $emailChanged
             ? 'Je gegevens zijn opgeslagen. Bevestig je nieuwe e-mailadres via de link in je mail.'
             : 'Je gegevens zijn opgeslagen.']);
+    }
+
+    /**
+     * Deletes the account and all of its data at the user's request (GDPR). Asks for the password so a
+     * forgotten open session cannot be used to wipe someone's administration.
+     */
+    public function destroy(Request $request)
+    {
+        $request->validate(['password' => 'required|string|max:255']);
+        $user = $request->user();
+        if (! Hash::check($request->input('password'), $user->password)) {
+            throw ValidationException::withMessages(['password' => 'Dit wachtwoord klopt niet. Je account is niet verwijderd.']);
+        }
+        $paths = Receipt::where('user_id', $user->id)->pluck('path')->all();
+        DB::transaction(function () use ($user) {
+            // Explicit deletes instead of relying on foreign-key cascades alone.
+            Receipt::where('user_id', $user->id)->delete();
+            AdministrationMessage::where('user_id', $user->id)->delete();
+            DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+            $user->tokens()->delete();
+            $user->delete();
+        });
+        // Files go after the commit: a failed transaction must not leave receipts without originals.
+        $disk = ReceiptStorage::disk();
+        try {
+            $disk->delete($paths);
+            $disk->deleteDirectory('receipts/'.$user->id);
+        } catch (\Throwable $e) {
+            Log::error('Receipt files of a deleted account could not be removed.', ['user_id' => $user->id, 'files' => count($paths)]);
+        }
+
+        return response()->json(['message' => 'Je account en al je gegevens zijn verwijderd.']);
     }
 }

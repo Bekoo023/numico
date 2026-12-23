@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Building2, ShieldCheck, UserRound } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Building2, ShieldCheck, Trash2, UserRound } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
 import { errorMessage, jsonRequest, useAdministrationApi } from "./api";
 
 export type AccountProfile = { id: number; voornaam: string; achternaam: string; email: string; email_verified_at?: string | null; bedrijfsnaam?: string | null; kvk_nummer?: string | null; aantal_werknemers?: number | null };
@@ -13,7 +15,7 @@ export default function AccountSettings({ profile, onSaved }: { profile: Account
   const [error, setError] = useState("");
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
   const field = (key: keyof typeof form, label: string, type = "text", required = false) => <label>{label}<input type={type} required={required} maxLength={255} min={type === "number" ? 0 : undefined} max={type === "number" ? 2147483647 : undefined} pattern={key === "kvk_nummer" ? "[0-9]{8}" : undefined} value={form[key]} onChange={event => { setForm({ ...form, [key]: event.target.value }); setNotice(""); }} /></label>;
-  return <form className="admin-form account-form" onSubmit={async event => {
+  return <><form className="admin-form account-form" onSubmit={async event => {
     event.preventDefault(); if (busy || !dirty) return;
     setBusy(true); setError(""); setNotice("");
     try {
@@ -25,5 +27,32 @@ export default function AccountSettings({ profile, onSaved }: { profile: Account
     <section className="dash-card"><div className="account-section-title"><Building2 size={20} /><h2>Bedrijfsgegevens</h2></div><div className="account-fields">{field("bedrijfsnaam", "Bedrijfsnaam")}<div className="admin-form-row">{field("kvk_nummer", "KVK-nummer")}{field("aantal_werknemers", "Aantal werknemers", "number")}</div></div></section>
     <section className="dash-card"><div className="account-section-title"><ShieldCheck size={20} /><h2>Beveiliging</h2></div><p>Je gegevens zijn gekoppeld aan je ingelogde account. Gebruik je een gedeeld apparaat? Log uit via het navigatiemenu.</p></section>
     <section className="dash-card"><h2>Accountacties</h2><p>Sla je wijzigingen op om je profiel bij te werken.</p><div className="account-actions"><button className="dash-button admin-primary" disabled={busy || !dirty}>{busy ? "Opslaan…" : "Wijzigingen opslaan"}</button><button type="button" className="dash-button" disabled={busy || !dirty} onClick={() => { setForm(initial); setError(""); setNotice(""); }}>Herstellen</button></div></section>
-  </fieldset>{error && <p className="admin-warning" role="alert">{error}</p>}{notice && <p className="admin-notice" role="status">{notice}</p>}</form>;
+  </fieldset>{error && <p className="admin-warning" role="alert">{error}</p>}{notice && <p className="admin-notice" role="status">{notice}</p>}</form><DeleteAccount /></>;
+}
+
+// Separate form: it must never be submitted together with the profile changes.
+function DeleteAccount() {
+  const api = useAdministrationApi();
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  const [password, setPassword] = useState("");
+  const [understood, setUnderstood] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return <form className="admin-form account-form" onSubmit={async event => {
+    event.preventDefault(); if (busy || !understood || !password) return;
+    setBusy(true); setError("");
+    try {
+      await api("/user", jsonRequest("DELETE", { password }));
+      // Navigate first, so the protected dashboard does not redirect to login without the notice.
+      navigate("/login", { replace: true, state: { accountDeleted: true } }); logout();
+    } catch (error) { setError(errorMessage(error)); setBusy(false); }
+  }}><fieldset disabled={busy} className="account-sections">
+    <section className="dash-card"><div className="account-section-title"><Trash2 size={20} /><h2>Account verwijderen</h2></div>
+      <p>Hiermee verwijder je je account, al je bonnetjes met de originele bestanden en je gesprekken met de assistent. Dit kun je niet ongedaan maken. Wil je je bonnen bewaren? Maak eerst een export.</p>
+      <div className="account-fields"><label>Je wachtwoord<input type="password" autoComplete="current-password" required maxLength={255} value={password} onChange={event => { setPassword(event.target.value); setError(""); }} /></label>
+        <label><input type="checkbox" checked={understood} onChange={event => setUnderstood(event.target.checked)} /> Ik begrijp dat al mijn gegevens definitief worden verwijderd.</label></div>
+      <div className="account-actions"><button className="dash-button" disabled={busy || !understood || !password}>{busy ? "Verwijderen…" : "Account definitief verwijderen"}</button></div>
+      {error && <p className="admin-warning" role="alert">{error}</p>}</section>
+  </fieldset></form>;
 }
