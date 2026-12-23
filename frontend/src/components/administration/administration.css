@@ -149,3 +149,10 @@
 .rules-status { display:inline-block; font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; background:#eef0ec; color:#5d6b60; }
 .rules-status.rules-on { background:#e3f2e7; color:#2f6a40; }
 @media(max-width:760px) { .rules-form-fields { grid-template-columns:1fr; } }
+.email-inbox { margin:20px 0; }
+.email-inbox h2 { display:flex; align-items:center; gap:8px; }
+.email-inbox-address { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:12px 0 8px; }
+.email-inbox-address code { font-size:14px; padding:9px 12px; border-radius:8px; background:#eef3ec; color:#294434; word-break:break-all; user-select:all; }
+.email-inbox-senders { margin-top:12px; }
+.email-inbox-start { margin-top:12px; justify-content:flex-start; }
+.email-inbox-title { font-size:14px; margin:18px 0 6px; }

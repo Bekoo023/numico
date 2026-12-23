@@ -7,6 +7,7 @@ import PeriodFilter from "./PeriodFilter";
 import OverviewActivity from "./OverviewActivity";
 import ReceiptStatus from "./ReceiptStatus";
 import BulkUpload, { BATCH_LIMIT } from "./BulkUpload";
+import EmailInbox from "./EmailInbox";
 import ReviewList from "./ReviewList";
 import type { ReviewReason } from "./ReviewList";
 import { Link, useSearchParams } from "react-router-dom";
@@ -165,6 +166,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
     </section>
     }
     {view === "overview" && <OverviewActivity data={data} loading={loading} unavailable={Boolean(error) || invalidDates} from={from} to={to} onOpen={setSelected} />}
+    {view === "upload" && <EmailInbox refresh={refresh} />}
     {view === "upload" && <BulkUpload files={bulk.files} nonce={bulk.nonce} uploadLimit={uploadLimit} uploadLimitLabel={uploadLimitLabel} onOpen={id => void openReceipt(id)} onChanged={reload} />}
     {view === "upload" && uploadStep > 0 && <ol className="upload-steps" aria-label="Uploadvoortgang" aria-live="polite">{["Bestand ontvangen", "Gegevens uitlezen", "Klaar voor controle"].map((label, index) => <li key={label} className={uploadStep > index + 1 || uploadStep === 3 ? "is-complete" : uploadStep === index + 1 ? "is-current" : ""}><span>{uploadStep > index + 1 || uploadStep === 3 ? "✓" : index + 1}</span>{index === 0 && uploadStep === 1 ? "Bestand versturen…" : label}</li>)}</ol>}
     {notice && <p className="admin-notice" role="status">{notice}</p>}
