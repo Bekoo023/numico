@@ -111,7 +111,7 @@ Fase 4a (import) staat op branch `feature/fase-4a-bankimport`; 4b (koppelen) vol
 - [x] `php artisan test` 98 geslaagd (1 bekende Windows-test), `npm run lint` en `npm run build` groen, `composer audit` en `npm audit` schoon — 23 dec
 - [x] Revolut-kolommen gecontroleerd met de export van de eigenaar (23 dec)
 - [ ] ABN AMRO TXT, ING en Rabobank controleren met een echte export (de indeling is niet openbaar gepubliceerd; die van ABN AMRO komt uit twee open-sourceparsers) — **(eigenaar)**
-- [ ] Na deploy: import op productie met een fictief bestand
+- [x] Import op productie (23 dec, deploy 22, tijdelijk testaccount, fictieve bestanden). Migratie M2 gedraaid; de 2 bestaande bonnen (6047 cent, btw 895) zijn ongewijzigd en `bank_transaction_id` is overal leeg. Revolut: 4 nieuw en 1 overgeslagen; opnieuw 0 nieuw en 4 dubbel. ABN AMRO `.TAB`: 3 regels, naam en IBAN uit de omschrijving. ING: 5 regels. PDF geweigerd, zonder login 401, vingerafdruk niet zichtbaar in de API. In de browser op mynumico.com: 12 transacties; hetzelfde ABN-bestand opnieuw gaf "0 nieuw · 3 al geïmporteerd" met de knop uit. Daarna verwijderd via `DELETE /api/user`. Gevonden en opgelost: Engelse foutmeldingen (`DutchMessagesTest`) en lange ABN-omschrijvingen die over het bedrag liepen
 - [ ] Eén-op-één-koppeling; accept/reject
 - [ ] Lijst met betalingen zonder bon
 - [ ] Tests: gelijke bedragen, datumverschillen, vreemde valuta, gelijktijdige keuzes
