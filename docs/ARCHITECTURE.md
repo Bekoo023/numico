@@ -47,6 +47,7 @@ API, worker en scheduler **moeten** dezelfde database en dezelfde privébestande
 - Sinds M1 (fase 1): `receipts.version` (stijgt bij iedere nieuwe uitleesaanvraag en iedere correctie), `receipts.claimed_until` (claim van een job), plus `source`, `batch_id`, `invoice_number`, `vendor_key`, `review_reason`, `confirmed_by_type`. Tabellen `processing_runs` (tokens en kosten per AI-poging), `audit_events` (wie wat deed, per bonversie; geen documentinhoud) en `exports` (welke bonnen in welke export zaten).
 - Sinds M2 (fase 4): `bank_imports` (één rij per geüpload afschrift; de ingelezen regels staan alleen tussen voorvertoning en bevestigen in `preview_rows`), `bank_transactions` (bedrag in centen, negatief = afschrijving; uniek op `(user_id, fingerprint)`), `receipt_matches` (voorstellen en keuzes, fase 4b) en `receipts.bank_transaction_id`. Die laatste kolom is optioneel en uniek, en heeft bewust geen foreign key: op SQLite bouwt een foreign key de hele `receipts`-tabel opnieuw op.
 - Sinds M3 (fase 5): `automation_rules` (regels per leverancier, alleen voorstellen).
+- Sinds M4 (fase 6): `inboxes` (persoonlijk mailadres, token alleen als hash + versleutelde kopie) en `inbound_deliveries` (één rij per mail en per bijlage, uniek op inbox + mail + bijlagenummer).
 
 ### Achtergrondverwerking (fase 1, schakelaar `RECEIPTS_ASYNC_EXTRACTION`)
 
@@ -105,6 +106,19 @@ Tabel `automation_rules` (M3): `vendor_key`, `vendor_name`, `category`, `max_cen
 Een actieve regel stelt alleen een categorie voor bij bonnen met status `review`; met een maximum alleen voor positieve EUR-bedragen tot dat maximum. Het voorstel wordt bij iedere aanvraag live berekend (`rule_suggestion` in `/receipts`, `/receipts/{id}` en `/review-items`), dus pauzeren of intrekken werkt direct. De bewerker vult de categorie in en zegt dat de regel dat deed; de gebruiker bevestigt. Wijzigen van categorie of maximum geeft een nieuwe versie.
 
 Audit: `rule_created`, `rule_changed`, `rule_paused`, `rule_resumed`, `rule_revoked` (onderwerp `automation_rule`); `rule_suggested` na het uitlezen en `rule_decision` bij de eerste bevestiging (onderwerp `receipt`, met regel-id, versie, voorgestelde en gekozen categorie, `accepted`/`changed`). `GET /rules` telt daaruit per regel juist/totaal en per versie de reeks juiste voorstellen op rij, en stelt nieuwe regels voor uit leveranciers waarvan de laatste 3 gecontroleerde bonnen dezelfde categorie hadden.
+
+### Bonnen mailen (fase 6)
+
+Iedere gebruiker kan één actief adres `bon-<24 hex>@<INBOUND_EMAIL_DOMAIN>` hebben. Het token staat als SHA-256-hash in `inboxes.token_hash` (opzoeken) en versleuteld met `APP_KEY` (opnieuw tonen). Een nieuw adres trekt het oude direct in; `active_user_id` (uniek) bewaakt één actief adres per gebruiker.
+
+`POST /inbound/resend` (publiek, 120/min) neemt alleen webhooks aan met een geldige Svix-handtekening van hoogstens 5 minuten oud (`App\Services\Inbound\WebhookSignature`). Onbekende, ingetrokken of vreemde adressen krijgen hetzelfde antwoord als bekende. Per mail komt één rij in `inbound_deliveries` (unieke sleutel: een herhaalde bezorging doet niets) en een taak `ProcessInboundEmail`. Die haalt de mail en de bijlagen op bij de Resend-API en:
+- weigert de mail als de afzender niet het accountadres of een toegevoegd adres is (max. 5), als SPF én DKIM niet slagen of DMARC faalt, boven de daglimiet, zonder bijlagen of met meer dan 10;
+- slaat inline-afbeeldingen (logo's in de handtekening) over;
+- downloadt iedere bijlage alleen van `*.resend.app`/`*.resend.com` via https, zonder de API-sleutel mee te sturen;
+- bepaalt het type uit de bytes (`AttachmentCheck`): alleen pdf, jpg, png, webp; maximaal 10 MB; pdf's met JavaScript, launch-acties, ingesloten bestanden of versleuteling worden geweigerd; afbeeldingen onder 5 kB zijn logo's. Er draait geen virusscanner;
+- geeft een goedgekeurde bijlage aan `ReceiptIntake`, dezelfde code als de upload (dubbelcontrole op hash, privéopslag, uitlezen). De bon krijgt `source = email` en moet zoals altijd door de gebruiker bevestigd worden.
+
+Onderwerp, tekst en afzender van een mail worden niet opgeslagen of gelogd; alleen status, reden, bestandsnaam en bonnummer. Tijdelijke fouten van Resend (429/5xx, verbinding) worden tot 3 keer opnieuw geprobeerd; een weigering (4xx) markeert de mail als mislukt.
 
 De migraties voor fase 1–6 (M1–M4) staan in het plan, pagina 5, en in [`AUTOPILOT_ROADMAP.md`](AUTOPILOT_ROADMAP.md). Regels: alleen additief, eerst optionele kolommen, aanvullen in batches, dubbelen controleren vóór een unieke index.
 

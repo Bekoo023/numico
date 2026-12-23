@@ -77,6 +77,10 @@ Pas als deze controles slagen, stel je `VITE_API_BASE_URL` voor productie in en 
 | `OPENAI_BASE_URL` | **niet zetten** in staging of productie | Alleen voor een lokale nepserver bij het testen van een echte worker zonder kosten |
 | `SANCTUM_EXPIRATION` | `43200` (30 dagen) | Levensduur van een login |
 | `LOG_LEVEL` | `warning` | Geen documentinhoud of bankomschrijvingen in logs |
+| `INBOUND_EMAIL_DOMAIN` | ontvangstdomein in Resend, bijvoorbeeld `in.mynumico.com` (of het `<id>.resend.app`-adres) | Fase 6: adressen `bon-<token>@<domein>`. Leeg = bonnen mailen staat uit. Zie §6 |
+| `RESEND_INBOUND_WEBHOOK_SECRET` | geheim (`whsec_…`) van de `email.received`-webhook | Alleen ondertekende webhooks worden aangenomen. Leeg = webhook antwoordt 404 |
+| `RESEND_INBOUND_API_KEY` | leeg, of een Resend-sleutel die ontvangen mail mag lezen | Valt terug op `RESEND_KEY` (gezet door Laravel Cloud) |
+| `INBOUND_EMAIL_DAILY_LIMIT` | `50` | Maximaal aantal verwerkte mails per adres per dag |
 
 **Mail testen.** `MAIL_MAILER=log` bezorgt niets. Voor lokaal testen met Mailpit: `MAIL_MAILER=smtp`, `MAIL_HOST=127.0.0.1`, `MAIL_PORT=1025` als Laravel en Mailpit op dezelfde machine draaien; laat `MAIL_URL` en SMTP-inloggegevens leeg. Dat controleert de mails en links, niet bezorging bij een echte inbox. Gebruik voor staging SMTP volgens de instellingen van de gekozen provider. Wil je rechtstreeks de Postmark- of Resend-API gebruiken, voeg dan eerst de [Laravel-mailafhankelijkheden](https://laravel.com/docs/12.x/mail#driver-prerequisites) toe: de huidige lockfile bevat geen `symfony/postmark-mailer` of `resend/resend-php`.
 
@@ -111,3 +115,16 @@ Met `RECEIPTS_ASYNC_EXTRACTION=false` (standaard) werkt alles zoals vóór fase 
 Terugdraaien kan zonder datamigratie: zet de schakelaar weer op `false`. Bonnen die op dat moment in `processing` staan, kun je dan opnieuw laten uitlezen.
 
 **Lokaal testen met een echte worker, zonder kosten:** gebruik een kopie van de database (`DB_DATABASE`), zet `OPENAI_BASE_URL` naar een lokale nepserver, `OPENAI_API_KEY` op een nepwaarde en verlaag de time-outs (bijvoorbeeld `AI_REQUEST_TIME_LIMIT=10`, `DB_QUEUE_RETRY_AFTER=25`). Op Windows met Herd start je `php.exe` rechtstreeks; anders stopt `Stop-Process` alleen het tussenprogramma.
+
+
+## 6. Bonnen mailen aanzetten (fase 6)
+
+Ontvangen zit in elk Resend-abonnement, ook het gratis abonnement. Iedere ontvangen mail telt wel mee voor dezelfde limiet als verzonden mail (gratis: 3.000 per maand, 100 per dag). Zolang de variabelen leeg zijn, staat de functie uit en ziet niemand de kaart *Bonnen mailen*.
+
+1. Kies het ontvangstdomein. Aanrader: het subdomein `in.mynumico.com`, zodat de mail van `mynumico.com` zelf ongemoeid blijft. In Resend: Domains → domein toevoegen of openen → *Receiving* aanzetten → het getoonde **MX-record** toevoegen bij de DNS van `mynumico.com` (Vercel DNS) → *I've added the record* → wachten tot het groen is. Snel testen kan ook zonder DNS met het `<id>.resend.app`-adres (Emails → Receiving).
+2. In Resend: Webhooks → *Add Webhook* → URL `https://api.mynumico.com/api/inbound/resend`, gebeurtenis `email.received`. Kopieer het *signing secret* (`whsec_…`).
+3. In Laravel Cloud (Environment → Variables): `INBOUND_EMAIL_DOMAIN` en `RESEND_INBOUND_WEBHOOK_SECRET`. Controleer of `RESEND_KEY` ontvangen mail mag lezen; anders een sleutel met *Full access* in `RESEND_INBOUND_API_KEY`. Daarna opnieuw deployen.
+4. Er moet een queue-worker draaien (zie §5): de webhook zet alleen een taak klaar.
+5. Test: maak in Numico je adres aan, stuur vanaf je accountadres een mail met een pdf, en controleer dat die als bon onder *Controleren* komt en onder *Laatst ontvangen* staat.
+
+Uitzetten: maak `RESEND_INBOUND_WEBHOOK_SECRET` leeg en deploy, of verwijder de webhook in Resend.
