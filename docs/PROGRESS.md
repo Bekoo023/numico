@@ -152,6 +152,16 @@ Staat op branch `feature/fase-6-email`. Ontvangen zit in elk Resend-abonnement (
 - [x] Productietest 23 dec met een echte mail (tijdelijk e2e-account, extra afzender `no-reply@mynumico.com`): pdf via Resend naar `bon-…@in.mynumico.com` → binnen ~1 minuut opgehaald door `inbound:poll` → levering `processed`, bijlage `accepted` → bon met bron `email`, status `review`, uitgelezen als Testwinkel BV, 23-12-2026, EUR 1210 cent, btw 210. Les: mail die binnenkomt terwijl het domein nog *pending* staat, bewaart Resend niet. Opgeruimd via `DELETE /api/user` → 200; daarna 2 gebruikers, 2 bevestigde EUR-bonnen 6047/895, 0 adressen, 0 leveringen, 0 failed_jobs — gelijk aan de beginstand
 - [ ] **MVP opgeleverd** met handmatige eindcontrole
 
+## Bugronde 23 dec (tussen fase 6 en 7)
+
+Getest op productie met een tijdelijk account: alle publieke en dashboardpagina's op desktop en mobiel (390 px; geen scriptfouten, geen mislukte API-aanroepen, geen horizontale overloop), en de routes inloggen, registreren, uploaden, dubbele upload, controleren, overzicht, ZIP-export, bankimport, koppelen, regels, mailadres, account wijzigen, assistent en uitloggen. 45 API-randgevallen (rare invoer, onbekende ids, kapotte bestanden en JSON).
+
+- [x] Onbekende pagina (`mynumico.com/bestaat-niet`) toonde de Engelse 404 van Vercel → de build maakt `dist/404.html` (kopie van de app), zodat Numico's eigen pagina verschijnt met status 404. Bewijs: `npm run build` levert `404.html`, gelijk aan `index.html`
+- [x] Absurd groot id in een URL (`/api/receipts/99999999999999999999999`) gaf een 500 → route-ids maximaal 18 cijfers. Bewijs: `ErrorMessagesTest::test_unknown_or_absurd_ids_are_a_dutch_not_found`
+- [x] "Niet gevonden" en een kapotte verificatielink antwoordden in het Engels met interne modelnamen → Nederlandse meldingen. Bewijs: dezelfde test en `test_a_broken_verification_link_explains_what_to_do`
+- [x] Veldnamen "vendor name" en "Senders" in foutmeldingen → "leverancier" en "extra afzenders". Bewijs: `test_validation_messages_use_dutch_field_names`
+- [x] Mijn account: vinkje bij "Ik begrijp…" stond los boven de tekst en de kaart *Account verwijderen* plakte tegen *Beveiliging* → vinkje naast de tekst, 20 px ruimte. KVK-veld noemt nu "8 cijfers" bij een fout
+
 ## Fase 7 — Autopilot en praktijktesten (dag 61–90)
 - [ ] Voorstellen vs. beslissingen vergeleken
 - [ ] Terugdraaien (`/undo`), exports als verouderd markeren
