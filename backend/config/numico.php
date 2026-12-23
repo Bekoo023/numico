@@ -12,10 +12,13 @@ return [
     ],
 
     // Phase 6: receipts forwarded by e-mail to bon-<token>@<domain>, received by Resend.
-    // Without a domain and webhook secret the feature stays off and the webhook answers 404.
+    // Without a domain and a webhook secret or polling, the feature stays off; the webhook
+    // answers 404 without a secret.
     'inbound' => [
         'domain' => strtolower((string) env('INBOUND_EMAIL_DOMAIN', '')),
         'webhook_secret' => env('RESEND_INBOUND_WEBHOOK_SECRET', ''),
+        // Without a webhook slot (Resend free plan): fetch received mail every minute instead.
+        'poll' => (bool) env('INBOUND_EMAIL_POLL', false),
         // Needs read access to received e-mails; falls back to the sending key.
         'api_key' => env('RESEND_INBOUND_API_KEY', env('RESEND_KEY', '')),
         'daily_limit' => (int) env('INBOUND_EMAIL_DAILY_LIMIT', 50),

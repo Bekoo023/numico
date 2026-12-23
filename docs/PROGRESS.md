@@ -146,7 +146,9 @@ Staat op branch `feature/fase-6-email`. Ontvangen zit in elk Resend-abonnement (
 - [x] Toegang vanuit een ander account, login verplicht, account verwijderen wist adres en geschiedenis — `test_other_accounts_never_see_or_receive_each_others_mail`, `test_inbox_routes_require_a_login`, `test_deleting_the_account_removes_the_address_and_its_history`
 - [x] Kaart *Bonnen mailen* op de pagina Uploaden. Browsertest 23 dec (headless Chrome, lokale stack): adres maken → `bon-…@in.numico.test`; afzender toevoegen (hoofdletters en eigen adres genormaliseerd); ondertekende webhook → 200, vervalste → 401; "Wordt verwerkt" onder *Laatst ontvangen*; nieuw adres → ander adres; uitzetten → knop "Mijn mailadres maken"
 - [x] `php artisan test` 138 geslaagd (1 bekende Windows-test), `npm run lint` en `npm run build` groen, `composer audit` en `npm audit` schoon — 23 dec
-- [ ] **(eigenaar)** Ontvangen aanzetten in Resend (MX-record, webhook) en variabelen in Laravel Cloud — `SETUP_AND_SERVICES.md` §6
+- [x] Ophalen zonder webhook (gratis Resend heeft één webhookplek, bezet door Laravel Cloud): `inbound:poll` elke minuut. Bewijs: `test_without_a_webhook_the_scheduler_fetches_new_mail_once` (zelfde mail twee keer gezien → één bon; vreemd adres, mail > 72 uur en ongeldig id overgeslagen), `test_polling_does_nothing_while_it_is_off_or_resend_fails`
+- [x] Resend-domein `in.mynumico.com` aangemaakt (ontvangen aan, verzenden uit, eu-west-1) — 23 dec
+- [ ] **(eigenaar)** MX-record `in` → `receive-euw1.forge.rmta.net` (prioriteit 10) toevoegen in Vercel DNS; daarna variabelen in Laravel Cloud — `SETUP_AND_SERVICES.md` §6
 - [ ] Bonnen mailen op productie testen met een echte mail
 - [ ] **MVP opgeleverd** met handmatige eindcontrole
 

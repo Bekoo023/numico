@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('receipts:recover-extractions')->everyMinute()->withoutOverlapping();
 Schedule::command('bank-imports:prune-previews')->daily();
+Schedule::command('inbound:poll')->everyMinute()->withoutOverlapping();

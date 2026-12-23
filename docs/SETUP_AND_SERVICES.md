@@ -80,6 +80,7 @@ Pas als deze controles slagen, stel je `VITE_API_BASE_URL` voor productie in en 
 | `INBOUND_EMAIL_DOMAIN` | ontvangstdomein in Resend, bijvoorbeeld `in.mynumico.com` (of het `<id>.resend.app`-adres) | Fase 6: adressen `bon-<token>@<domein>`. Leeg = bonnen mailen staat uit. Zie §6 |
 | `RESEND_INBOUND_WEBHOOK_SECRET` | geheim (`whsec_…`) van de `email.received`-webhook | Alleen ondertekende webhooks worden aangenomen. Leeg = webhook antwoordt 404 |
 | `RESEND_INBOUND_API_KEY` | leeg, of een Resend-sleutel die ontvangen mail mag lezen | Valt terug op `RESEND_KEY` (gezet door Laravel Cloud) |
+| `INBOUND_EMAIL_POLL` | `true` zolang er geen webhook is | De scheduler haalt elke minuut nieuwe mail op bij Resend (`inbound:poll`). Het gratis Resend-abonnement heeft maar één webhook, en die gebruikt Laravel Cloud al |
 | `INBOUND_EMAIL_DAILY_LIMIT` | `50` | Maximaal aantal verwerkte mails per adres per dag |
 
 **Mail testen.** `MAIL_MAILER=log` bezorgt niets. Voor lokaal testen met Mailpit: `MAIL_MAILER=smtp`, `MAIL_HOST=127.0.0.1`, `MAIL_PORT=1025` als Laravel en Mailpit op dezelfde machine draaien; laat `MAIL_URL` en SMTP-inloggegevens leeg. Dat controleert de mails en links, niet bezorging bij een echte inbox. Gebruik voor staging SMTP volgens de instellingen van de gekozen provider. Wil je rechtstreeks de Postmark- of Resend-API gebruiken, voeg dan eerst de [Laravel-mailafhankelijkheden](https://laravel.com/docs/12.x/mail#driver-prerequisites) toe: de huidige lockfile bevat geen `symfony/postmark-mailer` of `resend/resend-php`.
@@ -122,9 +123,10 @@ Terugdraaien kan zonder datamigratie: zet de schakelaar weer op `false`. Bonnen 
 Ontvangen zit in elk Resend-abonnement, ook het gratis abonnement. Iedere ontvangen mail telt wel mee voor dezelfde limiet als verzonden mail (gratis: 3.000 per maand, 100 per dag). Zolang de variabelen leeg zijn, staat de functie uit en ziet niemand de kaart *Bonnen mailen*.
 
 1. Kies het ontvangstdomein. Aanrader: het subdomein `in.mynumico.com`, zodat de mail van `mynumico.com` zelf ongemoeid blijft. In Resend: Domains → domein toevoegen of openen → *Receiving* aanzetten → het getoonde **MX-record** toevoegen bij de DNS van `mynumico.com` (Vercel DNS) → *I've added the record* → wachten tot het groen is. Snel testen kan ook zonder DNS met het `<id>.resend.app`-adres (Emails → Receiving).
-2. In Resend: Webhooks → *Add Webhook* → URL `https://api.mynumico.com/api/inbound/resend`, gebeurtenis `email.received`. Kopieer het *signing secret* (`whsec_…`).
-3. In Laravel Cloud (Environment → Variables): `INBOUND_EMAIL_DOMAIN` en `RESEND_INBOUND_WEBHOOK_SECRET`. Controleer of `RESEND_KEY` ontvangen mail mag lezen; anders een sleutel met *Full access* in `RESEND_INBOUND_API_KEY`. Daarna opnieuw deployen.
+2. **Ophalen of webhook.** Op het gratis Resend-abonnement is de enige webhookplek al bezet door Laravel Cloud. Zet dan `INBOUND_EMAIL_POLL=true`: de scheduler (die al draait voor `receipts:recover-extractions`) haalt elke minuut nieuwe mail op, en sla stap 2b over. Een mail komt dan binnen ongeveer een minuut binnen.
+   2b. Met een vrije webhookplek: Webhooks → *Add Webhook* → URL `https://api.mynumico.com/api/inbound/resend`, gebeurtenis `email.received`. Kopieer het *signing secret* (`whsec_…`).
+3. In Laravel Cloud (Environment → Variables): `INBOUND_EMAIL_DOMAIN` en `INBOUND_EMAIL_POLL` of `RESEND_INBOUND_WEBHOOK_SECRET`. Controleer of `RESEND_KEY` ontvangen mail mag lezen; anders een sleutel met *Full access* in `RESEND_INBOUND_API_KEY`. Daarna opnieuw deployen.
 4. Er moet een queue-worker draaien (zie §5): de webhook zet alleen een taak klaar.
 5. Test: maak in Numico je adres aan, stuur vanaf je accountadres een mail met een pdf, en controleer dat die als bon onder *Controleren* komt en onder *Laatst ontvangen* staat.
 
-Uitzetten: maak `RESEND_INBOUND_WEBHOOK_SECRET` leeg en deploy, of verwijder de webhook in Resend.
+Uitzetten: maak `INBOUND_EMAIL_POLL` en `RESEND_INBOUND_WEBHOOK_SECRET` leeg en deploy, of verwijder de webhook in Resend.
