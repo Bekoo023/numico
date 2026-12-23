@@ -7,7 +7,7 @@ Wat Numico nodig heeft om buiten de ontwikkelmachine te draaien. Een dienst acti
 | Dienst | Nodig voor | Status | Kosten | Actie eigenaar |
 |---|---|---|---|---|
 | **Vercel** | Frontend (mynumico.com) | Actief | bestaand | Eerst testen in Vercel Preview; productie pas na acceptatie |
-| **Hosting backend** (Laravel Cloud, of VPS + Laravel Forge) | API, queue-worker, scheduler, database, privéopslag | **API live** op `api.mynumico.com`, achter Cloudflare (23 dec) | betaald | Host vastleggen; worker, scheduler, privéopslag en back-upherstel bevestigen (zie §2) |
+| **Hosting backend** (Laravel Cloud) | API, queue-worker, scheduler, database, privéopslag | **Live**: Laravel Cloud, app `numico`, omgeving `production`, eu-central-1; database, Valkey-cache en privébucket `numico-receipts-production` (R2, EU) gekoppeld (23 dec). Worker en scheduler nog niet | betaald | Worker en scheduler instellen, hibernatie afwegen, back-upherstel testen (zie §2 en §5) |
 | **OpenAI** | Bonnen uitlezen, assistent | Actief: de assistent antwoordt live (23 dec) | per gebruik | Maandbudget + melding bij 80% in het OpenAI-dashboard |
 | **Mailprovider** (SMTP of een apart geïnstalleerde API-driver) | Wachtwoordherstel, e-mailverificatie; fase 6 ook inkomende mail | **Ontbreekt** (`MAIL_MAILER=log`) | provider-afhankelijk | Account, afzenderdomein verifiëren (SPF/DKIM op mynumico.com) |
 | **GitHub Actions** | CI | Workflow toegevoegd | gratis binnen de limieten | — |
