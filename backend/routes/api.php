@@ -24,6 +24,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/receipts/export', ReceiptExportController::class)->middleware('throttle:10,1');
     Route::post('/receipts', [ReceiptController::class, 'store'])->middleware('throttle:30,1');
     Route::post('/receipts/{receipt}/extract', [ReceiptController::class, 'extract'])->whereNumber('receipt')->middleware('throttle:10,1');
+    // Polled by the frontend while a receipt is read in the background.
+    Route::get('/receipts/{receipt}', [ReceiptController::class, 'show'])->whereNumber('receipt')->middleware('throttle:120,1');
     Route::patch('/receipts/{receipt}', [ReceiptController::class, 'update'])->whereNumber('receipt');
     Route::get('/receipts/{receipt}/file', [ReceiptController::class, 'file'])->whereNumber('receipt');
     Route::get('/administration/chat', [AdministrationChatController::class, 'index']);

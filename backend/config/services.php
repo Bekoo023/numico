@@ -4,6 +4,8 @@ return [
     'openai' => [
         'key' => env('OPENAI_API_KEY'),
         'model' => env('OPENAI_MODEL', 'gpt-6-luna'),
+        // Only change this for a local stand-in server when testing a real queue worker without cost.
+        'url' => rtrim(env('OPENAI_BASE_URL', 'https://api.openai.com/v1'), '/'),
     ],
 
     /*

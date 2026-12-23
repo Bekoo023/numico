@@ -15,8 +15,12 @@ class AdministrationAi
 
     private const QUOTA_MESSAGE = 'Het AI-tegoed is op. Je document is bewaard en wacht; de beheerder is gewaarschuwd.';
 
+    /** Token usage of the last call that reached the provider, also when its output was unusable. */
+    public ?array $lastUsage = null;
+
     public function respond(array $payload): array
     {
+        $this->lastUsage = null;
         if (! config('services.openai.key')) {
             throw new AiException(AiException::NOT_CONFIGURED, 'De AI is nog niet ingesteld. Neem contact op met de beheerder.');
         }
@@ -33,7 +37,7 @@ class AdministrationAi
             // No automatic retries here: a retry policy belongs to the caller (queue job, phase 1).
             $response = Http::withToken(config('services.openai.key'))
                 ->connectTimeout(config('numico.ai.connect_timeout'))->timeout(config('numico.ai.timeout'))
-                ->post('https://api.openai.com/v1/responses', array_merge($defaults, $payload));
+                ->post(config('services.openai.url').'/responses', array_merge($defaults, $payload));
         } catch (\Illuminate\Http\Client\ConnectionException) {
             throw new AiException(AiException::TIMEOUT, 'De AI reageert niet op tijd. Probeer het opnieuw.');
         }
@@ -41,6 +45,11 @@ class AdministrationAi
             throw $this->failure($response);
         }
         $result = $response->json();
+        $this->lastUsage = [
+            'model' => is_string($result['model'] ?? null) ? mb_substr($result['model'], 0, 100) : $defaults['model'],
+            'input_tokens' => is_int($result['usage']['input_tokens'] ?? null) ? $result['usage']['input_tokens'] : null,
+            'output_tokens' => is_int($result['usage']['output_tokens'] ?? null) ? $result['usage']['output_tokens'] : null,
+        ];
         if (($result['status'] ?? '') !== 'completed') {
             throw new AiException(AiException::PROVIDER, 'Het AI-antwoord was onvolledig. Probeer het opnieuw.');
         }
