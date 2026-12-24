@@ -84,7 +84,7 @@
 /* One reading column shared by the conversation and composer. */
 .dashboard-pages .dash-page-assistant { max-width: 860px; }
 .dashboard-pages .admin-chat { display: flex; flex-direction: column; height: max(540px, calc(100dvh - 220px)); background: var(--workspace-surface); padding: clamp(14px, 3vw, 30px); }
-.dashboard-pages .dash-page-assistant .admin-chat-log { height: auto; min-height: 0; max-height: none; flex: 1; padding: 8px 0 20px; gap: 22px; }
+.dashboard-pages .dash-page-assistant .admin-chat-log { height: auto; min-height: 0; max-height: none; flex: 1; padding: 8px 0 14px; gap: 18px; }
 .dashboard-pages .admin-chat-compose { flex-shrink: 0; border-top: 1px solid var(--workspace-border); }
 .dashboard-pages .admin-chat-filter { font-size: 13px; color: var(--workspace-muted); }
 .dashboard-pages .admin-chat-filter > summary { width: fit-content; max-width: 100%; padding: 9px 0; cursor: pointer; }
@@ -112,7 +112,8 @@
 .assistant-rich-text li + li { margin-top: 3px; }
 .assistant-table-wrap { overflow-x: auto; max-width: 100%; }
 .assistant-rich-text table { border-collapse: collapse; font-size: 14px; width: 100%; }
-.assistant-rich-text th, .assistant-rich-text td { border-bottom: 1px solid var(--workspace-border); padding: 8px; text-align: left; overflow-wrap: anywhere; }
+.assistant-rich-text th, .assistant-rich-text td { border-bottom: 1px solid var(--workspace-border); padding: 8px; text-align: left; overflow-wrap: normal; }
+.assistant-rich-text td:nth-child(2) { white-space: nowrap; }
 .account-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .account-form fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
 .account-fields { display: grid; gap: 16px; margin-top: 22px; }
