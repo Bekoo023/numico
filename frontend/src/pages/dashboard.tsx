@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from "react-router-dom";
-import { Building2, CalendarDays, CheckCheck, FileText, Landmark, LayoutDashboard, ListChecks, LogOut, Menu, MessageCircle, RefreshCw, UserRound, Upload, X } from "lucide-react";
+import { Building2, CheckCheck, FileText, Landmark, LayoutDashboard, ListChecks, LogOut, Menu, MessageCircle, RefreshCw, UserRound, Upload, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import Administration from "../components/administration/Administration";
 import AdministrationChat from "../components/administration/AdministrationChat";
@@ -12,7 +12,6 @@ import "./workspace.css";
 import AccountSettings from "../components/administration/AccountSettings";
 import BankImport from "../components/administration/BankImport";
 import Rules from "../components/administration/Rules";
-import PeriodFilter from "../components/administration/PeriodFilter";
 import VerificationNotice from "../components/administration/VerificationNotice";
 
 
@@ -41,6 +40,7 @@ export default function Dashboard() {
   const [menuOpen, setMenuOpen] = useState(false);
   const main = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const isAssistant = pathname.replace(/\/$/, "") === "/dashboard/assistent";
   const title = navigation.find(item => item.to === pathname.replace(/\/$/, ""))?.label || "Pagina niet gevonden";
 
   useEffect(() => {
@@ -95,9 +95,9 @@ export default function Dashboard() {
       <div className="dash-sidebar-bottom"><div className="dash-sidebar-user"><span className="dash-avatar">{initials}</span><div><strong>{name}</strong><span>{email}</span></div></div><button className="dash-logout" disabled={loggingOut} onClick={() => void signOut()}><LogOut size={17} />{loggingOut ? "Uitloggen…" : "Uitloggen"}</button></div>
     </aside>
     <main className="dash-main" id="dashboard-content" tabIndex={-1} ref={main}>
-      <header className="dash-topbar"><div><span className="dash-breadcrumb">Werkruimte</span><span className="dash-slash">/</span><strong>{title}</strong></div><span className="dash-date"><CalendarDays size={15} />{new Date().toLocaleDateString("nl-NL", { day: "numeric", month: "long", year: "numeric" })}</span></header>
+      <header className="dash-topbar"><div><span className="dash-breadcrumb">Werkruimte</span><span className="dash-slash">/</span><strong>{title}</strong></div></header>
       <div className="dash-content">
-        <section className="dash-heading"><div><h1>{pathname.endsWith("/assistent") ? "Numico Assistent" : title}</h1><p>{pathname.endsWith("/assistent") ? "Stel een vraag over je administratie." : pathname.endsWith("/upload") ? "Van bon naar administratie, in een paar stappen." : pathname.endsWith("/account") ? "Je persoonlijke gegevens en bedrijfsprofiel." : pathname.endsWith("/bonnetjes") ? "Al je bonnen, netjes op één plek." : pathname.endsWith("/bank") ? "Je af- en bijschrijvingen, geïmporteerd van je bank." : pathname.endsWith("/regels") ? "Vaste categorieën per leverancier, die jij altijd nog bevestigt." : pathname.endsWith("/controleren") ? "Alleen de bonnen die nog aandacht vragen, met de reden erbij." : "Je administratie in één oogopslag."}</p></div><div className="dash-heading-actions">{!pathname.endsWith("/upload") && <Link to="/dashboard/upload" className="dash-button admin-primary"><Upload size={16} />Nieuwe bon</Link>}<button className="dash-button" onClick={() => setRefresh(value => value + 1)} disabled={loading} aria-label="Vernieuwen"><RefreshCw size={16} className={loading ? "dash-spin" : ""} /><span>Vernieuwen</span></button></div></section>
+        <section className="dash-heading"><div><h1>{title}</h1>{!isAssistant && <p>{pathname.endsWith("/upload") ? "Van bon naar administratie, in een paar stappen." : pathname.endsWith("/account") ? "Je persoonlijke gegevens en bedrijfsprofiel." : pathname.endsWith("/bonnetjes") ? "Al je bonnen, netjes op één plek." : pathname.endsWith("/bank") ? "Je af- en bijschrijvingen, geïmporteerd van je bank." : pathname.endsWith("/regels") ? "Vaste categorieën per leverancier, die jij altijd nog bevestigt." : pathname.endsWith("/controleren") ? "Alleen de bonnen die nog aandacht vragen, met de reden erbij." : "Je administratie in één oogopslag."}</p>}</div><div className="dash-heading-actions">{!isAssistant && !pathname.endsWith("/upload") && <Link to="/dashboard/upload" className="dash-button admin-primary"><Upload size={16} />Nieuwe bon</Link>}<button className="dash-button" onClick={() => setRefresh(value => value + 1)} disabled={loading} aria-label="Vernieuwen"><RefreshCw size={16} className={loading ? "dash-spin" : ""} /><span>Vernieuwen</span></button></div></section>
         {error && <p className="admin-warning" role="alert">{error} <button onClick={() => setRefresh(value => value + 1)}>Opnieuw proberen</button></p>}
         {profile && <VerificationNotice key={profile.email} verified={Boolean(profile.email_verified_at)} email={profile.email} />}
         <Outlet context={{ updateProfile: value => { setProfile(value); setUser(value); }, refresh, profile, name, email, loggingOut, signOut } satisfies DashboardContext} />
@@ -125,11 +125,8 @@ export function DashboardAssistant() {
   const { refresh } = useOutletContext<DashboardContext>();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
-  const invalid = Boolean(from && to && from > to);
   return <div className="dash-page dash-page-assistant">
-    <div className="workspace-toolbar"><PeriodFilter from={from} to={to} onChange={(start, end) => { setFrom(start); setTo(end); }} /></div>
-    {invalid && <p className="admin-warning" role="alert">Kies een einddatum op of na de begindatum.</p>}
-    <AdministrationChat key={refresh} from={from} to={to} revision={0} invalidPeriod={invalid} />
+    <AdministrationChat key={refresh} from={from} to={to} onPeriodChange={(start, end) => { setFrom(start); setTo(end); }} />
   </div>;
 }
 

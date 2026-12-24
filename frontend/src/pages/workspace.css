@@ -81,25 +81,39 @@
 .dashboard-pages .admin-table td { font-size: 13px; padding-block: 17px; font-variant-numeric: tabular-nums; }
 .dashboard-pages .admin-table td:first-child > span { font-size: 11px; }
 .dashboard-pages .admin-table tbody tr:hover { background: #8edcf208; }
-.dashboard-pages .dash-page-assistant { max-width: none; }
-.dashboard-pages .admin-chat { display: flex; flex-direction: column; height: max(520px, calc(100dvh - 260px)); background: var(--workspace-surface); }
-.dashboard-pages .dash-page-assistant .admin-chat-log { height: auto; min-height: 0; max-height: none; flex: 1; padding: 26px max(4px, calc((100% - 820px) / 2)); }
-.dashboard-pages .admin-chat-form { flex-shrink: 0; background: var(--workspace-surface); position: sticky; bottom: 0; padding-top: 16px; }
-.dashboard-pages .admin-chat-form textarea { background: var(--workspace-bg); font-size: 14px; line-height: 1.6; }
-.dashboard-pages .admin-chat-welcome { width: 100%; max-width: 660px; align-self: center; }
-.dashboard-pages .dash-page-assistant .admin-chat-welcome > div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.dashboard-pages .admin-suggestion { min-height: 64px; font-size: 13px; background: var(--workspace-elevated); border-radius: 10px; line-height: 1.6; }
-.dashboard-pages .admin-message { flex-shrink: 0; font-size: 14px; line-height: 1.8; max-width: 90%; background: transparent; border-color: var(--workspace-border); }
-.dashboard-pages .admin-message.user { background: var(--workspace-elevated); border-color: var(--workspace-border); }
-.dashboard-pages .admin-message > strong { font-size: 11px; }
-.dashboard-pages .admin-footnote, .dashboard-pages .admin-thinking, .dashboard-pages .admin-chat-context { font-size: 12px; color: var(--workspace-muted); }
+/* One reading column shared by the conversation and composer. */
+.dashboard-pages .dash-page-assistant { max-width: 860px; }
+.dashboard-pages .admin-chat { display: flex; flex-direction: column; height: max(540px, calc(100dvh - 220px)); background: var(--workspace-surface); padding: clamp(14px, 3vw, 30px); }
+.dashboard-pages .dash-page-assistant .admin-chat-log { height: auto; min-height: 0; max-height: none; flex: 1; padding: 8px 0 14px; gap: 18px; }
+.dashboard-pages .admin-chat-compose { flex-shrink: 0; border-top: 1px solid var(--workspace-border); }
+.dashboard-pages .admin-chat-filter { font-size: 13px; color: var(--workspace-muted); }
+.dashboard-pages .admin-chat-filter > summary { width: fit-content; max-width: 100%; padding: 9px 0; cursor: pointer; }
+.dashboard-pages .admin-chat-filter[open] .period-filter { padding-bottom: 8px; }
+.dashboard-pages .admin-chat-form { border: 0; padding-top: 0; align-items: flex-end; }
+.dashboard-pages .admin-chat-form textarea { background: var(--workspace-bg); font-size: 16px; line-height: 1.5; min-height: 56px; padding: 10px 12px; }
+.dashboard-pages .admin-chat-welcome { text-align: left; padding: 0; margin: auto 0 0; }
+.dashboard-pages .admin-chat-welcome > div { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 8px; margin: 0; }
+.dashboard-pages .admin-suggestion { min-height: 44px; font-size: 13px; text-align: left; }
+.dashboard-pages .admin-message { flex-shrink: 0; min-width: 0; font-size: 16px; line-height: 1.65; color: var(--workspace-text); }
+.dashboard-pages .admin-message.assistant { max-width: 66ch; padding: 0; background: transparent; border: 0; }
+.dashboard-pages .admin-message.user { max-width: 85%; padding: 10px 14px; background: var(--workspace-elevated); border-color: var(--workspace-border); }
+.dashboard-pages .admin-message > strong { color: var(--workspace-muted); opacity: 1; font-size: 13px; margin-bottom: 5px; }
+.dashboard-pages .admin-message-text a { color: var(--workspace-accent); }
+.dashboard-pages .admin-sources a { font-size: 13px; overflow-wrap: anywhere; min-width: 0; }
+.dashboard-pages .admin-sources a svg { flex-shrink: 0; }
+.dashboard-pages .admin-footnote, .dashboard-pages .admin-thinking { font-size: 12px; color: var(--workspace-muted); }
+
 .assistant-rich-text { white-space: normal; }
 .assistant-rich-text p { white-space: pre-wrap; margin: 0 0 12px; }
 .assistant-rich-text p:last-child { margin-bottom: 0; }
 .assistant-rich-text ul, .assistant-rich-text ol { padding-left: 22px; margin: 10px 0; }
+.assistant-rich-text ul { list-style: disc; }
+.assistant-rich-text ol { list-style: decimal; }
+.assistant-rich-text li + li { margin-top: 3px; }
 .assistant-table-wrap { overflow-x: auto; max-width: 100%; }
-.assistant-rich-text table { border-collapse: collapse; font-size: 13px; width: 100%; }
-.assistant-rich-text th, .assistant-rich-text td { border-bottom: 1px solid var(--workspace-border); padding: 9px 12px; text-align: left; white-space: nowrap; }
+.assistant-rich-text table { border-collapse: collapse; font-size: 14px; width: 100%; }
+.assistant-rich-text th, .assistant-rich-text td { border-bottom: 1px solid var(--workspace-border); padding: 8px; text-align: left; overflow-wrap: normal; }
+.assistant-rich-text td:nth-child(2) { white-space: nowrap; }
 .account-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .account-form fieldset { padding: 0; margin: 0; border: 0; min-width: 0; }
 .account-fields { display: grid; gap: 16px; margin-top: 22px; }
@@ -123,7 +137,6 @@
 @media (max-width: 640px) {
   .dashboard-premium.dashboard-pages .dash-sidebar { width: 100%; padding: 12px 16px; }
   .dashboard-pages .dash-topbar { padding-inline: 16px; height: 46px; }
-  .dashboard-pages .dash-date { display: none; }
   .dashboard-pages .dash-content { padding: 22px 16px 30px; }
   .dashboard-pages .dash-heading h1 { font-size: 26px; }
   .dashboard-pages .dash-heading-actions { width: auto; }
@@ -144,9 +157,7 @@
   .dashboard-pages .recent-row { gap: 8px; }
   .dashboard-pages .admin-table td { padding: 0; }
   .dashboard-pages .admin-chat { height: max(490px, calc(100dvh - 240px)); padding: 16px; }
-  .dashboard-pages .dash-page-assistant .admin-chat-welcome > div { grid-template-columns: 1fr; }
   .dashboard-pages .admin-suggestion { min-height: 50px; }
-  .dashboard-pages .admin-message { max-width: 100%; padding: 12px; }
   .dashboard-pages .admin-chat-form textarea { font-size: 16px; }
   .upload-steps { flex-direction: column; }
 }
