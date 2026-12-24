@@ -24,7 +24,8 @@ export default function Administration({ refresh, view }: { refresh: number; vie
   const [routeParams] = useSearchParams();
   const [attention, setAttention] = useState(routeParams.get("attention") === "1");
   const [undated, setUndated] = useState(routeParams.get("undated") === "1");
-  const [data, setData] = useState<ReceiptResponse | null>(null);
+  const [snapshot, setSnapshot] = useState<{ data: ReceiptResponse; from: string; to: string } | null>(null);
+  const data = snapshot?.data ?? null;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -51,8 +52,11 @@ export default function Administration({ refresh, view }: { refresh: number; vie
   const reload = useCallback(() => setRevision(value => value + 1), []);
   const [bulk, setBulk] = useState<{ files: File[]; nonce: number }>({ files: [], nonce: 0 });
 
+  const canExport = !exporting && !invalidDates && !loading && !error
+    && snapshot?.from === from && snapshot?.to === to && Boolean(data?.summary.confirmed);
+
   async function exportReceipts() {
-    if (exporting || invalidDates) return;
+    if (!canExport) return;
     setExporting(true); setNotice("");
     try {
       const params = new URLSearchParams();
@@ -80,7 +84,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
     if (undated) params.set("undated", "1");
     setLoading(true); setError("");
     void api(`/receipts?${params}`, { signal: controller.signal }).then(response => response.json()).then(result => {
-      if (!controller.signal.aborted) setData(result);
+      if (!controller.signal.aborted) setSnapshot({ data: result, from, to });
     }).catch(error => { if (!controller.signal.aborted) setError(errorMessage(error)); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
@@ -145,7 +149,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
   const value = (n: string | number | undefined) => !data ? (loading ? "…" : "—") : n;
 
   return <>
-    {(view === "overview" || view === "receipts") && <div className="workspace-toolbar"><PeriodFilter from={from} to={to} onChange={(start, end) => { setFrom(start); setTo(end); setPage(1); }} /><button className="dash-button" title="Exporteer gecontroleerde bonnen in deze periode, inclusief CSV en originele bestanden. Zoek- en statusfilters gelden niet." disabled={exporting || invalidDates || loading || !data?.summary.confirmed} onClick={() => void exportReceipts()}><Download size={16} />{exporting ? "Export maken…" : "Exporteren"}</button></div>}
+    {(view === "overview" || view === "receipts") && <div className="workspace-toolbar"><PeriodFilter from={from} to={to} onChange={(start, end) => { setFrom(start); setTo(end); setPage(1); }} /><button className="dash-button" title="Exporteer gecontroleerde bonnen in deze periode, inclusief CSV en originele bestanden. Zoek- en statusfilters gelden niet." disabled={!canExport} onClick={() => void exportReceipts()}><Download size={16} />{exporting ? "Export maken…" : "Exporteren"}</button></div>}
     {invalidDates && <p className="admin-warning" role="alert">De einddatum moet op of na de begindatum liggen. {view === "overview" && data && "Je ziet nog de vorige gegevens."}</p>}
     {error && <p className="admin-warning" role="alert">{error} {view === "overview" && data && "Je ziet de laatst opgehaalde gegevens."} <button onClick={reload}>Opnieuw proberen</button></p>}
     {view === "overview" && <><section className={`dash-stats ${stale ? "admin-is-loading" : ""}`} aria-label="Administratiecijfers" aria-busy={loading}>
