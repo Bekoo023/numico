@@ -25,7 +25,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
   const [attention, setAttention] = useState(routeParams.get("attention") === "1");
   const [undated, setUndated] = useState(routeParams.get("undated") === "1");
   const [snapshot, setSnapshot] = useState<{ data: ReceiptResponse; from: string; to: string } | null>(null);
-  const data = snapshot?.data;
+  const data = snapshot?.data ?? null;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
