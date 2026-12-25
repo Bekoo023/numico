@@ -11,6 +11,7 @@ Artisan::command('inspire', function () {
 Schedule::command('receipts:recover-extractions')->everyMinute()->withoutOverlapping();
 Schedule::command('bank-imports:prune-previews')->daily();
 Schedule::command('accounts:reapply-deletions --prune')->daily();
+Schedule::command('receipts:backup')->dailyAt('02:00')->withoutOverlapping();
 Schedule::command('receipts:remove-deleted-files')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('operations:watch')->everyFiveMinutes()->withoutOverlapping();
 // Hourly until noon, so a failed mail is tried again; it is sent once per week.

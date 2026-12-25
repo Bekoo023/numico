@@ -66,4 +66,19 @@ return [
             'De privacyverklaring is aangevuld na de AVG-controle.',
         ],
     ],
+    '2026-12-backups-7-dagen' => [
+        'title' => 'Back-ups blijven 7 dagen bewaard',
+        'items' => [
+            'De dagelijkse back-up van de database blijft 7 dagen staan in plaats van 1. Een fout die je pas later ontdekt, is zo vaker te herstellen.',
+            'De privacyverklaring is daarop aangepast.',
+        ],
+    ],
+    '2026-12-bonnen-backup' => [
+        'title' => 'Elke nacht een back-up van de originele bonnen',
+        'items' => [
+            'Numico bewaart van elke originele bon een kopie in een tweede afgesloten opslag in de EU.',
+            'Mislukt de back-up of verdwijnt er een bestand, dan krijg je een mail. Verdwenen bestanden zijn terug te zetten.',
+            'Verwijdert iemand een account, dan verdwijnt ook de kopie.',
+        ],
+    ],
 ];

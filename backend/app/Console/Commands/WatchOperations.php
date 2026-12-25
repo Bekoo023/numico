@@ -9,6 +9,7 @@ use App\Models\Receipt;
 use App\Services\AdministrationAi;
 use App\Services\AiBudget;
 use App\Services\AppErrors;
+use App\Services\ReceiptBackup;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +31,9 @@ class WatchOperations extends Command
 
     public const BUDGET_PERCENT = 80;
 
+    /** The backup runs every 24 hours; one late or failed night is retried the next. */
+    public const BACKUP_HOURS = 36;
+
     /** Unreadable receipts in 24 hours: this many, and at least a quarter of what was read. */
     public const FAILED_RECEIPTS = 5;
 
@@ -41,6 +45,7 @@ class WatchOperations extends Command
         $this->failedReadings();
         $this->appErrors();
         $this->fileDeletions();
+        $this->receiptBackup();
 
         return self::SUCCESS;
     }
@@ -97,6 +102,24 @@ class WatchOperations extends Command
         if ($waiting) {
             $this->warnOnce('file-deletions', now()->addDay(), 'Numico: bestanden nog niet gewist',
                 "Van $waiting verwijdering(en) staan er na een uur nog bestanden in de opslag. Numico blijft het proberen. Krijg je dit bericht morgen weer, laat dan de opslag in Laravel Cloud nakijken.");
+        }
+    }
+
+    private function receiptBackup(): void
+    {
+        if (! ReceiptBackup::enabled()) {
+            return;
+        }
+        // Without an earlier success the clock starts now.
+        $success = Cache::rememberForever(ReceiptBackup::LAST_SUCCESS, fn () => now()->getTimestamp());
+        if ($success < now()->subHours(self::BACKUP_HOURS)->getTimestamp()) {
+            $this->warnOnce('receipts-backup', now()->addDay(), 'Numico: back-up van bonnen mislukt',
+                'De nachtelijke kopie van de originele bonnen is al meer dan een dag niet gelukt. De bonnen zelf staan er nog. Laat de back-upopslag in Laravel Cloud nakijken.');
+        }
+        $restorable = Cache::get(ReceiptBackup::LAST_RUN)['restorable'] ?? 0;
+        if ($restorable) {
+            $this->warnOnce('receipts-restorable', now()->addDay(), 'Numico: originele bonnen verdwenen',
+                "Van $restorable bon(nen) is het originele bestand weg uit de opslag, maar de back-up heeft ze nog. Laat ze terugzetten met: php artisan receipts:backup --restore");
         }
     }
 

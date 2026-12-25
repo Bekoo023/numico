@@ -172,6 +172,10 @@ Tabel `owner_mails` (M6) onthoudt welke week- en releaseberichten zijn verstuurd
 
 `DELETE /user` zet in dezelfde transactie een opdracht in `file_deletions` (M9) en wist daarna de bestanden. `App\Services\FileDeletion` controleert of ze echt weg zijn, want de schijven geven bij een fout alleen `false` terug. `receipts:remove-deleted-files` probeert het elke 5 minuten opnieuw; een map blijft 15 minuten in de lijst, zodat ook een upload die nog liep wordt gewist. Een bestand waar een bon naar verwijst, wordt nooit gewist. `App\Services\AccountDeletion` laat per verwijderd account 30 dagen een leeg merkteken achter in de bestandsopslag (`deleted-accounts/{id}-{aanmaaktijd}`), buiten de database. Na het terugzetten van een back-up toont `accounts:reapply-deletions` welke verwijderde accounts terug zijn; met `--force` worden ze opnieuw gewist. `operations:watch` mailt de eigenaar als een opdracht na een uur nog openstaat.
 
+### Back-up van originele bonnen
+
+`receipts:backup` kopieert elke nacht om 02:00 UTC nieuwe bonbestanden naar `RECEIPTS_BACKUP_DISK`. `App\Services\ReceiptBackup` vergelijkt de inhoud met `receipts.sha256`, dus een beschadigd bestand wordt nooit gekopieerd. De back-up verwijdert zelf niets; alleen `FileDeletion` wist, en dan op beide plekken. `receipts:backup --restore` zet ontbrekende bestanden terug. `operations:watch` mailt de eigenaar als het 36 uur niet is gelukt of als er bestanden uit de gewone opslag verdwenen zijn.
+
 ### Wat de assistent naar OpenAI stuurt
 
 De vraag, de laatste 6 berichten en totalen per valuta. Losse bonnen (maximaal 200) gaan mee, behalve bij een algemene belastingvraag. Notities gaan alleen mee als de vraag daarover lijkt te gaan. Geïmporteerde bankgegevens gaan nooit mee. Zoeken op internet staat alleen aan bij een belastingvraag en de vraag direct daarna.
