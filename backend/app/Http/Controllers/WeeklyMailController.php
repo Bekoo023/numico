@@ -22,10 +22,10 @@ class WeeklyMailController extends Controller
     {
         $data = $request->validate(['user' => 'required|integer|min:1', 'token' => 'required|string|size:64']);
         if (! hash_equals(WeeklySummary::token((int) $data['user']), $data['token'])) {
-            return response()->json(['message' => 'Deze link klopt niet. Log in en zet de weekmail uit bij Mijn account.'], 403);
+            return response()->json(['message' => 'Deze link klopt niet. Log in en zet de mails uit bij Mijn account.'], 403);
         }
         User::whereKey($data['user'])->whereNull('weekly_mail_off_at')->update(['weekly_mail_off_at' => now()]);
 
-        return response()->json(['message' => 'De weekmail staat uit. Je kunt hem weer aanzetten bij Mijn account.']);
+        return response()->json(['message' => 'De mails met je weekoverzicht en kwartaalpakket staan uit. Je kunt ze weer aanzetten bij Mijn account.']);
     }
 }

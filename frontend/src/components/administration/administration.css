@@ -153,6 +153,9 @@
 .rules-status { display:inline-block; font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; background:#eef0ec; color:#5d6b60; }
 .rules-status.rules-on { background:#e3f2e7; color:#2f6a40; }
 .export-history { margin-top:20px; }
+.quarter-package { margin-bottom:20px; }
+.quarter-package .dash-section-heading { flex-wrap:wrap; }
+.quarter-facts { list-style:disc; margin:0 0 16px; padding-left:18px; font-size:14px; line-height:1.7; }
 .receipt-undo { border-top:1px solid #d9e2d5; padding-top:14px; }
 @media(max-width:760px) { .rules-form-fields { grid-template-columns:1fr; } }
 .email-inbox { margin:20px 0; }

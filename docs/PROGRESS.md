@@ -206,7 +206,13 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [x] Backendtests 25 dec: 186 gedraaid, 185 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon
 - [x] Productietest 25 dec na de merge (PR #51, deploy 44) met een tijdelijk e2e-account en voorbeeldgegevens (geen AI-aanroepen): `users:weekly --user` verstuurde één mail naar het testadres van Resend en de tweede keer niets; cijfers en Nederlandse voettekst klopten; andere gebruikers kregen niets. Op mynumico.com: missende bonnen weggeklikt per naam, weekmail uit via de link en weer aan bij Mijn account, 390 px zonder afgekapte knoppen; routes zonder login 401, uitzetten met GET 405. Opgeruimd via `DELETE /api/user` → 200; 2 gebruikers en 2 bevestigde EUR-bonnen 6047/895, ongewijzigd; 0 failed_jobs; releasemail vanzelf verstuurd om 15:50 UTC; planning vrijdag 7–11 UTC
 - [ ] Eerste echte weekmail verstuurd (vrijdag 1 januari 2027)
-- [ ] Kwartaalpakket voor de boekhouder
+- [x] Kwartaalpakket voor de boekhouder (branch `feature/kwartaalpakket`): één ZIP met bonnen, btw-overzicht en betalingen zonder bon — `QuarterPackageTest::test_the_package_holds_the_receipts_totals_and_every_payment_without_a_receipt`, `test_the_list_shows_what_is_ready_and_missing_and_when_a_download_is_outdated`, `test_without_bank_data_the_overview_says_payments_were_not_checked`
+- [x] Ander account, login en lege kwartalen — `test_other_accounts_guests_and_empty_quarters_get_nothing`
+- [x] Kwartaalmail, één keer per kwartaal — `test_the_mail_is_sent_once_per_quarter_with_the_users_own_figures`, `test_the_mail_is_scheduled_shortly_after_each_quarter`
+- [x] Migratie M8 (1 optionele kolom): `--pretend` bekeken; op een kopie van de lokale testdatabase totalen per gebruiker vóór en na gelijk
+- [x] Browsertest 25 dec (headless Chrome, lokale stack): pakket gedownload en uitgepakt, overzicht en mail bekeken; 390 px zonder afgekapte onderdelen
+- [x] Backendtests 25 dec: 192 gedraaid, 191 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon
+- [ ] Kwartaalpakket op productie gecontroleerd
 
 Fase 7b en 7c:
 

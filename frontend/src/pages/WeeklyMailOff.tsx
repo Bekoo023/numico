@@ -19,14 +19,14 @@ export default function WeeklyMailOff() {
         const res = await fetch(`${API_BASE}/api/weekly-mail/unsubscribe`, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ user, token }) });
         const data = await res.json().catch(() => null);
         if (!active) return;
-        if (res.ok) setDone(data?.message || "De weekmail staat uit.");
-        else setError(res.status === 403 || res.status === 422 ? "Deze link klopt niet. Log in en zet de weekmail uit bij Mijn account." : "Uitzetten is niet gelukt. Probeer het over een minuut opnieuw.");
+        if (res.ok) setDone(data?.message || "De mails staan uit.");
+        else setError(res.status === 403 || res.status === 422 ? "Deze link klopt niet. Log in en zet de mails uit bij Mijn account." : "Uitzetten is niet gelukt. Probeer het over een minuut opnieuw.");
       } catch { if (active) setError("Kon geen verbinding maken met de server. Probeer het opnieuw."); }
     })();
     return () => { active = false; };
   }, [user, token, attempt]);
-  return <section className="auth-page container"><AuthIntro /><div className="auth-card"><h2>Weekmail</h2>
+  return <section className="auth-page container"><AuthIntro /><div className="auth-card"><h2>Mails van Numico</h2>
     <div className="auth-form">{error ? <><div className="auth-error" role="alert">{error}</div><button type="button" className="button" onClick={() => setAttempt(value => value + 1)}>Opnieuw proberen</button></>
-      : <div className="auth-notice" role="status">{done || "De weekmail wordt uitgezet…"}</div>}</div>
+      : <div className="auth-notice" role="status">{done || "De mails worden uitgezet…"}</div>}</div>
     <div className="auth-bottom"><Link to="/dashboard/account">Naar Mijn account</Link></div></div></section>;
 }

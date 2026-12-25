@@ -146,6 +146,14 @@ Na het bevestigen geeft de API `rule_offers`: vanaf de tweede bon op rij met dez
 - `GET /missing-receipts` en `PUT /bank-transactions/{id}/no-receipt` met `scope`: `once` (alleen deze betaling), `always` (iedere betaling aan deze naam) of `null` (terugzetten). Opgeslagen in `bank_transactions.no_receipt`.
 - Uitzetten: `PUT /weekly-mail` bij Mijn account, of zonder login via de link in de mail (`/weekmail-uit`). Die pagina doet een `POST /weekly-mail/unsubscribe` met een HMAC-token per gebruiker; mailprogramma's gebruiken dezelfde route (`List-Unsubscribe`). Een GET zet niets uit, omdat mailscanners links openen.
 
+### Kwartaalpakket voor de boekhouder
+
+`GET /quarters` geeft het lopende kwartaal en de vier ervoor (lege weggelaten); `GET /quarters/{jaar}/{kwartaal}/export` maakt één ZIP. `App\Services\QuarterPackage` telt en schrijft de overzichten, `App\Services\ReceiptArchive` maakt de ZIP (gedeeld met `GET /receipts/export`).
+
+- Inhoud: de originele bonnen, `bonnetjes.csv`, `btw-overzicht.csv` (per valuta en categorie), `betalingen-zonder-bon.csv` en `overzicht.html`. Alleen bevestigde bonnen tellen mee; open bonnen en betalingen zonder bon worden genoemd, zodat de boekhouder ziet wat ontbreekt. Het pakket beoordeelt niet of btw aftrekbaar is.
+- Elke download komt in `exports`. Een aangepaste of later bevestigde bon maakt het pakket verouderd.
+- `users:quarter` mailt op 5 januari, april, juli en oktober om 8:00 Nederlandse tijd (opnieuw tot en met de 7e) dat het vorige kwartaal klaarstaat, één keer per kwartaal (`gebruikers.quarter_mail_sent_for`, M8). Uitzetten gaat samen met de weekmail. `App\Services\MailRun` verstuurt beide mails.
+
 ### Mails aan de eigenaar
 
 Alles gaat naar `ALERT_EMAIL` (leeg = uit) en bevat alleen aantallen en AI-kosten, nooit namen, bonbedragen of documenten.
