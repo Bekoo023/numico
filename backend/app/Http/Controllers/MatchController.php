@@ -6,6 +6,7 @@ use App\Models\AuditEvent;
 use App\Models\BankTransaction;
 use App\Models\Receipt;
 use App\Models\ReceiptMatch;
+use App\Services\Autopilot;
 use App\Services\ReceiptMatcher;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -20,9 +21,12 @@ class MatchController extends Controller
     public function index(Request $request, ReceiptMatcher $matcher)
     {
         $userId = $request->user()->id;
-        $matcher->suggest($userId);
+        $enabled = Autopilot::enabledFor($userId);
+        if ($enabled) {
+            $matcher->suggest($userId);
+        }
 
-        $suggestions = ReceiptMatch::query()->from('receipt_matches as m')
+        $suggestions = ! $enabled ? collect() : ReceiptMatch::query()->from('receipt_matches as m')
             ->join('receipts as r', 'r.id', '=', 'm.receipt_id')
             ->join('bank_transactions as t', 't.id', '=', 'm.bank_transaction_id')
             ->where('m.user_id', $userId)->where('r.user_id', $userId)->where('t.user_id', $userId)
@@ -50,6 +54,7 @@ class MatchController extends Controller
 
         return response()->json([
             'suggestions' => $items,
+            'paused' => ! $enabled,
             'unmatched_payments' => (clone $unlinked)->count(),
             'linked' => Receipt::where('user_id', $userId)->whereNotNull('bank_transaction_id')->count(),
             'confirmed_without_payment' => Receipt::where('user_id', $userId)->where('status', 'confirmed')->whereNull('bank_transaction_id')->count(),

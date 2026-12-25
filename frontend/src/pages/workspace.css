@@ -166,5 +166,6 @@
 }
 .dashboard-pages .rules-status { background: #ffffff14; color: #b9c4cf; }
 .dashboard-pages .rules-status.rules-on { background: #7fd6a126; color: #7fd6a1; }
+.dashboard-pages .receipt-undo { border-color: #ffffff24; }
 .dashboard-pages .rules-inline { background: #0f1a2b; border-color: #ffffff24; color: inherit; }
 .dashboard-pages .email-inbox-address code { background: #0f1a2b; color: #d7e3ef; border: 1px solid #ffffff1f; }

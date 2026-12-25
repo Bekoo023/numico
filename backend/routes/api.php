@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AutopilotController;
 use App\Http\Controllers\BankImportController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\RuleController;
@@ -65,6 +66,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/inbox/senders', [InboxController::class, 'senders'])->middleware('throttle:30,1,inbox-senders');
     Route::post('/rules/{rule}/revoke', [RuleController::class, 'revoke'])->where('rule', '[0-9]{1,18}')->middleware('throttle:60,1,rule-revoke');
     Route::patch('/receipts/{receipt}', [ReceiptController::class, 'update'])->where('receipt', '[0-9]{1,18}');
+    // Reopens a confirmed receipt, with a reason; exports that contain it are marked as outdated.
+    Route::post('/receipts/{receipt}/undo', [ReceiptController::class, 'undo'])->where('receipt', '[0-9]{1,18}')->middleware('throttle:30,1,receipt-undo');
+    Route::get('/exports', [ReceiptExportController::class, 'index'])->middleware('throttle:60,1,exports');
+    // Phase 7a: the switch for all automatic help, and how often proposals were right.
+    Route::get('/autopilot', [AutopilotController::class, 'show'])->middleware('throttle:60,1,autopilot');
+    Route::put('/autopilot', [AutopilotController::class, 'update'])->middleware('throttle:30,1,autopilot-update');
     Route::get('/receipts/{receipt}/file', [ReceiptController::class, 'file'])->where('receipt', '[0-9]{1,18}');
     Route::get('/administration/chat', [AdministrationChatController::class, 'index']);
     Route::post('/administration/chat', [AdministrationChatController::class, 'store'])->middleware('throttle:10,1,chat');

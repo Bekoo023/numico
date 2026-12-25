@@ -8,6 +8,7 @@ use App\Models\AutomationRule;
 use App\Models\InboundDelivery;
 use App\Models\Inbox;
 use App\Models\BankImport;
+use App\Models\ChatRun;
 use App\Models\BankTransaction;
 use App\Models\ReceiptMatch;
 use App\Models\Export;
@@ -79,6 +80,7 @@ class ProfileController extends Controller
             BankTransaction::where('user_id', $user->id)->delete();
             BankImport::where('user_id', $user->id)->delete();
             ProcessingRun::where('user_id', $user->id)->delete();
+            ChatRun::where('user_id', $user->id)->delete();
             AuditEvent::where('user_id', $user->id)->delete();
             Export::where('user_id', $user->id)->delete();
             Receipt::where('user_id', $user->id)->delete();

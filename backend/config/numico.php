@@ -3,6 +3,12 @@
 return [
     'frontend_url' => rtrim(env('FRONTEND_URL', 'http://localhost:5173'), '/'),
 
+    // Phase 7: switches off every rule and payment suggestion for all users at once.
+    'autopilot' => ['enabled' => (bool) env('AUTOPILOT_ENABLED', true)],
+
+    // Receives operator warnings (stuck tasks, AI budget). Empty: only the critical log line.
+    'alert_email' => env('ALERT_EMAIL'),
+
     'receipts' => [
         'disk' => env('RECEIPTS_DISK', 'local'),
         's3_bucket_owner_enforced' => (bool) env('RECEIPTS_S3_BUCKET_OWNER_ENFORCED', false),
@@ -41,5 +47,7 @@ return [
         // for OPENAI_MODEL. Unset means tokens are recorded but cost stays empty.
         'price_input_micros_per_million' => env('OPENAI_PRICE_INPUT_MICROS_PER_MILLION'),
         'price_output_micros_per_million' => env('OPENAI_PRICE_OUTPUT_MICROS_PER_MILLION'),
+        // Warn the operator at 80% of this monthly amount in micro-dollars. Needs both prices above.
+        'monthly_budget_micros' => env('AI_MONTHLY_BUDGET_MICROS'),
     ],
 ];

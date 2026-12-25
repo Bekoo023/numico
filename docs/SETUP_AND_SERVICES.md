@@ -74,6 +74,9 @@ Pas als deze controles slagen, stel je `VITE_API_BASE_URL` voor productie in en 
 | `AI_QUOTA_PAUSE_MINUTES` | `15` | Pauze na `insufficient_quota` |
 | `RECEIPTS_ASYNC_EXTRACTION` | `false` tot worker en scheduler draaien, daarna `true` | Fase 1: uitlezen in een queue-job in plaats van in het HTTP-verzoek. Zie §5 |
 | `OPENAI_PRICE_INPUT_MICROS_PER_MILLION`, `OPENAI_PRICE_OUTPUT_MICROS_PER_MILLION` | prijs van `OPENAI_MODEL` per miljoen tokens in micro-dollars (2,50 USD = `2500000`) | Kosten per bon in `processing_runs.cost_micros`. Leeg: alleen tokens worden vastgelegd |
+| `AI_MONTHLY_BUDGET_MICROS` | maandbudget in micro-dollars (10 USD = `10000000`) | Waarschuwing bij 80% (bonnen en assistent samen, kalendermaand Nederlandse tijd). Werkt alleen met beide `OPENAI_PRICE_*`; het blokkeert niets. Leeg: geen bewaking |
+| `ALERT_EMAIL` | mailadres van de beheerder | Ontvangt waarschuwingen over vastgelopen taken en het AI-budget. Leeg: alleen een `critical`-regel in de log |
+| `AUTOPILOT_ENABLED` | `true` | `false` zet alle regel- en koppelvoorstellen voor iedereen uit (na een deploy) |
 | `OPENAI_BASE_URL` | **niet zetten** in staging of productie | Alleen voor een lokale nepserver bij het testen van een echte worker zonder kosten |
 | `SANCTUM_EXPIRATION` | `43200` (30 dagen) | Levensduur van een login |
 | `LOG_LEVEL` | `warning` | Geen documentinhoud of bankomschrijvingen in logs |
@@ -102,6 +105,8 @@ Geen secrets nodig. CI gebruikt geen OpenAI-sleutel; alle HTTP-aanroepen in test
 ## 4. Beheerdersmeldingen
 
 Bij een opgebruikt AI-tegoed of een ongeldige sleutel schrijft de backend een `critical`-regel naar de log (maximaal één per 15 minuten bij quota). Laat de hosting die regels doorsturen naar e-mail of Slack (bijvoorbeeld via een log-kanaal in `config/logging.php`); anders ziet niemand ze. Dit is een instelling bij de host, geen codewijziging.
+
+`operations:watch` draait elke 5 minuten via de scheduler en waarschuwt bij taken langer dan 10 minuten (hoogstens elke 6 uur) en bij 80% van het AI-budget (één keer per maand). De melding bevat alleen aantallen en bedragen en gaat ook naar `ALERT_EMAIL`. Als de scheduler zelf stilstaat, komt er geen waarschuwing.
 
 ## 5. Achtergrondverwerking aanzetten (fase 1)
 

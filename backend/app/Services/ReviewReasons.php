@@ -16,6 +16,7 @@ class ReviewReasons
     public const LABELS = [
         'failed' => 'Uitlezen mislukt',
         'waiting' => 'Nog niet uitgelezen',
+        'reopened' => 'Opnieuw geopend',
         'missing' => 'Gegevens ontbreken',
         'possible_duplicate' => 'Mogelijk dubbel',
         'vat' => 'Btw past niet bij het totaal',
@@ -47,6 +48,9 @@ class ReviewReasons
         }
 
         $reasons = [];
+        if ($receipt->review_reason !== null) {
+            $reasons[] = self::reason('reopened', 'Je hebt deze bon teruggedraaid: '.(Autopilot::UNDO_REASONS[$receipt->review_reason] ?? 'opnieuw controleren').'. Hij telt pas weer mee als je hem bevestigt.');
+        }
         $missing = array_values(array_filter(array_keys(self::FIELD_LABELS), fn ($field) => $receipt->{$field} === null || $receipt->{$field} === ''));
         if ($missing) {
             $reasons[] = self::reason('missing', 'Ontbreekt: '.implode(', ', array_map(fn ($field) => self::FIELD_LABELS[$field], $missing)).'.');

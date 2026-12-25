@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Jobs\ExtractReceipt;
 use App\Models\AuditEvent;
+use App\Models\Export;
 use App\Models\Receipt;
 use App\Services\AiException;
+use App\Services\Autopilot;
 use App\Services\ReceiptExtraction;
 use App\Services\ReceiptIntake;
 use App\Services\ReceiptStorageException;
@@ -14,6 +16,7 @@ use App\Services\VendorRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class ReceiptController extends Controller
@@ -137,11 +140,16 @@ class ReceiptController extends Controller
                 // A new version makes any queued or running extraction discard its result.
                 $current = Receipt::whereKey($record->id)->lockForUpdate()->first();
                 $before = clone $current;
-                $current->fill($data)->fill([
+                $current->fill($data);
+                if ($before->status === 'confirmed' && $current->isDirty()) {
+                    Export::markStale($current);
+                }
+                $current->fill([
                     'status' => 'confirmed', 'confirmed_at' => now(), 'confirmed_by_type' => 'user',
-                    'error' => null, 'claimed_until' => null, 'version' => $current->version + 1,
+                    'error' => null, 'review_reason' => null, 'claimed_until' => null, 'version' => $current->version + 1,
                 ])->save();
                 AuditEvent::record($current, 'confirmed', 'user');
+                Autopilot::recordDecision($before, $current);
                 VendorRules::recordDecision($before, $current);
             });
         } finally {
@@ -152,6 +160,33 @@ class ReceiptController extends Controller
         VendorRules::attach([$saved], $saved->user_id);
 
         return response()->json(['receipt' => $saved]);
+    }
+
+    /** Reopens a confirmed receipt: it leaves the totals until the user confirms it again. */
+    public function undo(Request $request, int $receipt)
+    {
+        $record = self::owned($request)->findOrFail($receipt);
+        $reason = $request->validate(['reason' => ['required', Rule::in(array_keys(Autopilot::UNDO_REASONS))]])['reason'];
+        $undone = DB::transaction(function () use ($record, $reason) {
+            $current = Receipt::whereKey($record->id)->lockForUpdate()->first();
+            if ($current?->status !== 'confirmed') {
+                return false;
+            }
+            $current->fill([
+                'status' => 'review', 'review_reason' => $reason, 'confirmed_at' => null, 'confirmed_by_type' => null,
+                'version' => $current->version + 1,
+            ])->save();
+            AuditEvent::record($current, 'reopened', 'user', ['reason' => $reason]);
+            Autopilot::recordUndo($current, $reason);
+            Export::markStale($current);
+
+            return true;
+        });
+        if (! $undone) {
+            return response()->json(['message' => 'Deze bon staat al open. Vernieuw de lijst.'], 422);
+        }
+
+        return response()->json(['receipt' => $record->fresh()]);
     }
 
     /** Status of one upload batch, so the progress list survives a page reload. */

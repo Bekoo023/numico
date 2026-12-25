@@ -9,6 +9,15 @@ use ZipArchive;
 
 class ReceiptExportController extends Controller
 {
+    /** Recent exports, so the user sees which downloads no longer match the administration. */
+    public function index(Request $request)
+    {
+        $exports = Export::where('user_id', $request->user()->id)->latest('id')->limit(10)
+            ->get(['id', 'period_from', 'period_to', 'receipt_count', 'stale_at', 'created_at']);
+
+        return response()->json(['exports' => $exports]);
+    }
+
     public function __invoke(Request $request)
     {
         $filters = $request->validate([

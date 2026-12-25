@@ -2,7 +2,7 @@
 .admin-period p { margin:5px 0 0; color:#728274; font-size:12px; }
 .admin-period-fields { display:flex; flex-wrap:wrap; align-items:end; gap:10px; }
 .admin-period-fields label { display:grid; gap:4px; font-size:10px; color:#667869; }
-.admin-period input,.admin-toolbar input,.admin-toolbar select,.admin-form input,.admin-form textarea,.admin-chat-form textarea { background:#ffffffb5; border:1px solid #d9e2d5; border-radius:8px; padding:10px 12px; color:#294434; font:inherit; min-width:0; }
+.admin-period input,.admin-toolbar input,.admin-toolbar select,.admin-form input,.admin-form select,.admin-form textarea,.admin-chat-form textarea { background:#ffffffb5; border:1px solid #d9e2d5; border-radius:8px; padding:10px 12px; color:#294434; font:inherit; min-width:0; }
 .admin-period input { font-size:11px; }
 .admin-money { font-size:clamp(22px,2.1vw,34px); overflow-wrap:anywhere; }
 .admin-is-loading { opacity:.65; }
@@ -56,7 +56,7 @@
 .admin-preview iframe { width:100%; min-height:480px; border:0; }
 .admin-form { display:grid; gap:13px; }
 .admin-form label { display:grid; gap:5px; font-size:12px; font-weight:500; }
-.admin-form input,.admin-form textarea { width:100%; font-size:13px; }
+.admin-form input,.admin-form select,.admin-form textarea { width:100%; font-size:13px; }
 .admin-form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
 .admin-form-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px; }
 .admin-chat .dash-section-heading h2 { display:flex; align-items:center; gap:8px; }
@@ -99,7 +99,7 @@
 .admin-icon-button { min-width: 42px; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; }
 @media (max-width: 640px) {
   .admin-upload > div { min-width: 0; flex-basis: calc(100% - 65px); }
-  .admin-toolbar input, .admin-toolbar select, .admin-form input, .admin-form textarea, .admin-chat-form textarea { font-size: 16px; }
+  .admin-toolbar input, .admin-toolbar select, .admin-form input, .admin-form select, .admin-form textarea, .admin-chat-form textarea { font-size: 16px; }
   .admin-upload > .dash-button { width: 100%; }
   .admin-period-fields input { font-size: 13px; }
 }
@@ -148,6 +148,8 @@
 .rules-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
 .rules-status { display:inline-block; font-size:12px; font-weight:600; padding:3px 9px; border-radius:999px; background:#eef0ec; color:#5d6b60; }
 .rules-status.rules-on { background:#e3f2e7; color:#2f6a40; }
+.export-history { margin-top:20px; }
+.receipt-undo { border-top:1px solid #d9e2d5; padding-top:14px; }
 @media(max-width:760px) { .rules-form-fields { grid-template-columns:1fr; } }
 .email-inbox { margin:20px 0; }
 .email-inbox h2 { display:flex; align-items:center; gap:8px; }

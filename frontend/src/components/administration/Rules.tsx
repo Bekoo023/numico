@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Pause, Play, Plus, Sparkles } from "lucide-react";
+import AutopilotCard from "./AutopilotCard";
+import type { AutopilotState } from "./AutopilotCard";
 import { errorMessage, jsonRequest, money, toCents, useAdministrationApi } from "./api";
 
 type Measurement = { decisions: number; accepted: number; streak: number };
@@ -21,6 +23,7 @@ const roomyMax = (cents: number | null) => cents === null ? "" : String(Math.cei
 export default function Rules({ refresh }: { refresh: number }) {
   const api = useAdministrationApi();
   const [data, setData] = useState<RulesResponse | null>(null);
+  const [autopilot, setAutopilot] = useState<AutopilotState | null>(null);
   const [revision, setRevision] = useState(0);
   const [loadError, setLoadError] = useState("");
   const [form, setForm] = useState(emptyForm);
@@ -33,8 +36,8 @@ export default function Rules({ refresh }: { refresh: number }) {
 
   useEffect(() => {
     const controller = new AbortController();
-    void api("/rules", { signal: controller.signal }).then(response => response.json())
-      .then(result => { if (!controller.signal.aborted) { setData(result); setLoadError(""); } })
+    void Promise.all(["/rules", "/autopilot"].map(path => api(path, { signal: controller.signal }).then(response => response.json())))
+      .then(([rules, state]) => { if (!controller.signal.aborted) { setData(rules); setAutopilot(state); setLoadError(""); } })
       .catch(error => { if (!controller.signal.aborted) setLoadError(errorMessage(error)); });
     return () => controller.abort();
   }, [api, refresh, revision]);
@@ -79,7 +82,9 @@ export default function Rules({ refresh }: { refresh: number }) {
   }
 
   const total = data?.measurement;
+  const off = Boolean(autopilot && (autopilot.paused || !autopilot.available));
   return <>
+    {autopilot && <AutopilotCard state={autopilot} onChange={setAutopilot} />}
     <section className="dash-card rules-intro">
       <div className="dash-section-heading"><div><h2>Regels per leverancier</h2><p className="dash-muted">Een regel vult de categorie alvast in voor nieuwe bonnen van een leverancier. Je controleert en bevestigt zelf; Numico bevestigt niets automatisch.</p></div>
         {total && <span className="dash-tag">{total.decisions ? `${total.accepted} van ${total.decisions} voorstellen klopten` : "Nog geen voorstellen beoordeeld"}</span>}</div>
@@ -120,7 +125,7 @@ export default function Rules({ refresh }: { refresh: number }) {
               <td data-label="Categorie">{rule.category}</td>
               <td data-label="Maximum">{rule.max_cents === null ? "Geen" : money(rule.max_cents)}</td>
             </>}
-            <td data-label="Status"><span className={rule.active ? "rules-status rules-on" : "rules-status"}>{rule.active ? "Actief" : "Gepauzeerd"}</span></td>
+            <td data-label="Status"><span className={rule.active && !off ? "rules-status rules-on" : "rules-status"}>{!rule.active ? "Gepauzeerd" : off ? "Uit" : "Actief"}</span></td>
             <td data-label="Meting">{rule.measurement.decisions ? <>{rule.measurement.accepted} van {rule.measurement.decisions} juist<span className="review-meta">Deze versie: {rule.measurement.current_version.streak} op rij goed</span></> : <span className="dash-muted">Nog geen keuzes</span>}</td>
             <td data-label="Acties"><span className="rules-actions">
               {editing === rule.id ? <>

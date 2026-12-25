@@ -161,13 +161,26 @@ Getest op productie met een tijdelijk account: alle publieke en dashboardpagina'
 - [x] "Niet gevonden" en een kapotte verificatielink antwoordden in het Engels met interne modelnamen → Nederlandse meldingen. Bewijs: dezelfde test en `test_a_broken_verification_link_explains_what_to_do`
 - [x] Veldnamen "vendor name" en "Senders" in foutmeldingen → "leverancier" en "extra afzenders". Bewijs: `test_validation_messages_use_dutch_field_names`
 - [x] Mijn account: vinkje bij "Ik begrijp…" stond los boven de tekst en de kaart *Account verwijderen* plakte tegen *Beveiliging* → vinkje naast de tekst, 20 px ruimte. KVK-veld noemt nu "8 cijfers" bij een fout
+- [x] Na de merge op productie gecontroleerd (23 dec): eigen 404-pagina, Nederlandse meldingen en accountpagina op desktop en mobiel; testaccounts verwijderd en beginstand hersteld
 
 ## Fase 7 — Autopilot en praktijktesten (dag 61–90)
-- [ ] Voorstellen vs. beslissingen vergeleken
-- [ ] Terugdraaien (`/undo`), exports als verouderd markeren
-- [ ] Centrale uitschakelknop
-- [ ] Meting: correcties, doorlooptijd, kosten per document
-- [ ] Waarschuwingen: taak > 10 min, 80% AI-budget
+
+Fase 7a (branch `feature/fase-7a-autopilot`). Numico bevestigt nog steeds niets zelf.
+
+- [x] Migratie M5 (`gebruikers.autopilot_paused_at`, `chat_runs`): `--pretend` toont alleen `add column`, `create table` en een index. Lokaal 25 dec, met back-up vooraf: totalen per gebruiker vóór en na gelijk (`3 confirmed EUR 2 9681 1617`, 3 gebruikers)
+- [x] Voorstellen vs. beslissingen vergeleken, met schaduwcontrole op alle 7b-voorwaarden — `AutopilotTest::test_every_first_confirmation_is_compared_with_the_proposal`, `test_a_later_correction_makes_an_accepted_proposal_wrong_and_ends_the_streak`, `test_a_complete_proposal_would_have_qualified_but_nothing_is_confirmed_automatically`, `test_each_missing_condition_blocks_a_proposal`
+- [x] Terugdraaien (`/undo`) met reden, exports als verouderd gemarkeerd — `test_undo_reopens_a_receipt_with_a_reason_and_marks_exports_outdated`, `test_an_accidental_confirmation_says_nothing_about_the_proposal`, `test_only_a_real_correction_of_a_confirmed_receipt_outdates_an_export`
+- [x] Centrale uitschakelknop per gebruiker (pagina Regels) en voor iedereen (`AUTOPILOT_ENABLED`) — `test_the_switch_stops_every_suggestion_at_once_and_only_for_this_user`
+- [x] Meting: correcties per veld, doorlooptijd, kosten per document (`autopilot:report`) — `test_the_report_applies_the_roadmap_criteria`, `test_chat_usage_is_recorded_without_its_text`. Kosten blijven "onbekend" tot de eigenaar `OPENAI_PRICE_*` invult
+- [x] Waarschuwingen: taak > 10 min, 80% AI-budget (`operations:watch`) — `test_the_operator_is_warned_once_about_hanging_tasks`, `test_the_ai_budget_warning_covers_receipts_and_chat_of_this_month`
+- [x] Toegang vanuit een ander account en login verplicht — `test_other_accounts_cannot_undo_or_see_anything`, `test_autopilot_routes_require_a_login`
+- [x] Browsertest 25 dec (headless Chrome, lokale stack): voorstellen uit → regel "Uit" en geen koppelvoorstellen; aan → weer 8 voorstellen; bon bevestigd, export "Actueel", teruggedraaid met reden → export "Mogelijk verouderd", bon onder "Opnieuw geopend"; terugdraaischerm ook op 390 px
+- [x] Backendtests 25 dec: 160 gedraaid, 159 geslaagd (1 bekende Windows-test); `npm run lint` en `npm run build` groen; `composer audit` en `npm audit` schoon
+- [ ] Productietest van fase 7a na de merge
+- [ ] **(eigenaar)** `OPENAI_PRICE_*`, `AI_MONTHLY_BUDGET_MICROS` en `ALERT_EMAIL` invullen in Laravel Cloud
+
+Fase 7b en 7c:
+
 - [ ] Criteria gehaald (≥ 100 voorstellen, ≥ 99 juist, ≥ 10 op rij per regel) — **anders blijft de pilot in voorstelmodus**
 - [ ] (P2) Automatische bevestiging voor goedgekeurde regels
 - [ ] Eerste 20 automatische resultaten per gebruiker gecontroleerd

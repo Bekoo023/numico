@@ -48,6 +48,7 @@ API, worker en scheduler **moeten** dezelfde database en dezelfde privébestande
 - Sinds M2 (fase 4): `bank_imports` (één rij per geüpload afschrift; de ingelezen regels staan alleen tussen voorvertoning en bevestigen in `preview_rows`), `bank_transactions` (bedrag in centen, negatief = afschrijving; uniek op `(user_id, fingerprint)`), `receipt_matches` (voorstellen en keuzes, fase 4b) en `receipts.bank_transaction_id`. Die laatste kolom is optioneel en uniek, en heeft bewust geen foreign key: op SQLite bouwt een foreign key de hele `receipts`-tabel opnieuw op.
 - Sinds M3 (fase 5): `automation_rules` (regels per leverancier, alleen voorstellen).
 - Sinds M4 (fase 6): `inboxes` (persoonlijk mailadres, token alleen als hash + versleutelde kopie) en `inbound_deliveries` (één rij per mail en per bijlage, uniek op inbox + mail + bijlagenummer).
+- Sinds M5 (fase 7a): `gebruikers.autopilot_paused_at` (leeg = voorstellen aan) en `chat_runs` (tokens en kosten per assistentantwoord, zonder de tekst).
 
 ### Achtergrondverwerking (fase 1, schakelaar `RECEIPTS_ASYNC_EXTRACTION`)
 
@@ -120,7 +121,16 @@ Iedere gebruiker kan één actief adres `bon-<24 hex>@<INBOUND_EMAIL_DOMAIN>` he
 
 Onderwerp, tekst en afzender van een mail worden niet opgeslagen of gelogd; alleen status, reden, bestandsnaam en bonnummer. Tijdelijke fouten van Resend (429/5xx, verbinding) worden tot 3 keer opnieuw geprobeerd; een weigering (4xx) markeert de mail als mislukt.
 
-De migraties voor fase 1–6 (M1–M4) staan in het plan, pagina 5, en in [`AUTOPILOT_ROADMAP.md`](AUTOPILOT_ROADMAP.md). Regels: alleen additief, eerst optionele kolommen, aanvullen in batches, dubbelen controleren vóór een unieke index.
+### Voorstellen meten en terugdraaien (fase 7a)
+
+Numico bevestigt nog steeds niets zelf. `App\Services\Autopilot` vergelijkt bij de eerste bevestiging het AI-voorstel met wat de gebruiker opslaat en schrijft één auditgebeurtenis `proposal_decision`: namen van aangepaste velden (geen waarden), juist of niet, doorlooptijd en de **schaduwcontrole**. Die beantwoordt: had fase 7b deze bon mogen bevestigen? Nodig zijn een actieve regel met maximumbedrag, precies één passende EUR-betaling met exact het tegengestelde bedrag, hoogstens 3 dagen verschil, de leverancier in de banktekst en geen enkele controlereden. Ontbrekende voorwaarden staan in `blockers`. Een latere correctie of terugdraaien maakt het voorstel alsnog onjuist, en terug wijzigen maakt het niet weer juist; per bon telt de laatste gebeurtenis. Notities tellen niet mee.
+
+- `POST /receipts/{id}/undo` met `reason` (`wrong_data`, `duplicate`, `not_business`, `mistake`) zet een bevestigde bon terug op `review`. De reden staat in `receipts.review_reason` tot de volgende bevestiging; zolang vult geen regel de categorie in. De koppeling met een betaling blijft staan. `mistake` telt niet als fout voorstel.
+- `exports.stale_at` wordt gezet als een bon uit die export wordt teruggedraaid of gewijzigd; `GET /exports` toont de laatste 10.
+- **Uitschakelen:** `PUT /autopilot {paused}` per gebruiker, `AUTOPILOT_ENABLED=false` voor iedereen. Dan geen regel- en koppelvoorstellen; uitlezen, bevestigen en bestaande koppelingen blijven werken.
+- **Beheerder:** `php artisan autopilot:report [--user=id]` toont de meting naast de criteria voor 7b, zonder documentinhoud. `operations:watch` (elke 5 minuten) waarschuwt bij taken langer dan 10 minuten en bij 80% van het AI-maandbudget.
+
+De migraties voor fase 1–7a (M1–M5) staan in het plan, pagina 5, en in [`AUTOPILOT_ROADMAP.md`](AUTOPILOT_ROADMAP.md). Regels: alleen additief, eerst optionele kolommen, aanvullen in batches, dubbelen controleren vóór een unieke index.
 
 ### Statussen en wie ze zet
 
@@ -129,7 +139,7 @@ De migraties voor fase 1–6 (M1–M4) staan in het plan, pagina 5, en in [`AUTO
 | `uploaded` | Bestand bewaard, nog niet (succesvol) uitgelezen. **Ook:** wachtend na een configuratiefout (AI-tegoed op, ongeldige sleutel). | upload, AI-configuratiefout |
 | `processing` | Wordt uitgelezen of wacht in de queue. | extract; upload als de schakelaar aan staat |
 | `review` | Voorstel klaar; gebruiker moet controleren. | extract of `ExtractReceipt` |
-| `confirmed` | Door de gebruiker bevestigd; telt mee in totalen en export. | `PATCH /receipts/{id}` |
+| `confirmed` | Door de gebruiker bevestigd; telt mee in totalen en export. | `PATCH /receipts/{id}`; terug naar `review` met `POST /receipts/{id}/undo` |
 | `failed` | Uitlezen mislukt door het document of een tijdelijke storing. Handmatig invullen of opnieuw proberen. | extract |
 
 ## 3. AI-foutafhandeling

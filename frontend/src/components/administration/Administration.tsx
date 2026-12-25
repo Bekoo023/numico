@@ -8,6 +8,7 @@ import OverviewActivity from "./OverviewActivity";
 import ReceiptStatus from "./ReceiptStatus";
 import BulkUpload, { BATCH_LIMIT } from "./BulkUpload";
 import EmailInbox from "./EmailInbox";
+import ExportHistory from "./ExportHistory";
 import ReviewList from "./ReviewList";
 import type { ReviewReason } from "./ReviewList";
 import { Link, useSearchParams } from "react-router-dom";
@@ -69,6 +70,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
       document.body.appendChild(link); link.click(); link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 60000);
       setNotice("Export gedownload: bonnetjes.csv en de originele bestanden zitten in het ZIP-bestand.");
+      reload();
     } catch (error) { setNotice(errorMessage(error)); }
     finally { setExporting(false); }
   }
@@ -186,6 +188,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
       <div className="admin-pagination"><span>{receiptPage ? `Pagina ${receiptPage.current_page} van ${receiptPage.last_page}` : ""}</span><div><button className="dash-button" aria-label="Vorige pagina" disabled={!receiptPage || page <= 1} onClick={() => setPage(value => value - 1)}><ChevronLeft size={16} /></button><button className="dash-button" aria-label="Volgende pagina" disabled={!receiptPage || page >= receiptPage.last_page} onClick={() => setPage(value => value + 1)}><ChevronRight size={16} /></button></div></div>
     </section>
     }
-    {selected && <ReceiptEditor key={`${selected.id}-${selected.updated_at || selected.status}`} receipt={selected} reasons={selectedReasons} onClose={() => { setSelected(null); setSelectedReasons([]); }} onSaved={() => { reload(); setNotice("Bon opgeslagen."); }} onExtract={async receipt => { await extract(receipt); }} />}
+    {view === "receipts" && <ExportHistory revision={revision + refresh} />}
+    {selected && <ReceiptEditor key={`${selected.id}-${selected.updated_at || selected.status}`} receipt={selected} reasons={selectedReasons} onClose={() => { setSelected(null); setSelectedReasons([]); }} onSaved={message => { reload(); setNotice(message); }} onExtract={async receipt => { await extract(receipt); }} />}
   </>;
 }
