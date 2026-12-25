@@ -239,7 +239,7 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [x] Back-ups van `numico_production` op 7 dagen gezet (25 dec, teruggelezen: `retention_days` 7, status available); privacyverklaring en concept-overeenkomst aangepast
 - [x] Nachtelijke back-up van originele bonnen gebouwd (branch `feature/bonnen-backup`): kopie, terugzetten, wissen op beide plekken en waarschuwingen — `ReceiptBackupTest` (6 tests)
 - [x] Privébucket `numico-receipts-backup` (R2, EU) aangemaakt en gekoppeld als schijf `receipts-backup` (25 dec)
-- [ ] `RECEIPTS_BACKUP_DISK=receipts-backup` ingevuld in Laravel Cloud; de back-up start pas na de eerstvolgende deploy daarna
+- [x] `RECEIPTS_BACKUP_DISK=receipts-backup` ingevuld in Laravel Cloud (25 dec); actief vanaf de eerstvolgende deploy
 - [x] Controle 25 dec: 208 backendtests gedraaid, 207 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon; geen migratie
 - [ ] Back-up van bonnen op productie gecontroleerd: kopiëren, terugzetten en wissen
 - [ ] **(eigenaar)** Verwerkersovereenkomst met klanten: concept staat in `docs/VERWERKERSOVEREENKOMST_CONCEPT.md`; laten nakijken, daarna publiceren en laten accepteren bij registratie
