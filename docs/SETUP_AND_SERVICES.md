@@ -15,7 +15,16 @@ Wat Numico nodig heeft om buiten de ontwikkelmachine te draaien. Een dienst acti
 
 Juridisch, ook vóór de eerste pilotgebruiker: een **privacyverklaring** die OpenAI als subverwerker noemt, de opslaglocatie en bewaartermijn vastlegt, en een **korte schriftelijke pilotafspraak**. De privacyverklaring staat op `/privacy`. Voor de gegevens van anderen in bonnen en bankafschriften is ook een verwerkersovereenkomst met de klant nodig: zie het concept in [`VERWERKERSOVEREENKOMST_CONCEPT.md`](VERWERKERSOVEREENKOMST_CONCEPT.md).
 
-**Back-ups en bewaartermijn (gecontroleerd 25 dec 2026):** de databasecluster heeft dagelijkse snapshots met `retention_days` 1; er stond er één. Volgens de documentatie van Laravel Cloud blijven binaire logs ongeveer 8 dagen staan. De bucket met bonnen heeft geen eigen back-up. Wijzig je de bewaartermijn of maak je een handmatige back-up (die blijft staan tot je hem verwijdert), pas dan `Privacy.tsx` en het concept aan. Na het terugzetten van een back-up kunnen verwijderde accounts terugkomen: verwijder die opnieuw.
+**Back-ups en bewaartermijn (gecontroleerd 25 dec 2026):** de databasecluster heeft dagelijkse snapshots met `retention_days` 1; er stond er één. Volgens de documentatie van Laravel Cloud blijven binaire logs ongeveer 8 dagen staan. De bucket met bonnen heeft geen eigen back-up. Wijzig je de bewaartermijn of maak je een handmatige back-up (die blijft staan tot je hem verwijdert), pas dan `Privacy.tsx` en het concept aan. Na het terugzetten van een back-up kunnen verwijderde accounts terugkomen: draai dan eerst `php artisan accounts:reapply-deletions` en daarna hetzelfde met `--force`. De merktekens blijven 30 dagen staan; stel de bewaartermijn van back-ups nooit langer in.
+
+**Verwerkersovereenkomsten met leveranciers (voorwaarden gelezen 25 dec 2026).** Bewaar per dienst de geldende versie met een factuur in één map en controleer dat het account op naam van BS Designer staat.
+
+| Dienst | Contractpartij | Waar | Actie eigenaar |
+|---|---|---|---|
+| Laravel Cloud (incl. Cloudflare R2, via Laravel afgenomen) | Laravel Holdings Inc. | trust.laravel.com, "Data Processing Agreement"; de Cloud-voorwaarden verwijzen ernaar | Downloaden en waarborg voor doorgifte bevestigen |
+| OpenAI | OpenAI Ireland Ltd. voor klanten in de EER | openai.com/policies/data-processing-addendum | Op een API-factuur controleren welke organisatie en contractpartij erop staan |
+| Resend | Plus Five Five, Inc. | resend.com/legal/dpa; getekende versie volgens de AVG-controle onder Settings → Documents | Downloaden |
+| Vercel | Vercel Inc. | vercel.com/legal/dpa | Controleren dat het team voor BS Designer handelt |
 
 ## 2. Hostingeisen
 

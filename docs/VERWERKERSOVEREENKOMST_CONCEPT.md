@@ -1,100 +1,100 @@
-# Verwerkersovereenkomst Numico (concept)
+# Verwerkersovereenkomst Numico
 
-> **Concept, nog niet geldig.** Laat deze tekst nakijken door iemand met kennis van de AVG. Keuzes tussen [vierkante haken] moeten nog worden bevestigd.
+**Concept van 25 december 2026, nog niet geldig.** Laat deze tekst nakijken door een privacyjurist. Wat tussen [vierkante haken] staat, moet nog worden ingevuld of bevestigd. Deze overeenkomst hoort bij de overeenkomst voor het gebruik van Numico.
 
-Versie: concept van 25 december 2026
+## 1. Partijen en looptijd
 
-**Partijen**
+**Opdrachtgever (verwerkingsverantwoordelijke):** [naam ondernemer, handelsnaam, adres, KVK-nummer en e-mailadres voor incidenten]
 
-- **Klant:** de ondernemer die een Numico-account aanmaakt, met de naam en bedrijfsgegevens uit dat account. De klant is de verwerkingsverantwoordelijke.
-- **Numico:** BS Designer, KVK-nummer 97001031, bsdesignernl@gmail.com, [vestigingsadres]. Numico is de verwerker.
+**Verwerker:** [volledige naam en vestigingsadres], handelend onder de naam BS Designer, KVK-nummer 97001031, aanbieder van Numico. Contact: bsdesignernl@gmail.com.
 
-## 1. Waar gaat deze overeenkomst over?
+1. De overeenkomst gaat in op het moment van akkoord en duurt zolang BS Designer gegevens voor de opdrachtgever verwerkt. Afspraken over geheimhouding, verantwoording en verwijdering blijven daarna gelden zolang dat nodig is.
+2. Voor het account van de opdrachtgever, de beveiliging en het beantwoorden van vragen is BS Designer zelf verantwoordelijk. Daarover gaat de privacyverklaring op mynumico.com/privacy.
 
-1. In de bonnen, facturen, bankafschriften en berichten die de klant in Numico zet, kunnen persoonsgegevens van anderen staan. Numico verwerkt die gegevens namens de klant.
-2. Deze overeenkomst hoort bij het gebruik van Numico en geldt zolang de klant een account heeft, en daarna zolang Numico nog gegevens van de klant heeft.
-3. Voor de accountgegevens van de klant zelf is Numico verantwoordelijk. Daarover gaat de privacyverklaring op mynumico.com/privacy.
-4. Bijlage 1 beschrijft welke gegevens het zijn en wat Numico ermee doet.
+## 2. Opdracht en gegevens
 
-## 2. Instructies
+1. BS Designer ontvangt, controleert, leest uit, ordent, vergelijkt, bewaart, exporteert en verwijdert gegevens om de uitgavenadministratie van de opdrachtgever te verzorgen. Numico verwerkt ook doorgestuurde bijlagen, maakt overzichten en laat een AI-assistent vragen beantwoorden. De opdrachtgever beslist over voorgestelde boekingen.
+2. Het gaat om gegevens van de ondernemer, medewerkers, klanten, leveranciers, afzenders en andere betaalpartijen.
+3. Bestanden en berichten kunnen namen, adressen, contactgegevens, rekeningnummers, betaalomschrijvingen, datums, bedragen, btw, bestandsnamen, notities en gesprekken met de assistent bevatten.
+4. De opdrachtgever bepaalt waarom de gegevens nodig zijn, zorgt voor een geldige grondslag, informeert de betrokkenen en deelt alleen wat nodig is.
+5. Bijzondere en strafrechtelijke persoonsgegevens en burgerservicenummers vallen buiten deze opdracht. De opdrachtgever maakt ze vooraf onleesbaar. Numico herkent zulke gegevens niet automatisch. Ontdekt BS Designer ze toch, dan meldt BS Designer dat en volgt het de instructies om ze af te schermen of te verwijderen.
 
-1. Numico verwerkt de gegevens alleen om de dienst te leveren en volgens schriftelijke instructies van de klant. Deze overeenkomst en de handelingen van de klant in Numico zijn die instructies.
-2. Numico gebruikt de gegevens niet voor eigen doelen, tenzij de wet Numico tot een verwerking verplicht. Numico meldt dat vooraf, als de wet dat toestaat.
-3. Vindt Numico dat een instructie in strijd is met de privacywet, dan laat Numico dat meteen weten.
+## 3. Instructies en geheimhouding
 
-## 3. Geheimhouding
+1. BS Designer verwerkt de gegevens alleen volgens schriftelijke instructies van de opdrachtgever, ook bij doorgifte naar andere landen. Deze overeenkomst, de instellingen, opdrachten in Numico en vastgelegde aanvullende verzoeken zijn die instructies.
+2. BS Designer gebruikt de administratie niet voor eigen doelen.
+3. Alleen personen die de gegevens nodig hebben en aan geheimhouding zijn gebonden, krijgen toegang.
+4. Denkt BS Designer dat een instructie in strijd is met de privacywet, dan meldt het dat onmiddellijk.
+5. Verplicht de wet van de EU of een lidstaat tot een verwerking, dan meldt BS Designer dat vooraf, tenzij die wet dat om gewichtige redenen van algemeen belang verbiedt.
 
-Numico houdt de gegevens geheim. Alleen mensen die toegang nodig hebben, krijgen die, en ook zij zijn tot geheimhouding verplicht.
+## 4. Beveiliging en hulp
 
-## 4. Beveiliging
+1. BS Designer neemt maatregelen die passen bij het risico, volgens artikel 32 AVG en bijlage A.
+2. BS Designer helpt de opdrachtgever bij verzoeken om inzage, correctie, verwijdering en andere rechten. Krijgt BS Designer zelf zo'n verzoek, dan stuurt het dat meteen door en antwoordt het alleen volgens instructie of wettelijke plicht.
+3. BS Designer helpt bij beveiliging, meldingen aan toezichthouders en betrokkenen, risicobeoordelingen (DPIA) en voorafgaand overleg, volgens de artikelen 32 tot en met 36 AVG. Daarbij telt mee wat voor verwerking het is en welke informatie BS Designer heeft.
 
-Numico neemt passende maatregelen om de gegevens te beschermen. Ze staan in bijlage 3. Numico mag maatregelen aanpassen als het niveau van beveiliging minstens gelijk blijft.
+## 5. Datalekken
 
-## 5. Andere bedrijven die Numico inschakelt
+1. BS Designer meldt een datalek zonder onredelijke vertraging, en uiterlijk [48 uur] na ontdekking, bij het e-mailadres voor incidenten van de opdrachtgever.
+2. De melding beschrijft, voor zover bekend, de aard van het datalek, de soorten gegevens, ongeveer hoeveel personen en gegevens het betreft, het aanspreekpunt, de waarschijnlijke gevolgen en de genomen maatregelen. Wat ontbreekt, volgt zo snel mogelijk.
+3. BS Designer beperkt de schade en helpt bij het onderzoek. De opdrachtgever beoordeelt of het datalek moet worden gemeld.
 
-1. De klant geeft Numico algemene toestemming om andere verwerkers in te schakelen. De huidige staan in bijlage 2.
-2. Numico meldt een nieuwe of andere verwerker minstens [30 dagen] van tevoren per e-mail. De klant kan in die periode bezwaar maken. Vinden klant en Numico geen oplossing, dan kan de klant zijn account kosteloos beëindigen voordat de wijziging ingaat.
-3. Numico legt deze bedrijven dezelfde verplichtingen op als in deze overeenkomst en blijft tegenover de klant verantwoordelijk voor wat zij doen.
+## 6. Andere verwerkers en doorgifte
 
-## 6. Verwerking buiten de EER
+1. De opdrachtgever geeft algemene schriftelijke toestemming voor de subverwerkers in bijlage B.
+2. BS Designer meldt een nieuwe of andere subverwerker minstens [30 dagen] vooraf per e-mail. De opdrachtgever kan in die tijd bezwaar maken. Partijen zoeken dan een alternatief. Lukt dat niet, dan kan de opdrachtgever kosteloos opzeggen voordat de wijziging ingaat. Zolang het bezwaar niet is opgelost, gaan zijn gegevens niet naar de nieuwe partij.
+3. BS Designer legt subverwerkers schriftelijk dezelfde verplichtingen voor gegevensbescherming op en blijft tegenover de opdrachtgever volledig aansprakelijk voor hun nakoming.
+4. Doorgifte buiten de Europese Economische Ruimte gebeurt alleen volgens de instructies en hoofdstuk V AVG. BS Designer legt de grond voor de doorgifte vast, beoordeelt waar nodig de bescherming in het andere land en neemt zo nodig extra maatregelen.
 
-Sommige bedrijven in bijlage 2 kunnen gegevens buiten de Europese Economische Ruimte verwerken. Numico staat dat alleen toe als de privacywet het toelaat, bijvoorbeeld op basis van een adequaatheidsbesluit of de standaardcontractbepalingen van de Europese Commissie.
+## 7. Controle
 
-## 7. Verzoeken en hulp
+1. BS Designer geeft alle informatie die nodig is om aan te tonen dat het artikel 28 AVG naleeft.
+2. BS Designer maakt audits en inspecties door de opdrachtgever of een gemachtigde controleur mogelijk en werkt eraan mee. Partijen beschermen daarbij de gegevens van andere klanten. [Aankondigingstermijn en kosten.]
 
-1. Krijgt Numico een verzoek van iemand over zijn gegevens in de administratie van de klant, dan stuurt Numico dat door naar de klant.
-2. Numico helpt de klant om zulke verzoeken te beantwoorden en om te voldoen aan zijn plichten rond beveiliging, datalekken, risicobeoordelingen (DPIA) en overleg met de toezichthouder.
+## 8. Einde van de dienst
 
-## 8. Datalekken
+1. De opdrachtgever kiest of hij zijn gegevens terug wil of wil laten verwijderen. Zolang het account bestaat, kan hij bonnen en overzichten downloaden. Andere gegevens levert BS Designer op verzoek in een leesbaar bestand.
+2. Daarna verwijdert BS Designer alle overgebleven kopieën, tenzij de wet van de EU of een lidstaat bewaring verplicht.
+3. Gegevens in back-ups en databaselogs worden niet voor iets anders gebruikt en verdwijnen uiterlijk na [10 dagen].
+4. Moet een back-up worden teruggezet, dan voert BS Designer eerdere verwijderingen opnieuw uit. Daarvoor bewaart het 30 dagen alleen het accountnummer en de aanmaakdatum van een verwijderd account.
+5. Op verzoek bevestigt BS Designer dat de verwijdering klaar is.
 
-1. Numico meldt een datalek dat gegevens van de klant raakt zonder onredelijke vertraging, en uiterlijk [48 uur] nadat Numico het heeft ontdekt, per e-mail aan de klant.
-2. Numico vertelt daarbij wat er is gebeurd, om welke gegevens en hoeveel mensen het ongeveer gaat, wat de mogelijke gevolgen zijn en wat Numico heeft gedaan. Wat nog niet bekend is, volgt later.
-3. De klant beslist of het datalek aan de Autoriteit Persoonsgegevens of aan betrokkenen moet worden gemeld.
+## 9. Overig
 
-## 9. Controle
-
-1. Numico geeft de klant op verzoek de informatie die nodig is om aan te tonen dat Numico deze overeenkomst nakomt.
-2. De klant mag dit laten controleren door een onafhankelijke deskundige die geheimhouding belooft. De klant kondigt dat [30 dagen] van tevoren aan, tenzij er een concreet vermoeden van een datalek is. [De klant betaalt de controle, tenzij blijkt dat Numico de overeenkomst niet nakomt.]
-
-## 10. Einde
-
-1. De klant kan zijn bonnen en overzichten downloaden zolang het account bestaat.
-2. Verwijdert de klant zijn account, dan wist Numico alle gegevens en bestanden. Gegevens in back-ups verdwijnen volgens de termijnen in bijlage 3.
-3. Numico bewaart alleen iets langer als de wet dat verplicht.
-
-## 11. Overig
-
-1. [Aansprakelijkheid: laten invullen door een jurist, in samenhang met de algemene voorwaarden.]
-2. Spreekt deze overeenkomst andere afspraken tussen klant en Numico tegen, dan gaat deze overeenkomst voor als het om persoonsgegevens gaat.
+1. [Aansprakelijkheid: in te vullen door de jurist, in samenhang met de gebruiksvoorwaarden.]
+2. Spreekt deze overeenkomst andere afspraken tussen partijen tegen, dan gaat deze overeenkomst voor als het om persoonsgegevens gaat.
 3. Nederlands recht is van toepassing.
 
-## Bijlage 1: de verwerking
+## Bijlage A. Maatregelen
 
-| Onderdeel | Beschrijving |
-|---|---|
-| Doel | Bonnen bewaren en uitlezen, koppelen aan betalingen, vragen beantwoorden en overzichten maken |
-| Handelingen | Opslaan, uitlezen met AI, vergelijken, tonen, exporteren en wissen |
-| Personen | Klanten, leveranciers, medewerkers en andere mensen die in de documenten of betalingen van de klant voorkomen |
-| Gegevens | Namen, adressen, contactgegevens, rekeningnummers, bedragen, datums, omschrijvingen en andere gegevens die in de documenten staan |
-| Bijzondere gegevens | Numico is daar niet voor bedoeld. De klant zet ze er zo min mogelijk in, bijvoorbeeld gezondheidsgegevens of een burgerservicenummer |
-| Duur | Zolang het account bestaat |
+**Ingebouwd in Numico**
 
-## Bijlage 2: ingeschakelde bedrijven
-
-| Bedrijf | Waarvoor | Plaats |
-|---|---|---|
-| Laravel Cloud | Server, database en, via Cloudflare, opslag van originele bonnen | Opgeslagen in de EU; Amerikaans bedrijf |
-| OpenAI | Bonnen uitlezen en vragen aan de assistent beantwoorden | Kan buiten de EER zijn, vooral in de Verenigde Staten |
-| Resend | Mails versturen en doorgestuurde bonnen ontvangen | Verenigde Staten |
-| Vercel | De website tonen; er worden geen bonnen of bankgegevens bewaard | Kan buiten de EER zijn |
-
-## Bijlage 3: beveiliging en bewaartermijnen
-
-- De verbinding met Numico is versleuteld.
+- De verbinding is versleuteld.
+- Elke klant kan alleen bij zijn eigen administratie. Automatische tests controleren dat bij elke wijziging van de software.
 - Originele bonnen staan in een opslag die niet openbaar toegankelijk is.
-- Iedere klant kan alleen bij zijn eigen administratie. Dat wordt automatisch getest.
-- Wachtwoorden worden alleen als onomkeerbare hash bewaard en er is een limiet op inlogpogingen.
-- Naar OpenAI gaan bij een vraag alleen de gegevens die daarvoor nodig zijn. Geïmporteerde bankgegevens gaan er niet heen.
-- Bestanden van een verwijderd account worden gewist. Lukt dat niet meteen, dan blijft Numico het automatisch proberen.
-- Een back-up van de database blijft 1 dag bewaard. Een technisch logboek van databasewijzigingen kan ongeveer 8 dagen blijven staan.
-- Mails blijven ongeveer 30 dagen bij Resend staan. OpenAI kan gegevens tot 30 dagen bewaren om misbruik op te sporen, of langer als de wet dat eist.
+- Wachtwoorden worden alleen als onomkeerbare controlewaarde bewaard. Het aantal inlogpogingen is beperkt.
+- Naar OpenAI gaat bij een vraag alleen wat daarvoor nodig is. Geïmporteerde bankgegevens gaan er niet heen.
+- Mislukt het wissen van bestanden, dan probeert Numico het automatisch opnieuw en waarschuwt het de beheerder.
+- De database krijgt elke dag een back-up, die 1 dag blijft staan. Databaselogs blijven ongeveer 8 dagen staan.
+- De software wordt bij wijzigingen gecontroleerd op bekende kwetsbaarheden.
+
+**Nog te bevestigen door BS Designer voordat dit geldig wordt**
+
+- [Tweestapsverificatie staat aan op alle beheeraccounts: GitHub, Laravel Cloud, Vercel, Resend, OpenAI en e-mail.]
+- [Wie beheerrechten heeft, en dat zij aan geheimhouding zijn gebonden.]
+- [Het terugzetten van een back-up is getest op (datum) en wordt elke (termijn) herhaald.]
+
+## Bijlage B. Subverwerkers
+
+| Partij | Wat doet die? | Waar? | Waarborg bij doorgifte |
+|---|---|---|---|
+| Laravel Holdings Inc. (Laravel Cloud) | Server en database. Levert ook de opslag van originele bonnen, via Cloudflare R2 | Database in Frankfurt, bonnen in de EU. Toegang vanuit de VS is mogelijk | Verwerkersovereenkomst van Laravel [exemplaar bewaren en waarborg bevestigen] |
+| OpenAI Ireland Ltd. | Leest bestanden uit en verwerkt vragen met geselecteerde bongegevens | EU, VS en andere landen op de lijst van OpenAI | Standaardcontractbepalingen of adequaatheidsbesluit [controleer op de factuur dat dit de contractpartij is] |
+| Plus Five Five, Inc. (Resend) | Verstuurt mail en ontvangt doorgestuurde mail met bijlagen; bewaart die ongeveer 30 dagen | Vooral de VS | Standaardcontractbepalingen |
+| Vercel Inc. | Toont de website en verwerkt technische verzoeken; bewaart geen bonnen of bankgegevens | VS en andere landen | Standaardcontractbepalingen [laat de jurist bevestigen of Vercel hier subverwerker is] |
+
+## Akkoord, inclusief bijlagen
+
+**Opdrachtgever:** [naam, functie, datum en ondertekening of digitaal akkoord]
+
+**BS Designer:** [naam, functie, datum en ondertekening of digitaal akkoord]

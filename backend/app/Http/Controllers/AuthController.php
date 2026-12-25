@@ -28,10 +28,7 @@ class AuthController extends Controller
             'achternaam'        => 'required|string|max:255',
             'email'             => 'required|email|max:255|unique:gebruikers,email',
             'password'          => ['required', 'string', 'max:255', 'confirmed', PasswordRule::min(self::MIN_PASSWORD_LENGTH)],
-            'leeftijd'          => 'nullable|integer|min:16|max:120',
-            'aanhef'            => 'nullable|in:meneer,mevrouw',
             'bedrijfsnaam'      => 'nullable|string|max:255',
-            'aantal_werknemers' => 'nullable|integer|min:0|max:2147483647',
             'kvk_nummer'        => 'nullable|digits:8',
         ]);
 
@@ -40,10 +37,7 @@ class AuthController extends Controller
             'achternaam'        => $validated['achternaam'],
             'email'             => strtolower($validated['email']),
             'password'          => $validated['password'],
-            'leeftijd'          => $validated['leeftijd'] ?? null,
-            'aanhef'            => $validated['aanhef'] ?? null,
             'bedrijfsnaam'      => $validated['bedrijfsnaam'] ?? null,
-            'aantal_werknemers' => $validated['aantal_werknemers'] ?? null,
             'kvk_nummer'        => $validated['kvk_nummer'] ?? null,
         ]);
 

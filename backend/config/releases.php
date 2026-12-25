@@ -57,4 +57,13 @@ return [
             'De privacyverklaring vertelt precies hoelang back-ups blijven staan.',
         ],
     ],
+    '2026-12-minder-gegevens' => [
+        'title' => 'Minder vragen bij registreren en een duidelijkere privacyverklaring',
+        'items' => [
+            'Numico vraagt niet meer naar leeftijd, aanhef en aantal werknemers. Die gegevens werden nergens voor gebruikt.',
+            'De assistent zoekt alleen nog op internet bij belastingvragen.',
+            'Komt een verwijderd account terug doordat er een back-up is teruggezet, dan kan het met één opdracht opnieuw worden gewist.',
+            'De privacyverklaring is aangevuld na de AVG-controle.',
+        ],
+    ],
 ];

@@ -341,7 +341,7 @@ class AdministrationTest extends TestCase
         $this->receipt($other, ['vendor' => 'SECRET_OTHER_VENDOR']);
         AdministrationMessage::create(['user_id' => $other->id, 'role' => 'user', 'content' => 'SECRET_OTHER_MESSAGE']);
         Http::fake(['api.openai.com/*' => Http::response($this->aiReply('Je hebt 121 euro uitgegeven.', [['type' => 'url_citation', 'url' => 'https://www.belastingdienst.nl/', 'title' => 'Belastingdienst']]))]);
-        $this->postJson('/api/administration/chat', ['message' => 'Wat zijn mijn grootste uitgaven?'])->assertCreated()->assertJsonPath('messages.1.sources.0.title', 'Belastingdienst');
+        $this->postJson('/api/administration/chat', ['message' => 'Welke btw mag ik aftrekken van mijn uitgaven?'])->assertCreated()->assertJsonPath('messages.1.sources.0.title', 'Belastingdienst');
         $this->getJson('/api/administration/chat')->assertOk()->assertJsonCount(2, 'messages')->assertDontSee('SECRET_OTHER');
         Http::assertSent(fn ($request) => str_contains($request['instructions'], 'MyVendor') && ! str_contains(json_encode($request->data()), 'SECRET_OTHER') && $request['tools'][0]['type'] === 'web_search' && str_contains($request['instructions'], 'Begin met het antwoord zelf'));
         $mine->update(['total_cents' => 24200]);
@@ -369,9 +369,12 @@ class AdministrationTest extends TestCase
         $this->assertStringNotContainsString('PRIVATE_NOTE', $sent);
         $this->assertStringContainsString('OLD_5', $sent);
         $this->assertStringNotContainsString('OLD_4', $sent);
+        $this->assertStringNotContainsString('web_search"', $sent);
         $this->assertStringContainsString('PRIVATE_NOTE', $ask('Wat staat er in de notities van mijn bonnen?'));
         $this->assertStringNotContainsString('MyVendor', $ask('Wat zijn de btw tarieven?'));
         $this->assertStringContainsString('MyVendor', $ask('Welke btw mag ik aftrekken van mijn bonnen?'));
+        $this->assertStringContainsString('web_search"', $ask('En vorig jaar?'));
+        $this->assertStringNotContainsString('web_search"', $ask('Wat was mijn duurste bon?'));
     }
 
     public function test_chat_totals_answer_directly_for_the_chosen_period_without_a_model(): void
