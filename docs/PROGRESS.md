@@ -241,7 +241,7 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [x] Privébucket `numico-receipts-backup` (R2, EU) aangemaakt en gekoppeld als schijf `receipts-backup` (25 dec)
 - [x] `RECEIPTS_BACKUP_DISK=receipts-backup` ingevuld in Laravel Cloud (25 dec); actief vanaf de eerstvolgende deploy
 - [x] Controle 25 dec: 208 backendtests gedraaid, 207 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon; geen migratie
-- [ ] Back-up van bonnen op productie gecontroleerd: kopiëren, terugzetten en wissen
+- [x] Productietest 25 dec na de merge met een tijdelijk e2e-account (geen AI-aanroepen): nepbon gekopieerd naar de aparte bucket, tweede keer niets gekopieerd, origineel gewist en teruggezet met gelijke inhoud; na `DELETE /api/user` weg op beide plekken; 2 gebruikers en totalen gelijk; planning staat op 02:00 UTC. De 2 oude bonnen zonder origineel worden als ontbrekend geteld (al bekend sinds 23 dec)
 - [ ] **(eigenaar)** Verwerkersovereenkomst met klanten: concept staat in `docs/VERWERKERSOVEREENKOMST_CONCEPT.md`; laten nakijken, daarna publiceren en laten accepteren bij registratie
 - [ ] **(eigenaar)** Privacyverklaring laten nakijken door iemand met kennis van de AVG, en verwerkersovereenkomsten met OpenAI, Laravel Cloud, Resend en Vercel nagaan
 
