@@ -204,7 +204,8 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [x] Migratie M7 (3 optionele kolommen): `--pretend` bekeken; op een kopie van de lokale testdatabase totalen per gebruiker vóór en na gelijk
 - [x] Browsertest 25 dec (headless Chrome, lokale stack): mail bekeken, betaling weggeklikt en teruggezet, weekmail uit via de link en weer aan bij Mijn account; 390 px zonder afgekapte knoppen
 - [x] Backendtests 25 dec: 186 gedraaid, 185 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon
-- [ ] Weekmail op productie gecontroleerd
+- [x] Productietest 25 dec na de merge (PR #51, deploy 44) met een tijdelijk e2e-account en voorbeeldgegevens (geen AI-aanroepen): `users:weekly --user` verstuurde één mail naar het testadres van Resend en de tweede keer niets; cijfers en Nederlandse voettekst klopten; andere gebruikers kregen niets. Op mynumico.com: missende bonnen weggeklikt per naam, weekmail uit via de link en weer aan bij Mijn account, 390 px zonder afgekapte knoppen; routes zonder login 401, uitzetten met GET 405. Opgeruimd via `DELETE /api/user` → 200; 2 gebruikers en 2 bevestigde EUR-bonnen 6047/895, ongewijzigd; 0 failed_jobs; releasemail vanzelf verstuurd om 15:50 UTC; planning vrijdag 7–11 UTC
+- [ ] Eerste echte weekmail verstuurd (vrijdag 1 januari 2027)
 - [ ] Kwartaalpakket voor de boekhouder
 
 Fase 7b en 7c:
