@@ -2,14 +2,16 @@ import { useEffect, useState } from "react";
 import { CheckCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { errorMessage, money, useAdministrationApi } from "./api";
-import type { Receipt } from "./api";
+import type { Receipt, RuleOffer } from "./api";
+import QuickApprove from "./QuickApprove";
+import type { Approval } from "./QuickApprove";
 
 export type ReviewReason = { code: string; label: string; detail: string; related_id?: number };
-type ReviewGroup = { reason: string; label: string; count: number; items: { receipt: Receipt; reasons: ReviewReason[] }[] };
+type ReviewGroup = { reason: string; label: string; count: number; items: { receipt: Receipt; reasons: ReviewReason[]; approval: Approval | null }[] };
 type ReviewResponse = { groups: ReviewGroup[]; total: number; processing: number; truncated: boolean };
 
 // Only the receipts that still need the user, grouped by why: the most urgent group first.
-export default function ReviewList({ revision, onOpen, onOpenId }: { revision: number; onOpen: (receipt: Receipt, reasons: ReviewReason[]) => void; onOpenId: (id: number) => void }) {
+export default function ReviewList({ revision, onOpen, onOpenId, onApproved }: { revision: number; onOpen: (receipt: Receipt, reasons: ReviewReason[]) => void; onOpenId: (id: number) => void; onApproved: (notice: string, offers: RuleOffer[]) => void }) {
   const api = useAdministrationApi();
   const [data, setData] = useState<ReviewResponse | null>(null);
   const [error, setError] = useState("");
@@ -32,10 +34,12 @@ export default function ReviewList({ revision, onOpen, onOpenId }: { revision: n
   const processing = data.processing ? `${data.processing} ${data.processing === 1 ? "bon wordt" : "bonnen worden"} nog uitgelezen.` : "";
   if (!data.total) return <section className="dash-card admin-empty review-empty"><CheckCheck size={30} /><h3>Alles is gecontroleerd</h3><p className="dash-muted">{processing || "Er staan geen bonnen meer open."}</p><Link to="/dashboard/upload" className="admin-text-button">Nieuwe bonnen uploaden</Link></section>;
 
+  const ready = data.groups.find(group => group.reason === "ready");
   return <div className="review-list" aria-busy={loading}>
     <p className="dash-muted review-summary" aria-live="polite">{data.total} {data.total === 1 ? "bon vraagt" : "bonnen vragen"} je aandacht. {processing}</p>
     {data.truncated && <p className="admin-notice">Je ziet de eerste {data.total} bonnen. Controleer deze eerst; daarna verschijnen de volgende.</p>}
-    {data.groups.map(group => <section key={group.reason} className="dash-card review-group" aria-labelledby={`review-${group.reason}`}>
+    {ready && <QuickApprove items={ready.items} onOpen={onOpen} onApproved={onApproved} />}
+    {data.groups.filter(group => group !== ready).map(group => <section key={group.reason} className="dash-card review-group" aria-labelledby={`review-${group.reason}`}>
       <div className="dash-section-heading"><div><h2 id={`review-${group.reason}`}>{group.label}</h2></div><span className="dash-tag">{group.count}</span></div>
       <ul className="bulk-upload-list">{group.items.map(({ receipt, reasons }) => <li key={receipt.id}>
         <span className="bulk-upload-name"><strong>{receipt.vendor || receipt.original_name}</strong>
