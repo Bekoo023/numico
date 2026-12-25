@@ -75,7 +75,7 @@ Pas als deze controles slagen, stel je `VITE_API_BASE_URL` voor productie in en 
 | `RECEIPTS_ASYNC_EXTRACTION` | `false` tot worker en scheduler draaien, daarna `true` | Fase 1: uitlezen in een queue-job in plaats van in het HTTP-verzoek. Zie §5 |
 | `OPENAI_PRICE_INPUT_MICROS_PER_MILLION`, `OPENAI_PRICE_OUTPUT_MICROS_PER_MILLION` | prijs van `OPENAI_MODEL` per miljoen tokens in micro-dollars (2,50 USD = `2500000`) | Kosten per bon in `processing_runs.cost_micros`. Leeg: alleen tokens worden vastgelegd |
 | `AI_MONTHLY_BUDGET_MICROS` | maandbudget in micro-dollars (10 USD = `10000000`) | Waarschuwing bij 80% (bonnen en assistent samen, kalendermaand Nederlandse tijd). Werkt alleen met beide `OPENAI_PRICE_*`; het blokkeert niets. Leeg: geen bewaking |
-| `ALERT_EMAIL` | mailadres van de beheerder | Ontvangt waarschuwingen over vastgelopen taken en het AI-budget. Leeg: alleen een `critical`-regel in de log |
+| `ALERT_EMAIL` | mailadres van de beheerder | Ontvangt het weekbericht, nieuws over verbeteringen en alle waarschuwingen. Leeg: geen mails, waarschuwingen alleen als `critical`-regel in de log |
 | `AUTOPILOT_ENABLED` | `true` | `false` zet alle regel- en koppelvoorstellen voor iedereen uit (na een deploy) |
 | `OPENAI_BASE_URL` | **niet zetten** in staging of productie | Alleen voor een lokale nepserver bij het testen van een echte worker zonder kosten |
 | `SANCTUM_EXPIRATION` | `43200` (30 dagen) | Levensduur van een login |

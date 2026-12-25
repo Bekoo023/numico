@@ -13,6 +13,9 @@ class AdministrationAi
 {
     public const QUOTA_PAUSE_KEY = 'ai:quota-exhausted';
 
+    /** Set while OpenAI rejects the key, so operations:watch can warn the owner. */
+    public const KEY_REJECTED = 'ai:key-rejected';
+
     private const QUOTA_MESSAGE = 'Het AI-tegoed is op. Je document is bewaard en wacht; de beheerder is gewaarschuwd.';
 
     /** Token usage of the last call that reached the provider, also when its output was unusable. */
@@ -128,6 +131,7 @@ class AdministrationAi
             return new AiException(AiException::QUOTA, self::QUOTA_MESSAGE);
         }
         if ($response->status() === 401 || $response->status() === 403) {
+            Cache::put(self::KEY_REJECTED, true, now()->addMinutes(15));
             Log::critical('OpenAI rejected the API key.', ['status' => $response->status()]);
 
             return new AiException(AiException::AUTH, 'De AI-sleutel is ongeldig. Neem contact op met de beheerder.');

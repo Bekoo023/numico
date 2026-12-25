@@ -11,4 +11,7 @@ Artisan::command('inspire', function () {
 Schedule::command('receipts:recover-extractions')->everyMinute()->withoutOverlapping();
 Schedule::command('bank-imports:prune-previews')->daily();
 Schedule::command('operations:watch')->everyFiveMinutes()->withoutOverlapping();
+// Hourly until noon, so a failed mail is tried again; it is sent once per week.
+Schedule::command('owner:weekly')->cron('0 8-12 * * 1')->timezone('Europe/Amsterdam');
+Schedule::command('owner:releases')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('inbound:poll')->everyMinute()->withoutOverlapping();

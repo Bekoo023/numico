@@ -1,0 +1,14 @@
+<?php
+
+// Improvements the owner gets a mail about once they are live (owner:releases), oldest first.
+// Add an entry with a new id to every release that users or the owner notice; never reuse or change an id.
+return [
+    '2026-12-eigenaar-mails' => [
+        'title' => 'Numico houdt je op de hoogte',
+        'items' => [
+            'Elke maandagochtend krijg je een weekbericht met cijfers en advies.',
+            'Je krijgt direct een mail als er iets kapot is, als veel bonnen niet te lezen zijn of als je OpenAI-tegoed op is.',
+            'Na elke verbetering krijg je een mail zoals deze.',
+        ],
+    ],
+];

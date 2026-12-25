@@ -130,6 +130,16 @@ Numico bevestigt nog steeds niets zelf. `App\Services\Autopilot` vergelijkt bij 
 - **Uitschakelen:** `PUT /autopilot {paused}` per gebruiker, `AUTOPILOT_ENABLED=false` voor iedereen. Dan geen regel- en koppelvoorstellen; uitlezen, bevestigen en bestaande koppelingen blijven werken.
 - **Beheerder:** `php artisan autopilot:report [--user=id]` toont de meting naast de criteria voor 7b, zonder documentinhoud. `operations:watch` (elke 5 minuten) waarschuwt bij taken langer dan 10 minuten en bij 80% van het AI-maandbudget.
 
+### Mails aan de eigenaar
+
+Alles gaat naar `ALERT_EMAIL` (leeg = uit) en bevat alleen aantallen en AI-kosten, nooit namen, bonbedragen of documenten.
+
+- `owner:weekly`: weekbericht op maandag 8:00 Nederlandse tijd (bij een mislukte mail elk uur opnieuw tot 12:00). `App\Services\OwnerReport` telt de vorige week en geeft hoogstens drie adviezen op basis van vaste regels, zonder AI. `--show` drukt het bericht af zonder te mailen.
+- `owner:releases`: elke 5 minuten; mailt nieuwe regels uit `config/releases.php` één keer zodra ze live staan.
+- `operations:watch`: directe waarschuwingen. Naast vastgelopen taken en het budget: onverwachte fouten (`App\Services\AppErrors`, geteld in `bootstrap/app.php`), minstens 5 én een kwart onleesbare bonnen in 24 uur, OpenAI-tegoed op en een geweigerde sleutel.
+
+Tabel `owner_mails` (M6) onthoudt welke week- en releaseberichten zijn verstuurd, ook als de cache leeg is.
+
 De migraties voor fase 1–7a (M1–M5) staan in het plan, pagina 5, en in [`AUTOPILOT_ROADMAP.md`](AUTOPILOT_ROADMAP.md). Regels: alleen additief, eerst optionele kolommen, aanvullen in batches, dubbelen controleren vóór een unieke index.
 
 ### Statussen en wie ze zet

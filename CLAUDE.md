@@ -68,4 +68,5 @@ Op deze Windows-machine staat PHP (Herd) alleen in PowerShell op het pad, niet i
 4. `composer audit` en `npm audit` zonder bekende kwetsbaarheden.
 5. Migraties additief en gecontroleerd met `--pretend`.
 6. `docs/PROGRESS.md` bijgewerkt met bewijs; nieuwe env-variabelen gedocumenteerd.
-7. PR geopend met een samenvatting van wat is gedaan, getest en nog open is.
+7. Merkt de gebruiker of eigenaar iets van de wijziging: een nieuwe regel in `backend/config/releases.php` (gewone taal, nieuw id). De eigenaar krijgt die na de deploy per mail.
+8. PR geopend met een samenvatting van wat is gedaan, getest en nog open is.
