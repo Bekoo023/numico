@@ -176,7 +176,7 @@ Fase 7a (branch `feature/fase-7a-autopilot`). Numico bevestigt nog steeds niets 
 - [x] Toegang vanuit een ander account en login verplicht — `test_other_accounts_cannot_undo_or_see_anything`, `test_autopilot_routes_require_a_login`
 - [x] Browsertest 25 dec (headless Chrome, lokale stack): voorstellen uit → regel "Uit" en geen koppelvoorstellen; aan → weer 8 voorstellen; bon bevestigd, export "Actueel", teruggedraaid met reden → export "Mogelijk verouderd", bon onder "Opnieuw geopend"; terugdraaischerm ook op 390 px
 - [x] Backendtests 25 dec: 160 gedraaid, 159 geslaagd (1 bekende Windows-test); `npm run lint` en `npm run build` groen; `composer audit` en `npm audit` schoon
-- [ ] Productietest van fase 7a na de merge
+- [x] Productietest 25 dec na de merge (PR #45, deploy 37, migratie M5 uitgevoerd) met een tijdelijk e2e-account en vooraf ingevulde voorbeeldbonnen (geen AI-aanroepen): voorstellen uit → regel "Uit" en geen koppelvoorstellen, aan → weer 1 voorstel; regel vult categorie in; bevestigd, export "Actueel", teruggedraaid → export "Mogelijk verouderd" en bon onder "Opnieuw geopend"; meting 0 van 1 juist; de vier nieuwe routes geven zonder login 401. `autopilot:report` en `operations:watch` draaien, de laatste staat elke 5 minuten in de scheduler. Een echte waarschuwingsmail is niet getest (`ALERT_EMAIL` is nog leeg). Opgeruimd via `DELETE /api/user` → 200; daarna 2 gebruikers, 2 bevestigde EUR-bonnen 6047/895, overige tabellen gelijk aan de beginstand
 - [ ] **(eigenaar)** `OPENAI_PRICE_*`, `AI_MONTHLY_BUDGET_MICROS` en `ALERT_EMAIL` invullen in Laravel Cloud
 
 Fase 7b en 7c:
