@@ -76,6 +76,7 @@
 - Naar OpenAI gaat bij een vraag alleen wat daarvoor nodig is. Geïmporteerde bankgegevens gaan er niet heen.
 - Mislukt het wissen van bestanden, dan probeert Numico het automatisch opnieuw en waarschuwt het de beheerder.
 - De database krijgt elke dag een back-up, die 7 dagen blijft staan. Databaselogs blijven ongeveer 8 dagen staan.
+- Van originele bonnen wordt elke nacht een kopie gemaakt in een tweede privéopslag in de EU. Bij verwijdering van een account verdwijnt ook die kopie.
 - De software wordt bij wijzigingen gecontroleerd op bekende kwetsbaarheden.
 
 **Nog te bevestigen door BS Designer voordat dit geldig wordt**

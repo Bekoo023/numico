@@ -12,6 +12,8 @@ return [
     'receipts' => [
         'disk' => env('RECEIPTS_DISK', 'local'),
         's3_bucket_owner_enforced' => (bool) env('RECEIPTS_S3_BUCKET_OWNER_ENFORCED', false),
+        // Second private disk for a nightly copy of the original files. Empty: no backup.
+        'backup_disk' => env('RECEIPTS_BACKUP_DISK'),
         // Phase 1: read receipts in a queue job instead of the HTTP request. Requires a running
         // queue worker and scheduler; leave off until both run in the environment.
         'async_extraction' => (bool) env('RECEIPTS_ASYNC_EXTRACTION', false),

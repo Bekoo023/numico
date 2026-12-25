@@ -15,7 +15,7 @@ Wat Numico nodig heeft om buiten de ontwikkelmachine te draaien. Een dienst acti
 
 Juridisch, ook vóór de eerste pilotgebruiker: een **privacyverklaring** die OpenAI als subverwerker noemt, de opslaglocatie en bewaartermijn vastlegt, en een **korte schriftelijke pilotafspraak**. De privacyverklaring staat op `/privacy`. Voor de gegevens van anderen in bonnen en bankafschriften is ook een verwerkersovereenkomst met de klant nodig: zie het concept in [`VERWERKERSOVEREENKOMST_CONCEPT.md`](VERWERKERSOVEREENKOMST_CONCEPT.md).
 
-**Back-ups en bewaartermijn (gecontroleerd 25 dec 2026):** de databasecluster heeft dagelijkse snapshots met `retention_days` 7 (op 25 dec verhoogd van 1). Volgens de documentatie van Laravel Cloud blijven binaire logs ongeveer 8 dagen staan. De bucket met bonnen heeft geen eigen back-up. Wijzig je de bewaartermijn of maak je een handmatige back-up (die blijft staan tot je hem verwijdert), pas dan `Privacy.tsx` en het concept aan. Na het terugzetten van een back-up kunnen verwijderde accounts terugkomen: draai dan eerst `php artisan accounts:reapply-deletions` en daarna hetzelfde met `--force`. De merktekens blijven 30 dagen staan; stel de bewaartermijn van back-ups nooit langer in.
+**Back-ups en bewaartermijn (gecontroleerd 25 dec 2026):** de databasecluster heeft dagelijkse snapshots met `retention_days` 7 (op 25 dec verhoogd van 1). Volgens de documentatie van Laravel Cloud blijven binaire logs ongeveer 8 dagen staan. Van de bonbestanden staat elke nacht een kopie in de privébucket `numico-receipts-backup` (R2, EU), als `RECEIPTS_BACKUP_DISK` is ingevuld. Wijzig je de bewaartermijn of maak je een handmatige back-up (die blijft staan tot je hem verwijdert), pas dan `Privacy.tsx` en het concept aan. Na het terugzetten van een back-up kunnen verwijderde accounts terugkomen: draai dan eerst `php artisan accounts:reapply-deletions` en daarna hetzelfde met `--force`. De merktekens blijven 30 dagen staan; stel de bewaartermijn van back-ups nooit langer in.
 
 **Database herstellen (getest 25 dec 2026):**
 
@@ -26,7 +26,7 @@ Juridisch, ook vóór de eerste pilotgebruiker: een **privacyverklaring** die Op
 5. Draai `php artisan accounts:reapply-deletions`, en met `--force` als er accounts terug zijn.
 6. Verwijder de oude cluster pas als alles klopt.
 
-Wat na de back-up is ingevoerd, is weg. De bonbestanden hebben geen eigen back-up.
+Wat na de back-up is ingevoerd, is weg. Ontbreken er bonbestanden, zet ze dan terug met `php artisan receipts:backup --restore`.
 
 **Verwerkersovereenkomsten met leveranciers (voorwaarden gelezen 25 dec 2026).** Bewaar per dienst de geldende versie met een factuur in één map en controleer dat het account op naam van BS Designer staat.
 
@@ -94,6 +94,7 @@ Pas als deze controles slagen, stel je `VITE_API_BASE_URL` voor productie in en 
 | `OPENAI_MODEL` | `gpt-6-luna` | |
 | `OPENAI_TIMEOUT`, `OPENAI_CONNECT_TIMEOUT`, `AI_REQUEST_TIME_LIMIT`, `AI_LOCK_SECONDS` | `100`, `10`, `120`, `180` | Samen aanpassen |
 | `AI_QUOTA_PAUSE_MINUTES` | `15` | Pauze na `insufficient_quota` |
+| `RECEIPTS_BACKUP_DISK` | naam van een tweede privéschijf (productie: `receipts-backup`) of leeg | Nachtelijke kopie van originele bonnen; leeg = geen back-up |
 | `RECEIPTS_ASYNC_EXTRACTION` | `false` tot worker en scheduler draaien, daarna `true` | Fase 1: uitlezen in een queue-job in plaats van in het HTTP-verzoek. Zie §5 |
 | `OPENAI_PRICE_INPUT_MICROS_PER_MILLION`, `OPENAI_PRICE_OUTPUT_MICROS_PER_MILLION` | prijs van `OPENAI_MODEL` per miljoen tokens in micro-dollars (2,50 USD = `2500000`) | Kosten per bon in `processing_runs.cost_micros`. Leeg: alleen tokens worden vastgelegd |
 | `AI_MONTHLY_BUDGET_MICROS` | maandbudget in micro-dollars (10 USD = `10000000`) | Waarschuwing bij 80% (bonnen en assistent samen, kalendermaand Nederlandse tijd). Werkt alleen met beide `OPENAI_PRICE_*`; het blokkeert niets. Leeg: geen bewaking |

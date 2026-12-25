@@ -237,6 +237,11 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [ ] **(eigenaar)** Tijdelijke cluster `numico-hersteltest` verwijderd in Laravel Cloud
 - [x] Productietest 25 dec met een tijdelijk e2e-account (geen AI-aanroepen): meegestuurde leeftijd, aanhef en aantal werknemers niet opgeslagen; nepbon met bestand in de bucket geplaatst; `DELETE /api/user` → 200 met `files_pending: false`, bestand, bon en account weg, merkteken zonder persoonsgegevens aanwezig; `accounts:reapply-deletions` meldt 0; 2 gebruikers en totalen gelijk
 - [x] Back-ups van `numico_production` op 7 dagen gezet (25 dec, teruggelezen: `retention_days` 7, status available); privacyverklaring en concept-overeenkomst aangepast
+- [x] Nachtelijke back-up van originele bonnen gebouwd (branch `feature/bonnen-backup`): kopie, terugzetten, wissen op beide plekken en waarschuwingen — `ReceiptBackupTest` (6 tests)
+- [x] Privébucket `numico-receipts-backup` (R2, EU) aangemaakt en gekoppeld als schijf `receipts-backup` (25 dec)
+- [ ] `RECEIPTS_BACKUP_DISK=receipts-backup` ingevuld in Laravel Cloud; de back-up start pas na de eerstvolgende deploy daarna
+- [x] Controle 25 dec: 208 backendtests gedraaid, 207 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon; geen migratie
+- [ ] Back-up van bonnen op productie gecontroleerd: kopiëren, terugzetten en wissen
 - [ ] **(eigenaar)** Verwerkersovereenkomst met klanten: concept staat in `docs/VERWERKERSOVEREENKOMST_CONCEPT.md`; laten nakijken, daarna publiceren en laten accepteren bij registratie
 - [ ] **(eigenaar)** Privacyverklaring laten nakijken door iemand met kennis van de AVG, en verwerkersovereenkomsten met OpenAI, Laravel Cloud, Resend en Vercel nagaan
 

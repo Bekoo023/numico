@@ -73,4 +73,12 @@ return [
             'De privacyverklaring is daarop aangepast.',
         ],
     ],
+    '2026-12-bonnen-backup' => [
+        'title' => 'Elke nacht een back-up van de originele bonnen',
+        'items' => [
+            'Numico bewaart van elke originele bon een kopie in een tweede afgesloten opslag in de EU.',
+            'Mislukt de back-up of verdwijnt er een bestand, dan krijg je een mail. Verdwenen bestanden zijn terug te zetten.',
+            'Verwijdert iemand een account, dan verdwijnt ook de kopie.',
+        ],
+    ],
 ];

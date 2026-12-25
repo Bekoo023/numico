@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Receipt;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
@@ -69,8 +70,19 @@ class FileDeletion
 
             return false;
         }
+
+        // Both copies are always tried, also when the first one fails.
+        $main = self::removeFrom(fn () => ReceiptStorage::disk(), $path, $directory);
+        $backup = ! ReceiptBackup::enabled() || self::removeFrom(fn () => ReceiptBackup::disk(), $path, $directory);
+
+        return $main && $backup;
+    }
+
+    /** @param  callable(): FilesystemAdapter  $storage */
+    private static function removeFrom(callable $storage, string $path, bool $directory): bool
+    {
         try {
-            $disk = ReceiptStorage::disk();
+            $disk = $storage();
             if ($directory) {
                 $disk->deleteDirectory($path);
 
