@@ -138,6 +138,14 @@ Numico bevestigt nog steeds niets zelf. `App\Services\Autopilot` vergelijkt bij 
 
 Na het bevestigen geeft de API `rule_offers`: vanaf de tweede bon op rij met dezelfde categorie vraagt Numico of dat voortaan altijd zo moet (niet voor "Overig"). "Nee" (`POST /rules/decline-offer`, vastgelegd met een hash van de leverancier) of een ingetrokken regel betekent dat de vraag niet terugkomt.
 
+### Weekmail aan de ondernemer en missende bonnen
+
+`users:weekly` draait op vrijdag 8:00 Nederlandse tijd (elk uur opnieuw tot 12:00 voor wie nog geen mail kreeg). Alleen bevestigde e-mailadressen, hoogstens één mail per week (`gebruikers.weekly_mail_sent_for`) en alleen als er iets te doen is. `App\Services\WeeklySummary` telt per gebruiker: klaar om goed te keuren, vraagt aandacht, te koppelen, betalingen zonder bon en de bevestigde EUR-bonnen van dit kwartaal. De mail noemt leveranciers en bedragen, maar gaat alleen naar de gebruiker zelf; in de logs staat alleen het gebruikersnummer.
+
+- `App\Services\MissingReceipts`: afschrijvingen van de laatste 90 dagen zonder gekoppelde of voorgestelde bon. Overboekingen naar eigen geïmporteerde rekeningen tellen niet mee. Staat Autopilot uit, dan toont Numico geen missende bonnen.
+- `GET /missing-receipts` en `PUT /bank-transactions/{id}/no-receipt` met `scope`: `once` (alleen deze betaling), `always` (iedere betaling aan deze naam) of `null` (terugzetten). Opgeslagen in `bank_transactions.no_receipt`.
+- Uitzetten: `PUT /weekly-mail` bij Mijn account, of zonder login via de link in de mail (`/weekmail-uit`). Die pagina doet een `POST /weekly-mail/unsubscribe` met een HMAC-token per gebruiker; mailprogramma's gebruiken dezelfde route (`List-Unsubscribe`). Een GET zet niets uit, omdat mailscanners links openen.
+
 ### Mails aan de eigenaar
 
 Alles gaat naar `ALERT_EMAIL` (leeg = uit) en bevat alleen aantallen en AI-kosten, nooit namen, bonbedragen of documenten.

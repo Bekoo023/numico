@@ -13,5 +13,7 @@ Schedule::command('bank-imports:prune-previews')->daily();
 Schedule::command('operations:watch')->everyFiveMinutes()->withoutOverlapping();
 // Hourly until noon, so a failed mail is tried again; it is sent once per week.
 Schedule::command('owner:weekly')->cron('0 8-12 * * 1')->timezone('Europe/Amsterdam');
+// Friday morning, with the same retries; only users who still have something to do.
+Schedule::command('users:weekly')->cron('0 8-12 * * 5')->timezone('Europe/Amsterdam')->withoutOverlapping();
 Schedule::command('owner:releases')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('inbound:poll')->everyMinute()->withoutOverlapping();

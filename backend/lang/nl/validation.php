@@ -71,6 +71,7 @@ return [
         'page' => 'pagina',
         'password' => 'wachtwoord',
         'password_confirmation' => 'herhaling van het wachtwoord',
+        'enabled' => 'schakelaar',
         'paused' => 'schakelaar',
         'reason' => 'reden',
         'receipt_date' => 'datum',

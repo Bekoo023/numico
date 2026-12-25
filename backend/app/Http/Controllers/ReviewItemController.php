@@ -8,7 +8,6 @@ use App\Services\ReceiptMatcher;
 use App\Services\ReviewReasons;
 use App\Services\VendorRules;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 
 /** The review list: every open receipt of the user, grouped by why it needs attention. */
 class ReviewItemController extends Controller
@@ -24,15 +23,7 @@ class ReviewItemController extends Controller
         $open = $open->take(self::LIMIT);
         $processing = ReceiptController::owned($request)->where('status', 'processing')->count();
 
-        // One query for every receipt that could be a duplicate of an open one, confirmed ones included.
-        $totals = $open->pluck('total_cents')->filter(fn ($total) => $total !== null)->unique()->values();
-        $others = $totals->isEmpty() ? collect() : ReceiptController::owned($request)
-            ->whereIn('total_cents', $totals)->whereNotNull('receipt_date')
-            ->get(['id', 'vendor', 'receipt_date', 'total_cents', 'currency']);
-
-        // Users are Dutch: "today" is the Dutch date, not the server's UTC date.
-        $today = Carbon::now('Europe/Amsterdam')->startOfDay();
-        $reasonsById = $open->mapWithKeys(fn ($receipt) => [$receipt->id => ReviewReasons::for($receipt, $others, $today)]);
+        $reasonsById = ReviewReasons::forMany($open, $userId);
         $ready = $open->filter(fn ($receipt) => $reasonsById[$receipt->id][0]['code'] === 'ready');
         $enabled = Autopilot::enabledFor($userId);
         if ($enabled && $ready->isNotEmpty()) {

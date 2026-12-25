@@ -35,6 +35,23 @@ class ReviewReasons
     private const MAX_VAT_RATE = 0.215;
 
     /**
+     * Reasons for several open receipts of one user, by receipt id, with one query for duplicates.
+     *
+     * @param  Collection<int, Receipt>  $open
+     */
+    public static function forMany(Collection $open, int $userId): Collection
+    {
+        $totals = $open->pluck('total_cents')->filter(fn ($total) => $total !== null)->unique()->values();
+        // Confirmed receipts included: those are the most likely originals.
+        $others = $totals->isEmpty() ? collect() : Receipt::where('user_id', $userId)->whereIn('total_cents', $totals)->whereNotNull('receipt_date')
+            ->get(['id', 'vendor', 'receipt_date', 'total_cents', 'currency']);
+        // Users are Dutch: "today" is the Dutch date, not the server's UTC date.
+        $today = Carbon::now('Europe/Amsterdam')->startOfDay();
+
+        return $open->mapWithKeys(fn (Receipt $receipt) => [$receipt->id => self::for($receipt, $others, $today)]);
+    }
+
+    /**
      * @param  Collection<int, Receipt>  $others  receipts of the same user that could be duplicates
      * @return list<array{code: string, label: string, detail: string, related_id?: int}>
      */

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Landmark, Upload } from "lucide-react";
 import { errorMessage, money, useAdministrationApi } from "./api";
 import MatchSuggestions from "./MatchSuggestions";
+import MissingReceipts from "./MissingReceipts";
 
 type ImportInfo = { id: number; bank: string; original_name: string; account_iban: string | null; period_from: string | null; period_to: string | null; row_count: number; new_count: number; duplicate_count: number };
 type Transaction = { id?: number; booked_on: string; amount_cents: number; currency: string; counterparty_name: string | null; counterparty_iban: string | null; description: string | null; duplicate?: boolean; receipt?: { id: number; vendor: string; match_id: number | null } | null };
@@ -97,6 +98,7 @@ export default function BankImport({ refresh }: { refresh: number }) {
     </section>}
 
     {!preview && <MatchSuggestions revision={revision + refresh} onChanged={() => setRevision(value => value + 1)} />}
+    {!preview && <MissingReceipts revision={revision + refresh} onChanged={() => setRevision(value => value + 1)} />}
     <section className="dash-card admin-receipts" aria-label="Banktransacties">
       <div className="dash-section-heading"><div><h2>Banktransacties</h2></div><span className="dash-tag">{transactions?.total ?? "—"} resultaten</span></div>
       <div className="admin-toolbar"><label><span className="admin-sr-only">Richting filteren</span><select aria-label="Richting filteren" value={direction} onChange={e => { setDirection(e.target.value); setPage(1); }}><option value="">Alle transacties</option><option value="out">Uitgaven</option><option value="in">Inkomsten</option><option value="unmatched">Afschrijvingen zonder bon</option></select></label></div>

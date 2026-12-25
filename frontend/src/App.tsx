@@ -9,6 +9,7 @@ import ProtectedRoute from "./pages/ProtectedRoute";
 import Login from "./pages/login";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import WeeklyMailOff from "./pages/WeeklyMailOff";
 import { API_BASE } from "./components/administration/api";
 
 function AccountPage({ children }: { children: React.ReactNode }) {
@@ -35,6 +36,7 @@ const App: React.FC = () => {
             <Route path="login" element={<AccountPage><Login /></AccountPage>} />
             <Route path="wachtwoord-vergeten" element={<AccountPage><ForgotPassword /></AccountPage>} />
             <Route path="wachtwoord-herstellen" element={<AccountPage><ResetPassword /></AccountPage>} />
+            <Route path="weekmail-uit" element={<AccountPage><WeeklyMailOff /></AccountPage>} />
             <Route path="*" element={<section className="section container page-heading"><span className="eyebrow">404 · PAGINA NIET GEVONDEN</span><h1>Even de weg kwijt?</h1><p>Deze pagina bestaat niet. Vanaf de homepage helpen we je weer op weg.</p><Link to="/" className="button">Terug naar de homepage</Link></section>} />
             <Route
               path="dashboard"

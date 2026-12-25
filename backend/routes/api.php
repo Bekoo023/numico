@@ -5,6 +5,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AutopilotController;
 use App\Http\Controllers\BankImportController;
 use App\Http\Controllers\MatchController;
+use App\Http\Controllers\MissingReceiptController;
+use App\Http\Controllers\WeeklyMailController;
 use App\Http\Controllers\RuleController;
 use App\Http\Controllers\InboundWebhookController;
 use App\Http\Controllers\InboxController;
@@ -23,6 +25,8 @@ Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->midd
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1,reset-password');
 Route::get('/email/verify/{id}/{hash}', [AuthController::class, 'verifyEmail'])
     ->where('id', '[0-9]{1,18}')->middleware(['signed', 'throttle:10,1,verify-email'])->name('verification.verify');
+// Switches the weekly mail off with the token from that mail; mail apps call it without a login.
+Route::post('/weekly-mail/unsubscribe', [WeeklyMailController::class, 'unsubscribe'])->middleware('throttle:20,1,weekly-mail-unsubscribe');
 // Resend's webhook for forwarded receipts; authenticated by its signature, not by a login.
 Route::post('/inbound/resend', InboundWebhookController::class)->middleware('throttle:120,1,inbound-webhook');
 
@@ -51,6 +55,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/bank-imports/{import}/commit', [BankImportController::class, 'commit'])->where('import', '[0-9]{1,18}')->middleware('throttle:10,1,bank-commit');
     Route::get('/bank-transactions', [BankImportController::class, 'transactions'])->middleware('throttle:60,1,bank-transactions');
     // Payment matching: suggestions are computed on reading; every link is the user's decision.
+    // Payments without a receipt, also listed in the weekly mail.
+    Route::get('/missing-receipts', [MissingReceiptController::class, 'index'])->middleware('throttle:60,1,missing-receipts');
+    Route::put('/bank-transactions/{transaction}/no-receipt', [MissingReceiptController::class, 'update'])->where('transaction', '[0-9]{1,18}')->middleware('throttle:60,1,no-receipt');
+    Route::put('/weekly-mail', [WeeklyMailController::class, 'update'])->middleware('throttle:30,1,weekly-mail');
     Route::get('/matches', [MatchController::class, 'index'])->middleware('throttle:60,1,matches');
     Route::post('/matches/{match}/accept', [MatchController::class, 'accept'])->where('match', '[0-9]{1,18}')->middleware('throttle:60,1,match-accept');
     Route::post('/matches/{match}/reject', [MatchController::class, 'reject'])->where('match', '[0-9]{1,18}')->middleware('throttle:60,1,match-reject');

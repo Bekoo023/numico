@@ -6,7 +6,6 @@ use App\Models\BankTransaction;
 use App\Models\Receipt;
 use App\Models\ReceiptMatch;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -103,10 +102,7 @@ class QuickApproval
 
     private static function isReady(Receipt $receipt): bool
     {
-        $others = Receipt::where('user_id', $receipt->user_id)->where('total_cents', $receipt->total_cents)->whereNotNull('receipt_date')
-            ->get(['id', 'vendor', 'receipt_date', 'total_cents', 'currency']);
-
-        return ReviewReasons::for($receipt, $others, Carbon::now('Europe/Amsterdam')->startOfDay())[0]['code'] === 'ready';
+        return ReviewReasons::forMany(collect([$receipt]), $receipt->user_id)[$receipt->id][0]['code'] === 'ready';
     }
 
     /**

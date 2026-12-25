@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Building2, ShieldCheck, Trash2, UserRound } from "lucide-react";
+import { Building2, Mail, ShieldCheck, Trash2, UserRound } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { errorMessage, jsonRequest, useAdministrationApi } from "./api";
 
-export type AccountProfile = { id: number; voornaam: string; achternaam: string; email: string; email_verified_at?: string | null; bedrijfsnaam?: string | null; kvk_nummer?: string | null; aantal_werknemers?: number | null };
+export type AccountProfile = { id: number; voornaam: string; achternaam: string; email: string; email_verified_at?: string | null; weekly_mail_off_at?: string | null; bedrijfsnaam?: string | null; kvk_nummer?: string | null; aantal_werknemers?: number | null };
 
 export default function AccountSettings({ profile, onSaved }: { profile: AccountProfile; onSaved: (profile: AccountProfile) => void }) {
   const api = useAdministrationApi();
@@ -27,7 +27,26 @@ export default function AccountSettings({ profile, onSaved }: { profile: Account
     <section className="dash-card"><div className="account-section-title"><Building2 size={20} /><h2>Bedrijfsgegevens</h2></div><div className="account-fields">{field("bedrijfsnaam", "Bedrijfsnaam")}<div className="admin-form-row">{field("kvk_nummer", "KVK-nummer")}{field("aantal_werknemers", "Aantal werknemers", "number")}</div></div></section>
     <section className="dash-card"><div className="account-section-title"><ShieldCheck size={20} /><h2>Beveiliging</h2></div><p>Je gegevens zijn gekoppeld aan je ingelogde account. Gebruik je een gedeeld apparaat? Log uit via het navigatiemenu.</p></section>
     <section className="dash-card"><h2>Accountacties</h2><p>Sla je wijzigingen op om je profiel bij te werken.</p><div className="account-actions"><button className="dash-button admin-primary" disabled={busy || !dirty}>{busy ? "Opslaan…" : "Wijzigingen opslaan"}</button><button type="button" className="dash-button" disabled={busy || !dirty} onClick={() => { setForm(initial); setError(""); setNotice(""); }}>Herstellen</button></div></section>
-  </fieldset>{error && <p className="admin-warning" role="alert">{error}</p>}{notice && <p className="admin-notice" role="status">{notice}</p>}</form><DeleteAccount /></>;
+  </fieldset>{error && <p className="admin-warning" role="alert">{error}</p>}{notice && <p className="admin-notice" role="status">{notice}</p>}</form><WeeklyMail profile={profile} onSaved={onSaved} /><DeleteAccount /></>;
+}
+
+// Saves at once, apart from the profile form.
+function WeeklyMail({ profile, onSaved }: { profile: AccountProfile; onSaved: (profile: AccountProfile) => void }) {
+  const api = useAdministrationApi();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function change(enabled: boolean) {
+    if (busy) return;
+    setBusy(true); setError("");
+    try {
+      await api("/weekly-mail", jsonRequest("PUT", { enabled }));
+      onSaved({ ...profile, weekly_mail_off_at: enabled ? null : new Date().toISOString() });
+    } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); }
+  }
+  return <div className="admin-form account-form"><div className="account-sections"><section className="dash-card"><div className="account-section-title"><Mail size={20} /><h2>Weekmail</h2></div>
+    <p>Op vrijdagochtend een mail met wat er nog openstaat en welke bonnen missen. Je krijgt hem alleen als er iets te doen is.{!profile.email_verified_at && " Bevestig eerst je e-mailadres; tot die tijd versturen we niets."}</p>
+    <label className="account-check"><input type="checkbox" checked={!profile.weekly_mail_off_at} disabled={busy} onChange={event => void change(event.target.checked)} /> Stuur mij de weekmail</label>
+    {error && <p className="admin-warning" role="alert">{error}</p>}</section></div></div>;
 }
 
 // Separate form: it must never be submitted together with the profile changes.
