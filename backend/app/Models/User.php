@@ -29,6 +29,7 @@ class User extends Authenticatable implements MustVerifyEmail
     protected $hidden = [
         'password',
         'remember_token',
+        'weekly_mail_sent_for',
     ];
 
     protected function casts(): array
@@ -36,6 +37,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'autopilot_paused_at' => 'datetime',
+            'weekly_mail_off_at' => 'datetime',
             'password'          => 'hashed', // => geen Hash::make() in controller
         ];
     }

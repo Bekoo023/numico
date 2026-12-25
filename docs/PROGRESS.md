@@ -198,7 +198,13 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [x] Browsertest 25 dec (headless Chrome, lokale stack): 8 bonnen in één klik, 1 betaling gekoppeld, vraag beantwoord met "Ja, altijd" → regel actief; lijst ook op 390 px zonder overloop
 - [x] Backendtests 25 dec: 177 gedraaid, 176 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon
 - [x] Productietest 25 dec na de merge (PR #49, deploy 42) met een tijdelijk e2e-account en vooraf ingevulde voorbeeldbonnen (geen AI-aanroepen): 2 bonnen in één klik goedgekeurd, 1 betaling gekoppeld, vraag beantwoord met "Ja, altijd" → regel actief; 390 px zonder overloop; route zonder login 401; releasemail vanzelf verstuurd om 15:35 UTC. Opgeruimd via `DELETE /api/user` → 200; alle tabellen gelijk aan de beginstand (2 gebruikers, 6047/895), 0 fouten
-- [ ] Weekmail aan de ondernemer over missende bonnen
+- [x] Weekmail aan de ondernemer (branch `feature/weekmail-ondernemer`): vrijdag 8:00, echte cijfers per gebruiker, één keer per week — `WeeklyMailTest::test_the_mail_holds_the_real_figures_of_this_user_only`, `test_no_mail_without_work_a_confirmed_address_or_when_switched_off`, `test_a_failed_mail_is_tried_again_and_does_not_stop_the_others`, `test_the_mail_is_scheduled_on_friday_morning_dutch_time`
+- [x] Missende bonnen op de pagina Bank, weg te klikken per betaling of per naam — `test_payments_that_need_no_receipt_are_not_listed`, `test_a_payment_or_a_name_can_be_clicked_away_and_put_back`, `test_another_account_cannot_see_or_change_these_payments`
+- [x] Uitzetten via de link in de mail en bij Mijn account; banktekst kan geen link in de mail zetten — `test_the_link_in_the_mail_switches_only_this_users_mail_off`, `test_bank_text_cannot_add_links_to_the_mail`
+- [x] Migratie M7 (3 optionele kolommen): `--pretend` bekeken; op een kopie van de lokale testdatabase totalen per gebruiker vóór en na gelijk
+- [x] Browsertest 25 dec (headless Chrome, lokale stack): mail bekeken, betaling weggeklikt en teruggezet, weekmail uit via de link en weer aan bij Mijn account; 390 px zonder afgekapte knoppen
+- [x] Backendtests 25 dec: 186 gedraaid, 185 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon
+- [ ] Weekmail op productie gecontroleerd
 - [ ] Kwartaalpakket voor de boekhouder
 
 Fase 7b en 7c:

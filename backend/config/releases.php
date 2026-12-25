@@ -19,4 +19,12 @@ return [
             'Numico vraagt zelf of een leverancier voortaan altijd dezelfde categorie krijgt.',
         ],
     ],
+    '2026-12-weekmail-ondernemers' => [
+        'title' => 'Weekmail voor ondernemers',
+        'items' => [
+            'Ondernemers krijgen op vrijdagochtend een mail met wat er nog openstaat, maar alleen als er iets te doen is.',
+            'Daarin staat ook van welke betalingen nog een bon mist.',
+            'Op de pagina Bank geven ze aan dat een betaling geen bon nodig heeft, zoals huur of belasting.',
+        ],
+    ],
 ];
