@@ -35,4 +35,11 @@ return [
             'Kort na het einde van een kwartaal krijgen ze een mail dat het pakket klaarstaat.',
         ],
     ],
+    '2026-12-welkomstscherm' => [
+        'title' => 'Welkomstscherm voor nieuwe gebruikers',
+        'items' => [
+            'Nieuwe gebruikers zien op het overzicht stap voor stap hoe ze beginnen, tot alles is ingesteld.',
+            'In je weekbericht staat nu hoeveel accounts elke stap hebben gehaald. Zo zie je waar mensen vastlopen.',
+        ],
+    ],
 ];

@@ -8,8 +8,9 @@ const available = [
   "Leverancier, datum, bedragen en btw automatisch uitlezen",
   "Zelf controleren en corrigeren voordat een bon meetelt",
   "Uitgaven en btw per periode, valuta's apart",
-  "Bankafschriften importeren en zelf aan bonnen koppelen",
-  "Export als ZIP met CSV en de originele bestanden",
+  "Bonnen en facturen doorsturen vanuit je mail",
+  "Bankafschriften importeren en zien van welke betalingen de bon mist",
+  "Kwartaalpakket voor je boekhouder: alle bonnen en de btw in één bestand",
   "Assistent voor vragen over je eigen bonnen",
 ];
 

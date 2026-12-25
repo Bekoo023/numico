@@ -7,6 +7,7 @@ use App\Http\Controllers\BankImportController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\MissingReceiptController;
 use App\Http\Controllers\WeeklyMailController;
+use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\RuleController;
 use App\Http\Controllers\InboundWebhookController;
 use App\Http\Controllers\InboxController;
@@ -38,6 +39,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Deleting the account asks for the password; the limit stops password guessing from an open session.
     Route::delete('/user', [ProfileController::class, 'destroy'])->middleware('throttle:5,1,delete-account');
     Route::post('/email/verification-notification', [AuthController::class, 'resendVerification'])->middleware('throttle:3,1,resend-verification');
+    // The first steps of a new user, shown on the overview.
+    Route::get('/welcome', WelcomeController::class)->middleware('throttle:60,1,welcome');
     Route::get('/receipts', [ReceiptController::class, 'index']);
     Route::get('/receipts/export', ReceiptExportController::class)->middleware('throttle:10,1,export');
     Route::post('/receipts', [ReceiptController::class, 'store'])->middleware('throttle:30,1,upload');

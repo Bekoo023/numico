@@ -81,7 +81,7 @@ class OwnerMailTest extends TestCase
         [$subject, $text] = $this->sent()[0];
         $this->assertSame('Numico: zo ging het deze week', $subject);
         foreach (['14-12-2026 tot en met 20-12-2026', '1 nieuw account (totaal 2)', '3 nieuwe bonnen, 2 gecontroleerd, 1 niet te lezen', 'Numico had 1 van de 2 bonnen meteen goed',
-            'Het vaakst aangepast: de categorie (1 keer)', '$0,02 die week, $0,05 deze maand van je $10,69', '1 account heeft nog geen bon', '1 bon wacht al langer dan een week'] as $part) {
+            'Het vaakst aangepast: de categorie (1 keer)', '$0,02 die week, $0,05 deze maand van je $10,69', '1 account heeft nog geen bon', '1 met een bon, 1 met een goedgekeurde bon, 0 met bankgegevens, 0 met een eigen Numico-adres', '1 bon wacht al langer dan een week'] as $part) {
             $this->assertStringContainsString($part, $text);
         }
         foreach (['Geheime', 'geheim@', '987'] as $private) {

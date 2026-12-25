@@ -215,6 +215,11 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [x] Productietest 25 dec na de merge (PR #53) met een tijdelijk e2e-account en voorbeeldgegevens (geen AI-aanroepen): pakket van het 4e kwartaal gedownload via mynumico.com, met 3 originele bonnen, EUR en USD apart en elke betaling zonder bon met de juiste reden; `users:quarter --user` verstuurde één mail naar het testadres van Resend en de tweede keer niets; andere gebruikers kregen niets; routes zonder login 401; 390 px zonder afgekapte onderdelen. Opgeruimd via `DELETE /api/user` → 200; 2 gebruikers en 2 bevestigde EUR-bonnen 6047/895, ongewijzigd; 0 failed_jobs; releasemail vanzelf verstuurd om 16:05 UTC
 - [x] Gevonden bij die test en hersteld (branch `fix/kwartaalmail-bankdatum`): de kwartaalmail vroeg om een nieuw bankbestand terwijl er al latere betalingen waren — `QuarterPackageTest::test_the_mail_does_not_ask_for_bank_data_that_is_already_there`; 193 tests gedraaid, 192 geslaagd (1 bekende Windows-test)
 - [ ] Eerste echte kwartaalmail verstuurd (5 januari 2027)
+- [x] Welkomstscherm met de eerste stappen (branch `feature/welkomstscherm`), ander account en login — `WelcomeTest::test_each_step_is_done_after_the_user_took_it_and_never_by_another_account`, `test_the_mail_step_is_left_out_when_mailing_is_off_and_a_login_is_required`
+- [x] Weekbericht aan de eigenaar telt hoe ver accounts zijn — `OwnerMailTest::test_the_weekly_report_counts_only_last_week_and_is_sent_once`
+- [x] Browsertest 25 dec (headless Chrome, verse lokale database): geregistreerd via `/register?plan=pilot`, stappen afgevinkt, verbergen blijft na herladen; 390 px zonder afgekapte onderdelen
+- [x] Backendtests 25 dec: 195 gedraaid, 194 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon; geen migratie
+- [ ] Welkomstscherm op productie gecontroleerd
 
 Fase 7b en 7c:
 
