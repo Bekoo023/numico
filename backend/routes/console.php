@@ -15,5 +15,7 @@ Schedule::command('operations:watch')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('owner:weekly')->cron('0 8-12 * * 1')->timezone('Europe/Amsterdam');
 // Friday morning, with the same retries; only users who still have something to do.
 Schedule::command('users:weekly')->cron('0 8-12 * * 5')->timezone('Europe/Amsterdam')->withoutOverlapping();
+// Days 5 to 7 after a quarter: late enough for the last bank payments, early enough for the VAT return.
+Schedule::command('users:quarter')->cron('0 8-12 5-7 1,4,7,10 *')->timezone('Europe/Amsterdam')->withoutOverlapping();
 Schedule::command('owner:releases')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('inbound:poll')->everyMinute()->withoutOverlapping();

@@ -27,4 +27,12 @@ return [
             'Op de pagina Bank geven ze aan dat een betaling geen bon nodig heeft, zoals huur of belasting.',
         ],
     ],
+    '2026-12-kwartaalpakket' => [
+        'title' => 'Kwartaalpakket voor de boekhouder',
+        'items' => [
+            'Ondernemers downloaden per kwartaal één bestand met alle bonnen, een overzicht van de btw en een lijst van betalingen zonder bon.',
+            'Ze zien vooraf wat er voor dat kwartaal nog mist.',
+            'Kort na het einde van een kwartaal krijgen ze een mail dat het pakket klaarstaat.',
+        ],
+    ],
 ];

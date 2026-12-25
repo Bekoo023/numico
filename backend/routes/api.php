@@ -11,6 +11,7 @@ use App\Http\Controllers\RuleController;
 use App\Http\Controllers\InboundWebhookController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\QuarterController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ReceiptExportController;
 use App\Http\Controllers\ReviewItemController;
@@ -80,6 +81,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Reopens a confirmed receipt, with a reason; exports that contain it are marked as outdated.
     Route::post('/receipts/{receipt}/undo', [ReceiptController::class, 'undo'])->where('receipt', '[0-9]{1,18}')->middleware('throttle:30,1,receipt-undo');
     Route::get('/exports', [ReceiptExportController::class, 'index'])->middleware('throttle:60,1,exports');
+    // Everything the bookkeeper needs for one quarter, in one ZIP.
+    Route::get('/quarters', [QuarterController::class, 'index'])->middleware('throttle:60,1,quarters');
+    Route::get('/quarters/{year}/{quarter}/export', [QuarterController::class, 'export'])->where(['year' => '20[0-9]{2}', 'quarter' => '[1-4]'])->middleware('throttle:10,1,quarter-export');
     // Phase 7a: the switch for all automatic help, and how often proposals were right.
     Route::get('/autopilot', [AutopilotController::class, 'show'])->middleware('throttle:60,1,autopilot');
     Route::put('/autopilot', [AutopilotController::class, 'update'])->middleware('throttle:30,1,autopilot-update');

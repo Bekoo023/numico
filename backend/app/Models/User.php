@@ -30,6 +30,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
         'remember_token',
         'weekly_mail_sent_for',
+        'quarter_mail_sent_for',
     ];
 
     protected function casts(): array

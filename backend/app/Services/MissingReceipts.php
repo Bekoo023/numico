@@ -15,14 +15,15 @@ class MissingReceipts
     public const DAYS = 90;
 
     /** Call ReceiptMatcher::suggest() first: a payment with a likely receipt is not missing one. */
-    public static function query(int $userId): Builder
+    public static function query(int $userId, ?string $from = null, ?string $to = null): Builder
     {
         $receipts = fn () => Receipt::where('user_id', $userId);
         $always = BankTransaction::where('user_id', $userId)->where('no_receipt', 'always')->whereNotNull('counterparty_name')->distinct()->pluck('counterparty_name')->all();
         $ownAccounts = BankTransaction::where('user_id', $userId)->whereNotNull('account_iban')->distinct()->pluck('account_iban')->all();
 
         return BankTransaction::where('user_id', $userId)->where('amount_cents', '<', 0)->whereNull('no_receipt')
-            ->whereDate('booked_on', '>=', Carbon::now('Europe/Amsterdam')->subDays(self::DAYS)->toDateString())
+            ->whereDate('booked_on', '>=', $from ?? Carbon::now('Europe/Amsterdam')->subDays(self::DAYS)->toDateString())
+            ->when($to, fn ($q) => $q->whereDate('booked_on', '<=', $to))
             ->whereNotIn('id', $receipts()->whereNotNull('bank_transaction_id')->select('bank_transaction_id'))
             ->whereNotIn('id', ReceiptMatch::where('user_id', $userId)->where('status', 'suggested')
                 ->whereIn('receipt_id', $receipts()->whereNull('bank_transaction_id')->select('id'))->select('bank_transaction_id'))

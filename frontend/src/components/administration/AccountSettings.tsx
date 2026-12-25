@@ -43,9 +43,9 @@ function WeeklyMail({ profile, onSaved }: { profile: AccountProfile; onSaved: (p
       onSaved({ ...profile, weekly_mail_off_at: enabled ? null : new Date().toISOString() });
     } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); }
   }
-  return <div className="admin-form account-form"><div className="account-sections"><section className="dash-card"><div className="account-section-title"><Mail size={20} /><h2>Weekmail</h2></div>
-    <p>Op vrijdagochtend een mail met wat er nog openstaat en welke bonnen missen. Je krijgt hem alleen als er iets te doen is.{!profile.email_verified_at && " Bevestig eerst je e-mailadres; tot die tijd versturen we niets."}</p>
-    <label className="account-check"><input type="checkbox" checked={!profile.weekly_mail_off_at} disabled={busy} onChange={event => void change(event.target.checked)} /> Stuur mij de weekmail</label>
+  return <div className="admin-form account-form"><div className="account-sections"><section className="dash-card"><div className="account-section-title"><Mail size={20} /><h2>Mails van Numico</h2></div>
+    <p>Op vrijdagochtend een mail met wat er nog openstaat, alleen als er iets te doen is. En na elk kwartaal een mail dat je pakket voor de boekhouder klaarstaat.{!profile.email_verified_at && " Bevestig eerst je e-mailadres; tot die tijd versturen we niets."}</p>
+    <label className="account-check"><input type="checkbox" checked={!profile.weekly_mail_off_at} disabled={busy} onChange={event => void change(event.target.checked)} /> Stuur mij deze mails</label>
     {error && <p className="admin-warning" role="alert">{error}</p>}</section></div></div>;
 }
 

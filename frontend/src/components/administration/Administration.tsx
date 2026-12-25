@@ -10,6 +10,7 @@ import ReceiptStatus from "./ReceiptStatus";
 import BulkUpload, { BATCH_LIMIT } from "./BulkUpload";
 import EmailInbox from "./EmailInbox";
 import ExportHistory from "./ExportHistory";
+import QuarterPackage from "./QuarterPackage";
 import ReviewList from "./ReviewList";
 import type { ReviewReason } from "./ReviewList";
 import { Link, useSearchParams } from "react-router-dom";
@@ -185,6 +186,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
     </div>
 
     {view === "review" && <ReviewList revision={revision + refresh} onOpen={(receipt, reasons) => { setSelectedReasons(reasons); setSelected(receipt); }} onOpenId={id => { setSelectedReasons([]); void openReceipt(id); }} onApproved={(message, asked) => { setNotice(message); setOffers(asked); reload(); requestAnimationFrame(() => feedback.current?.scrollIntoView({ block: "start" })); }} />}
+    {view === "receipts" && <QuarterPackage revision={revision + refresh} onDownloaded={reload} />}
     {view === "receipts" && <section className="dash-card admin-receipts" id="receipts"><div className="dash-section-heading"><div><h2>Bonnetjes</h2></div><span className="dash-tag">{receiptPage?.total ?? "—"} resultaten</span></div>
       <div className="admin-toolbar"><label className="admin-search"><Search size={16} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Zoek leverancier of bestandsnaam…" aria-label="Bonnetjes zoeken" maxLength={255} /></label><label><span className="admin-sr-only">Status filteren</span><select aria-label="Status filteren" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">Alle statussen</option>{Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label></div>
       {(attention || undated) && <div className="active-filters">{attention && <button className="dash-button" onClick={() => { setAttention(false); setPage(1); }}>Nog controleren ×</button>}{undated && <button className="dash-button" onClick={() => { setUndated(false); setPage(1); }}>Zonder datum ×</button>}</div>}
