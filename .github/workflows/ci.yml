@@ -39,7 +39,17 @@ jobs:
         run: |
           cp .env.example .env
           php artisan key:generate
-      - run: php artisan test
+      - run: php artisan test --log-junit "${{ runner.temp }}/numico.xml"
+      - name: ONYX Sentinel
+        if: always()
+        run: python3 ../tools/sentinel.py "${{ runner.temp }}/numico.xml"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: onyx-sentinel
+          path: backend/sentinel.json
+          retention-days: 7
+          if-no-files-found: error
 
   frontend:
     name: Frontend (types, lint, build)
@@ -73,7 +83,7 @@ jobs:
             echo "::error::A secrets file is tracked by git."; exit 1
           fi
           pattern='sk-(proj-)?[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|APP_KEY=base64:[A-Za-z0-9+/=]{20,}'
-          if git grep -nE "$pattern" -- . ':!*.lock' ':!*package-lock.json'; then
+          if git grep -lE "$pattern" -- . ':!*.lock' ':!*package-lock.json'; then
             echo "::error::Possible credential found in tracked files."; exit 1
           fi
           echo "No credentials found."
