@@ -341,12 +341,49 @@ class AdministrationTest extends TestCase
         $this->receipt($other, ['vendor' => 'SECRET_OTHER_VENDOR']);
         AdministrationMessage::create(['user_id' => $other->id, 'role' => 'user', 'content' => 'SECRET_OTHER_MESSAGE']);
         Http::fake(['api.openai.com/*' => Http::response($this->aiReply('Je hebt 121 euro uitgegeven.', [['type' => 'url_citation', 'url' => 'https://www.belastingdienst.nl/', 'title' => 'Belastingdienst']]))]);
-        $this->postJson('/api/administration/chat', ['message' => 'Hoeveel heb ik uitgegeven?'])->assertCreated()->assertJsonPath('messages.1.sources.0.title', 'Belastingdienst');
+        $this->postJson('/api/administration/chat', ['message' => 'Wat zijn mijn grootste uitgaven?'])->assertCreated()->assertJsonPath('messages.1.sources.0.title', 'Belastingdienst');
         $this->getJson('/api/administration/chat')->assertOk()->assertJsonCount(2, 'messages')->assertDontSee('SECRET_OTHER');
-        Http::assertSent(fn ($request) => str_contains($request['instructions'], 'MyVendor') && ! str_contains(json_encode($request->data()), 'SECRET_OTHER') && $request['tools'][0]['type'] === 'web_search');
+        Http::assertSent(fn ($request) => str_contains($request['instructions'], 'MyVendor') && ! str_contains(json_encode($request->data()), 'SECRET_OTHER') && $request['tools'][0]['type'] === 'web_search' && str_contains($request['instructions'], 'Begin met het antwoord zelf'));
         $mine->update(['total_cents' => 24200]);
         $this->postJson('/api/administration/chat', ['message' => 'En nu?'])->assertCreated();
         Http::assertSent(fn ($request) => str_contains($request['instructions'], '24200') && count($request['input']) === 3);
+    }
+
+    public function test_chat_totals_answer_directly_for_the_chosen_period_without_a_model(): void
+    {
+        $user = $this->account();
+        Sanctum::actingAs($user);
+        $this->receipt($user, ['total_cents' => 12100]);
+        $this->receipt($user, ['total_cents' => -1210, 'vat_cents' => -210]);
+        $this->receipt($user, ['currency' => 'USD', 'total_cents' => 3000]);
+        $this->receipt($user, ['status' => 'review', 'total_cents' => 5800]);
+        $this->receipt($user, ['receipt_date' => '2025-01-01']);
+        $this->receipt($this->account('other@example.test'), ['total_cents' => 99999]);
+
+        $this->postJson('/api/administration/chat', [
+            'message' => 'Hoeveel heb ik uitgegeven?', 'from' => '2026-10-01', 'to' => '2026-10-31',
+        ])->assertCreated()
+            ->assertJsonPath('messages.1.content', "**€ 108,90** · **USD 30,00**\n\nTotaal inclusief btw op 3 gecontroleerde bonnen. Periode: 01-10-2026 t/m 31-10-2026.")
+            ->assertJsonPath('messages.1.sources', []);
+        $this->getJson('/api/administration/chat')->assertOk()->assertJsonCount(2, 'messages');
+        $this->postJson('/api/administration/chat', [
+            'message' => 'Hoeveel heb ik uitgegeven?', 'from' => '2028-01-01',
+        ])->assertCreated()->assertSee('Geen gecontroleerde bonnen')->assertDontSee('€ 0,00');
+        Http::assertNothingSent();
+    }
+
+    public function test_chat_review_count_keeps_processing_separate_and_does_not_call_ai(): void
+    {
+        $user = $this->account();
+        Sanctum::actingAs($user);
+        $this->receipt($user);
+        $this->receipt($user, ['status' => 'review']);
+        $this->receipt($user, ['status' => 'processing']);
+        $this->receipt($this->account('other@example.test'), ['status' => 'review']);
+
+        $this->postJson('/api/administration/chat', ['message' => 'Hoeveel bonnen moet ik nog controleren?'])
+            ->assertCreated()->assertJsonPath('messages.1.content', "Er staat **1 bon** klaar om te controleren. Eén bon wordt nog uitgelezen.\n\nPeriode: alle bonnen.");
+        Http::assertNothingSent();
     }
 
     public function test_failed_chat_does_not_save_fake_answers_or_duplicate_user_messages(): void
