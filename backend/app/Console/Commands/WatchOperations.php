@@ -4,31 +4,41 @@ namespace App\Console\Commands;
 
 use App\Models\AuditEvent;
 use App\Models\InboundDelivery;
+use App\Models\ProcessingRun;
 use App\Models\Receipt;
+use App\Services\AdministrationAi;
 use App\Services\AiBudget;
+use App\Services\AppErrors;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
 /**
- * Warns the operator about tasks that hang and an AI budget that runs out. The mail is sent from
+ * Warns the operator about anything that needs a person: hanging tasks, errors, unreadable
+ * receipts, a rejected or empty OpenAI account and an AI budget that runs out. The mail is sent from
  * here, not through the queue: a stopped worker is exactly what it has to report.
  */
 class WatchOperations extends Command
 {
     protected $signature = 'operations:watch';
 
-    protected $description = 'Warn about tasks running longer than ten minutes and an AI budget over 80%';
+    protected $description = 'Warn the operator about hanging tasks, errors, failed readings and AI problems';
 
     public const TASK_MINUTES = 10;
 
     public const BUDGET_PERCENT = 80;
 
+    /** Unreadable receipts in 24 hours: this many, and at least a quarter of what was read. */
+    public const FAILED_RECEIPTS = 5;
+
     public function handle(): int
     {
         $this->stuckTasks();
         $this->budget();
+        $this->aiAccount();
+        $this->failedReadings();
+        $this->appErrors();
 
         return self::SUCCESS;
     }
@@ -45,6 +55,37 @@ class WatchOperations extends Command
         if ($receipts || $mails) {
             $this->warnOnce('stuck-tasks', now()->addHours(6), 'Numico: taken blijven hangen',
                 "Langer dan ".self::TASK_MINUTES." minuten bezig: $receipts bon(nen) en $mails mail(s). Controleer of de queue-worker draait en bekijk de mislukte taken.");
+        }
+    }
+
+    private function aiAccount(): void
+    {
+        if (Cache::has(AdministrationAi::QUOTA_PAUSE_KEY)) {
+            $this->warnOnce('ai-quota', now()->addDay(), 'Numico: je OpenAI-tegoed is op',
+                'Nieuwe bonnen worden niet uitgelezen tot je het tegoed aanvult op platform.openai.com. De bonnen blijven bewaard.');
+        }
+        if (Cache::has(AdministrationAi::KEY_REJECTED)) {
+            $this->warnOnce('ai-key', now()->addDay(), 'Numico: OpenAI weigert de sleutel',
+                'Nieuwe bonnen worden niet uitgelezen. Controleer OPENAI_API_KEY in Laravel Cloud. De bonnen blijven bewaard.');
+        }
+    }
+
+    private function failedReadings(): void
+    {
+        $read = Receipt::whereIn('id', ProcessingRun::where('started_at', '>=', now()->subDay())->select('receipt_id'));
+        $total = (clone $read)->count();
+        $failed = (clone $read)->where('status', 'failed')->count();
+        if ($failed >= self::FAILED_RECEIPTS && $failed * 4 >= $total) {
+            $this->warnOnce('failed-readings', now()->addDay(), 'Numico: veel bonnen niet te lezen',
+                "In de laatste 24 uur mislukte het uitlezen van $failed van de $total bonnen. Laat uitzoeken waar dat aan ligt.");
+        }
+    }
+
+    private function appErrors(): void
+    {
+        if ($errors = AppErrors::recent()) {
+            $this->warnOnce('app-errors', now()->addHours(6), 'Numico: er ging iets mis in de app',
+                "In de afgelopen twee uur zijn er $errors onverwachte fout(en) geweest. Een klant kan daar last van hebben. De details staan in het logboek van Laravel Cloud.");
         }
     }
 
