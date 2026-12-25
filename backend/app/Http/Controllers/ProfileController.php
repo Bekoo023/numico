@@ -14,11 +14,10 @@ use App\Models\ReceiptMatch;
 use App\Models\Export;
 use App\Models\ProcessingRun;
 use App\Models\Receipt;
-use App\Services\ReceiptStorage;
+use App\Services\FileDeletion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -68,8 +67,9 @@ class ProfileController extends Controller
         if (! Hash::check($request->input('password'), $user->password)) {
             throw ValidationException::withMessages(['password' => 'Dit wachtwoord klopt niet. Je account is niet verwijderd.']);
         }
-        $paths = Receipt::where('user_id', $user->id)->pluck('path')->all();
-        DB::transaction(function () use ($user) {
+        $files = DB::transaction(function () use ($user) {
+            // In the same transaction: a deleted account always leaves the instruction to remove its files.
+            $files = FileDeletion::ofAccount($user->id);
             // Explicit deletes instead of relying on foreign-key cascades alone.
             // Matches and receipt links first: they point at bank transactions.
             ReceiptMatch::where('user_id', $user->id)->delete();
@@ -88,16 +88,15 @@ class ProfileController extends Controller
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
             $user->tokens()->delete();
             $user->delete();
+
+            return $files;
         });
         // Files go after the commit: a failed transaction must not leave receipts without originals.
-        $disk = ReceiptStorage::disk();
-        try {
-            $disk->delete($paths);
-            $disk->deleteDirectory('receipts/'.$user->id);
-        } catch (\Throwable $e) {
-            Log::error('Receipt files of a deleted account could not be removed.', ['user_id' => $user->id, 'files' => count($paths)]);
-        }
+        // What storage refuses now is retried by receipts:remove-deleted-files.
+        $pending = FileDeletion::run($files) > 0;
 
-        return response()->json(['message' => 'Je account en al je gegevens zijn verwijderd.']);
+        return response()->json(['files_pending' => $pending, 'message' => $pending
+            ? 'Je account is verwijderd. Je originele bonnen worden zo snel mogelijk gewist.'
+            : 'Je account en al je gegevens zijn verwijderd.']);
     }
 }

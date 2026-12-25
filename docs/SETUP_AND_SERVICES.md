@@ -13,7 +13,9 @@ Wat Numico nodig heeft om buiten de ontwikkelmachine te draaien. Een dienst acti
 | **GitHub Actions** | CI | Workflow toegevoegd | gratis binnen de limieten | — |
 | Inkomende mail-webhook (fase 6) | Bonnen doorsturen | Later | provider-afhankelijk | Beslissen in fase 6; bij voorkeur dezelfde provider |
 
-Juridisch, ook vóór de eerste pilotgebruiker: een **privacyverklaring** die OpenAI als subverwerker noemt, de opslaglocatie en bewaartermijn vastlegt, en een **korte schriftelijke pilotafspraak**.
+Juridisch, ook vóór de eerste pilotgebruiker: een **privacyverklaring** die OpenAI als subverwerker noemt, de opslaglocatie en bewaartermijn vastlegt, en een **korte schriftelijke pilotafspraak**. De privacyverklaring staat op `/privacy`. Voor de gegevens van anderen in bonnen en bankafschriften is ook een verwerkersovereenkomst met de klant nodig: zie het concept in [`VERWERKERSOVEREENKOMST_CONCEPT.md`](VERWERKERSOVEREENKOMST_CONCEPT.md).
+
+**Back-ups en bewaartermijn (gecontroleerd 25 dec 2026):** de databasecluster heeft dagelijkse snapshots met `retention_days` 1; er stond er één. Volgens de documentatie van Laravel Cloud blijven binaire logs ongeveer 8 dagen staan. De bucket met bonnen heeft geen eigen back-up. Wijzig je de bewaartermijn of maak je een handmatige back-up (die blijft staan tot je hem verwijdert), pas dan `Privacy.tsx` en het concept aan. Na het terugzetten van een back-up kunnen verwijderde accounts terugkomen: verwijder die opnieuw.
 
 ## 2. Hostingeisen
 
