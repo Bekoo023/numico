@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\AuditEvent;
+use App\Models\BankTransaction;
 use App\Models\ChatRun;
+use App\Models\Inbox;
 use App\Models\ProcessingRun;
 use App\Models\Receipt;
 use App\Models\User;
@@ -47,6 +49,10 @@ class OwnerReport
         if ($worst) {
             $lines[] = 'Het vaakst aangepast: '.self::FIELDS[$worst]." ({$fields[$worst]} keer)";
         }
+        // Where users stop: the step with the biggest drop is the one to improve.
+        $reached = fn ($query) => $query->distinct()->count('user_id');
+        $lines[] = 'Hoe ver je accounts zijn: '.$reached(Receipt::query()).' met een bon, '.$reached(Receipt::where('status', 'confirmed')).' met een goedgekeurde bon, '
+            .$reached(BankTransaction::query()).' met bankgegevens, '.$reached(Inbox::whereNull('revoked_at')).' met een eigen Numico-adres';
         $lines[] = 'AI-kosten: '.self::money($cost).' die week, '.self::money($month['cost_micros']).' deze maand'.($budget > 0 ? ' van je '.self::money($budget) : '').'. Zoekopdrachten van de assistent zitten hier niet in';
 
         $advice = self::advice($receipts, $failed, $measured, $worst ? $fields[$worst] : 0, $worst, $month['unpriced']);

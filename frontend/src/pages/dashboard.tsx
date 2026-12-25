@@ -13,6 +13,7 @@ import AccountSettings from "../components/administration/AccountSettings";
 import BankImport from "../components/administration/BankImport";
 import Rules from "../components/administration/Rules";
 import VerificationNotice from "../components/administration/VerificationNotice";
+import Welcome from "../components/administration/Welcome";
 
 
 type Profile = { id: number; voornaam: string; achternaam: string; email: string; email_verified_at?: string | null; bedrijfsnaam?: string | null; kvk_nummer?: string | null; aantal_werknemers?: number | null };
@@ -107,8 +108,8 @@ export default function Dashboard() {
 }
 
 export function DashboardAdministration({ view }: { view: "overview" | "upload" | "receipts" | "review" }) {
-  const { refresh } = useOutletContext<DashboardContext>();
-  return <div className={"dash-page dash-page-" + view}><Administration key={view} refresh={refresh} view={view} /></div>;
+  const { refresh, profile } = useOutletContext<DashboardContext>();
+  return <div className={"dash-page dash-page-" + view}>{view === "overview" && profile && <Welcome key={profile.id} userId={profile.id} name={profile.voornaam} refresh={refresh} />}<Administration key={view} refresh={refresh} view={view} /></div>;
 }
 
 export function DashboardBank() {

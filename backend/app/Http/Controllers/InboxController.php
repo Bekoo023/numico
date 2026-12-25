@@ -12,7 +12,7 @@ class InboxController extends Controller
 {
     public const MAX_EXTRA_SENDERS = 5;
 
-    private static function available(): bool
+    public static function available(): bool
     {
         return config('numico.inbound.domain') && (config('numico.inbound.webhook_secret') || config('numico.inbound.poll'));
     }

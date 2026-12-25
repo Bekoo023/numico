@@ -169,3 +169,12 @@
 .dashboard-pages .receipt-undo { border-color: #ffffff24; }
 .dashboard-pages .rules-inline { background: #0f1a2b; border-color: #ffffff24; color: inherit; }
 .dashboard-pages .email-inbox-address code { background: #0f1a2b; color: #d7e3ef; border: 1px solid #ffffff1f; }
+.welcome-card { margin-bottom: 22px; }
+.welcome-steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.welcome-steps li { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--workspace-border); }
+.welcome-steps li > div { flex: 1; min-width: 200px; }
+.welcome-steps p { margin: 4px 0 0; color: var(--workspace-muted); font-size: 13px; line-height: 1.5; }
+.welcome-number { width: 28px; height: 28px; display: grid; place-items: center; flex-shrink: 0; border: 1px solid var(--workspace-border); border-radius: 50%; font-size: 13px; }
+.welcome-steps .is-current .welcome-number { border-color: var(--workspace-accent); color: var(--workspace-accent); }
+.welcome-steps .is-complete { color: var(--workspace-muted); }
+.welcome-steps .is-complete .welcome-number { color: #a0ddca; background: #78c5ad15; }

@@ -154,6 +154,10 @@ Na het bevestigen geeft de API `rule_offers`: vanaf de tweede bon op rij met dez
 - Elke download komt in `exports`. Een aangepaste of later bevestigde bon maakt het pakket verouderd.
 - `users:quarter` mailt op 5 januari, april, juli en oktober om 8:00 Nederlandse tijd (opnieuw tot en met de 7e) dat het vorige kwartaal klaarstaat, één keer per kwartaal (`gebruikers.quarter_mail_sent_for`, M8). Uitzetten gaat samen met de weekmail. `App\Services\MailRun` verstuurt beide mails.
 
+### Eerste stappen van een nieuwe gebruiker
+
+`GET /welcome` geeft per stap of die gedaan is: bon toegevoegd, bon goedgekeurd, bankgegevens geïmporteerd, eigen Numico-adres (`null` als bonnen mailen uitstaat). `Welcome.tsx` toont ze op het overzicht tot alles gedaan is. "Verbergen" wordt per gebruiker in de browser onthouden, niet op de server. `owner:weekly` telt hoeveel accounts elke stap hebben gehaald, zonder namen.
+
 ### Mails aan de eigenaar
 
 Alles gaat naar `ALERT_EMAIL` (leeg = uit) en bevat alleen aantallen en AI-kosten, nooit namen, bonbedragen of documenten.
