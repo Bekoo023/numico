@@ -57,6 +57,8 @@ class QuarterPackage
             'open' => $this->open()->count(),
             'missing' => MissingReceipts::query($this->user->id, $this->from, $this->to)->count(),
             'bank_until' => ($last = $payments->max('booked_on')) ? Carbon::parse($last)->toDateString() : null,
+            // Payments after the quarter mean its bank data was imported to the end.
+            'bank_continues' => BankTransaction::where('user_id', $this->user->id)->whereDate('booked_on', '>', $this->to)->exists(),
             'exported_at' => $export?->created_at?->toISOString(),
             // A receipt confirmed after the download is missing from that file.
             'export_outdated' => $export && ($export->stale_at || array_diff($confirmed->pluck('id')->all(), $export->receipt_ids ?? [])),

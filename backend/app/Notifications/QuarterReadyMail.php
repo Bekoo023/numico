@@ -25,7 +25,7 @@ class QuarterReadyMail extends UserMail
         }
         if (! $s['bank_until']) {
             $mail->line('- Er zijn geen bankgegevens van dit kwartaal, dus missende bonnen kan Numico niet zien');
-        } elseif ($s['bank_until'] < Carbon::parse($s['to'])->subDays(7)->toDateString()) {
+        } elseif (! $s['bank_continues'] && $s['bank_until'] < Carbon::parse($s['to'])->subDays(7)->toDateString()) {
             $mail->line('- De laatste bankbetaling in Numico is van '.Carbon::parse($s['bank_until'])->locale('nl')->translatedFormat('j F').'. Importeer een nieuw bestand voor de rest van het kwartaal');
         }
         $mail->action('Naar je kwartaalpakket', config('numico.frontend_url').'/dashboard/bonnetjes');

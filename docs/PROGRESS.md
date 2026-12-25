@@ -212,7 +212,9 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [x] Migratie M8 (1 optionele kolom): `--pretend` bekeken; op een kopie van de lokale testdatabase totalen per gebruiker vóór en na gelijk
 - [x] Browsertest 25 dec (headless Chrome, lokale stack): pakket gedownload en uitgepakt, overzicht en mail bekeken; 390 px zonder afgekapte onderdelen
 - [x] Backendtests 25 dec: 192 gedraaid, 191 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon
-- [ ] Kwartaalpakket op productie gecontroleerd
+- [x] Productietest 25 dec na de merge (PR #53) met een tijdelijk e2e-account en voorbeeldgegevens (geen AI-aanroepen): pakket van het 4e kwartaal gedownload via mynumico.com, met 3 originele bonnen, EUR en USD apart en elke betaling zonder bon met de juiste reden; `users:quarter --user` verstuurde één mail naar het testadres van Resend en de tweede keer niets; andere gebruikers kregen niets; routes zonder login 401; 390 px zonder afgekapte onderdelen. Opgeruimd via `DELETE /api/user` → 200; 2 gebruikers en 2 bevestigde EUR-bonnen 6047/895, ongewijzigd; 0 failed_jobs; releasemail vanzelf verstuurd om 16:05 UTC
+- [x] Gevonden bij die test en hersteld (branch `fix/kwartaalmail-bankdatum`): de kwartaalmail vroeg om een nieuw bankbestand terwijl er al latere betalingen waren — `QuarterPackageTest::test_the_mail_does_not_ask_for_bank_data_that_is_already_there`; 193 tests gedraaid, 192 geslaagd (1 bekende Windows-test)
+- [ ] Eerste echte kwartaalmail verstuurd (5 januari 2027)
 
 Fase 7b en 7c:
 
