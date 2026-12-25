@@ -29,10 +29,10 @@ class ProfileTest extends TestCase
 
         $this->patchJson('/api/user', [
             'id' => $other->id, 'voornaam' => 'Nieuw', 'email' => 'NEW@EXAMPLE.TEST',
-            'bedrijfsnaam' => 'Mijn bedrijf', 'aantal_werknemers' => 0, 'kvk_nummer' => '01234567',
+            'bedrijfsnaam' => 'Mijn bedrijf', 'aantal_werknemers' => 5, 'kvk_nummer' => '01234567',
             'password' => 'ignored-password',
         ])->assertOk()->assertJsonPath('user.email', 'new@example.test')
-            ->assertJsonPath('user.aantal_werknemers', 0)->assertJsonMissingPath('user.password');
+            ->assertJsonPath('user.aantal_werknemers', null)->assertJsonMissingPath('user.password');
 
         $this->assertDatabaseHas('gebruikers', ['id' => $user->id, 'voornaam' => 'Nieuw', 'kvk_nummer' => '01234567']);
         $this->assertSame('Test', $other->fresh()->voornaam);
@@ -45,10 +45,10 @@ class ProfileTest extends TestCase
         $user = $this->account('one@example.test');
         $this->account('other@example.test');
         Sanctum::actingAs($user);
-        $this->patchJson('/api/user', ['email' => 'OTHER@EXAMPLE.TEST', 'voornaam' => '', 'aantal_werknemers' => -1, 'kvk_nummer' => '123'])
-            ->assertUnprocessable()->assertJsonValidationErrors(['email', 'voornaam', 'aantal_werknemers', 'kvk_nummer']);
+        $this->patchJson('/api/user', ['email' => 'OTHER@EXAMPLE.TEST', 'voornaam' => '', 'kvk_nummer' => '123'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['email', 'voornaam', 'kvk_nummer']);
         $this->assertSame('one@example.test', $user->fresh()->email);
-        $this->patchJson('/api/user', ['email' => 'one@example.test', 'bedrijfsnaam' => null, 'aantal_werknemers' => null, 'kvk_nummer' => null])
-            ->assertOk()->assertJsonPath('user.aantal_werknemers', null);
+        $this->patchJson('/api/user', ['email' => 'one@example.test', 'bedrijfsnaam' => null, 'kvk_nummer' => null])
+            ->assertOk()->assertJsonPath('user.kvk_nummer', null);
     }
 }

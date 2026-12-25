@@ -170,11 +170,11 @@ Tabel `owner_mails` (M6) onthoudt welke week- en releaseberichten zijn verstuurd
 
 ### Bestanden van verwijderde accounts
 
-`DELETE /user` zet in dezelfde transactie een opdracht in `file_deletions` (M9) en wist daarna de bestanden. `App\Services\FileDeletion` controleert of ze echt weg zijn, want de schijven geven bij een fout alleen `false` terug. `receipts:remove-deleted-files` probeert het elke 5 minuten opnieuw; een map blijft 15 minuten in de lijst, zodat ook een upload die nog liep wordt gewist. Een bestand waar een bon naar verwijst, wordt nooit gewist. `operations:watch` mailt de eigenaar als een opdracht na een uur nog openstaat.
+`DELETE /user` zet in dezelfde transactie een opdracht in `file_deletions` (M9) en wist daarna de bestanden. `App\Services\FileDeletion` controleert of ze echt weg zijn, want de schijven geven bij een fout alleen `false` terug. `receipts:remove-deleted-files` probeert het elke 5 minuten opnieuw; een map blijft 15 minuten in de lijst, zodat ook een upload die nog liep wordt gewist. Een bestand waar een bon naar verwijst, wordt nooit gewist. `App\Services\AccountDeletion` laat per verwijderd account 30 dagen een leeg merkteken achter in de bestandsopslag (`deleted-accounts/{id}-{aanmaaktijd}`), buiten de database. Na het terugzetten van een back-up toont `accounts:reapply-deletions` welke verwijderde accounts terug zijn; met `--force` worden ze opnieuw gewist. `operations:watch` mailt de eigenaar als een opdracht na een uur nog openstaat.
 
 ### Wat de assistent naar OpenAI stuurt
 
-De vraag, de laatste 6 berichten en totalen per valuta. Losse bonnen (maximaal 200) gaan mee, behalve bij een algemene belastingvraag. Notities gaan alleen mee als de vraag daarover lijkt te gaan. Geïmporteerde bankgegevens gaan nooit mee.
+De vraag, de laatste 6 berichten en totalen per valuta. Losse bonnen (maximaal 200) gaan mee, behalve bij een algemene belastingvraag. Notities gaan alleen mee als de vraag daarover lijkt te gaan. Geïmporteerde bankgegevens gaan nooit mee. Zoeken op internet staat alleen aan bij een belastingvraag en de vraag direct daarna.
 
 De migraties voor fase 1–7a (M1–M5) staan in het plan, pagina 5, en in [`AUTOPILOT_ROADMAP.md`](AUTOPILOT_ROADMAP.md). Regels: alleen additief, eerst optionele kolommen, aanvullen in batches, dubbelen controleren vóór een unieke index.
 

@@ -42,11 +42,10 @@ class AuthTest extends TestCase
         return URL::temporarySignedRoute('verification.verify', now()->addHour(), ['id' => $user->id, 'hash' => $hash ?? sha1($user->email)]);
     }
 
-    public function test_registration_works_without_salutation_and_age_and_sends_verification(): void
+    public function test_registration_works_and_sends_verification(): void
     {
         $response = $this->postJson('/api/register', $this->registration())->assertCreated()
-            ->assertJsonPath('user.email', 'sanne@example.test')->assertJsonPath('user.aanhef', null)
-            ->assertJsonPath('user.leeftijd', null)->assertJsonPath('user.email_verified_at', null)
+            ->assertJsonPath('user.email', 'sanne@example.test')->assertJsonPath('user.email_verified_at', null)
             ->assertJsonMissingPath('user.password');
         $user = User::firstWhere('email', 'sanne@example.test');
         Notification::assertSentTo($user, VerifyEmail::class);
@@ -54,10 +53,10 @@ class AuthTest extends TestCase
         $this->withToken($response->json('token'))->getJson('/api/user')->assertOk()->assertJsonPath('user.id', $user->id);
     }
 
-    public function test_registration_still_accepts_optional_salutation_and_age(): void
+    public function test_registration_never_stores_details_numico_does_not_need(): void
     {
-        $this->postJson('/api/register', $this->registration(['aanhef' => 'mevrouw', 'leeftijd' => 34]))->assertCreated()
-            ->assertJsonPath('user.aanhef', 'mevrouw')->assertJsonPath('user.leeftijd', 34);
+        $this->postJson('/api/register', $this->registration(['aanhef' => 'mevrouw', 'leeftijd' => 34, 'aantal_werknemers' => 3]))->assertCreated();
+        $this->assertDatabaseHas('gebruikers', ['email' => 'sanne@example.test', 'aanhef' => null, 'leeftijd' => null, 'aantal_werknemers' => null]);
     }
 
     public function test_registration_validates_input(): void
@@ -66,8 +65,8 @@ class AuthTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('password');
         $this->postJson('/api/register', $this->registration(['password_confirmation' => 'iets-anders-123']))
             ->assertUnprocessable()->assertJsonValidationErrors('password');
-        $this->postJson('/api/register', $this->registration(['aanhef' => 'dokter', 'leeftijd' => 12, 'kvk_nummer' => '123', 'email' => 'geen-mail']))
-            ->assertUnprocessable()->assertJsonValidationErrors(['aanhef', 'leeftijd', 'kvk_nummer', 'email']);
+        $this->postJson('/api/register', $this->registration(['kvk_nummer' => '123', 'email' => 'geen-mail']))
+            ->assertUnprocessable()->assertJsonValidationErrors(['kvk_nummer', 'email']);
         $this->account('sanne@example.test');
         $this->postJson('/api/register', $this->registration())->assertUnprocessable()->assertJsonValidationErrors('email');
         $this->assertDatabaseCount('gebruikers', 1);

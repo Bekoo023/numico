@@ -132,6 +132,37 @@ class FileDeletionTest extends TestCase
         $this->assertSame(0, DB::table('file_deletions')->count());
     }
 
+    public function test_an_account_that_returns_with_a_restored_backup_is_deleted_again(): void
+    {
+        $user = $this->account('one@example.test');
+        $other = $this->account('other@example.test');
+        $row = (array) DB::table('gebruikers')->find($user->id);
+        Sanctum::actingAs($user);
+        $this->deleteJson('/api/user', ['password' => 'test-password'])->assertOk();
+        $markers = Storage::disk('local')->files('deleted-accounts');
+        $this->assertCount(1, $markers);
+        $this->assertStringNotContainsString('example.test', $markers[0].Storage::disk('local')->get($markers[0]));
+
+        // A new account with the same number is somebody else.
+        DB::table('gebruikers')->insert(['created_at' => now()->addHour(), 'email' => 'new@example.test'] + $row);
+        $this->artisan('accounts:reapply-deletions --force')->assertSuccessful();
+        $this->assertDatabaseHas('gebruikers', ['email' => 'new@example.test']);
+        DB::table('gebruikers')->where('id', $user->id)->delete();
+
+        DB::table('gebruikers')->insert($row);
+        $this->artisan('accounts:reapply-deletions')->expectsOutputToContain('1 deleted account(s) came back')->assertSuccessful();
+        $this->assertDatabaseHas('gebruikers', ['id' => $user->id]);
+        $this->artisan('accounts:reapply-deletions --force')->assertSuccessful();
+        $this->assertDatabaseMissing('gebruikers', ['id' => $user->id]);
+        $this->assertDatabaseHas('gebruikers', ['id' => $other->id]);
+
+        $this->artisan('accounts:reapply-deletions --prune')->assertSuccessful();
+        $this->assertCount(1, Storage::disk('local')->files('deleted-accounts'));
+        $this->travel(31)->days();
+        $this->artisan('accounts:reapply-deletions --prune')->assertSuccessful();
+        $this->assertCount(0, Storage::disk('local')->files('deleted-accounts'));
+    }
+
     public function test_the_owner_is_warned_when_files_stay_behind(): void
     {
         config(['numico.alert_email' => 'owner@example.test', 'mail.default' => 'array']);

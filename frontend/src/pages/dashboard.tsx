@@ -16,7 +16,7 @@ import VerificationNotice from "../components/administration/VerificationNotice"
 import Welcome from "../components/administration/Welcome";
 
 
-type Profile = { id: number; voornaam: string; achternaam: string; email: string; email_verified_at?: string | null; bedrijfsnaam?: string | null; kvk_nummer?: string | null; aantal_werknemers?: number | null };
+type Profile = { id: number; voornaam: string; achternaam: string; email: string; email_verified_at?: string | null; bedrijfsnaam?: string | null; kvk_nummer?: string | null };
 type DashboardContext = { updateProfile: (profile: Profile) => void; refresh: number; profile: Profile | null; name: string; email: string; loggingOut: boolean; signOut: () => Promise<void> };
 const navigation = [
   { to: "/dashboard", label: "Overzicht", icon: LayoutDashboard },

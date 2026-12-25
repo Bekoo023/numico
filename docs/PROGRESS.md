@@ -228,7 +228,14 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [x] Bewaartermijn van back-ups nagekeken bij Laravel Cloud (1 dag, 1 snapshot aanwezig; binaire logs ongeveer 8 dagen volgens de documentatie) en aangepast in de privacyverklaring
 - [x] Migratie M9 (1 nieuwe tabel) bekeken met `--pretend`; bestaande tabellen blijven ongewijzigd
 - [x] Controle 25 dec: 201 backendtests gedraaid, 200 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon
-- [ ] Deze verbeteringen op productie gecontroleerd
+- [x] Na de merge (PR #57) op productie: tabel M9 en het wiscommando aanwezig, geen open verwijderingen, bonaantallen en totalen per gebruiker gelijk, nieuwe privacytekst live
+- [x] AVG-controle verwerkt (branch `fix/privacy-afronding`): leeftijd, aanhef en aantal werknemers niet meer gevraagd of opgeslagen — `AuthTest::test_registration_never_stores_details_numico_does_not_need`; bestaande waarden ongewijzigd
+- [x] Zoeken op internet alleen bij belastingvragen — `AdministrationTest::test_chat_sends_the_provider_only_what_the_question_needs`
+- [x] Verwijderde accounts opnieuw wissen na het terugzetten van een back-up — `FileDeletionTest::test_an_account_that_returns_with_a_restored_backup_is_deleted_again`
+- [x] Controle 25 dec: 202 backendtests gedraaid, 201 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon; browsertest van registratie en privacypagina op 1280 en 390 px; geen migratie
+- [x] Hersteltest database 25 dec: snapshot van 02:46 UTC teruggezet in de tijdelijke cluster `numico-hersteltest` (binnen ongeveer 1 minuut beschikbaar); gebruikers, bonnen en chatberichten via hash gelijk aan productie, totalen per gebruiker gelijk; daarna 5 ontbrekende migraties op de kopie gedraaid, schema gelijk aan productie. Productie bleef onaangeroerd. Bestanden van bonnen vallen hier niet onder
+- [ ] **(eigenaar)** Tijdelijke cluster `numico-hersteltest` verwijderd in Laravel Cloud
+- [ ] Verwijderen van een account met de nieuwe code getest op productie
 - [ ] **(eigenaar)** Verwerkersovereenkomst met klanten: concept staat in `docs/VERWERKERSOVEREENKOMST_CONCEPT.md`; laten nakijken, daarna publiceren en laten accepteren bij registratie
 - [ ] **(eigenaar)** Privacyverklaring laten nakijken door iemand met kennis van de AVG, en verwerkersovereenkomsten met OpenAI, Laravel Cloud, Resend en Vercel nagaan
 
