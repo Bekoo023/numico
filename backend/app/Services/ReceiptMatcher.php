@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AuditEvent;
 use App\Models\BankTransaction;
 use App\Models\Receipt;
 use App\Models\ReceiptMatch;
@@ -55,6 +56,22 @@ class ReceiptMatcher
         }
         // The unique (receipt, payment) index keeps a parallel request from adding a pair twice.
         return $rows ? DB::table('receipt_matches')->insertOrIgnore($rows) : 0;
+    }
+
+    /** Links a suggested pair the user approved; both rows locked. Returns why it cannot, or null. */
+    public static function link(ReceiptMatch $match, Receipt $receipt): ?string
+    {
+        if ($receipt->bank_transaction_id !== null) {
+            return 'Deze bon is al aan een andere betaling gekoppeld.';
+        }
+        if (Receipt::where('bank_transaction_id', $match->bank_transaction_id)->exists()) {
+            return 'Deze betaling is al aan een andere bon gekoppeld.';
+        }
+        $receipt->forceFill(['bank_transaction_id' => $match->bank_transaction_id])->save();
+        $match->fill(['status' => 'accepted', 'decided_at' => now()])->save();
+        AuditEvent::record($receipt, 'payment_linked', 'user', ['bank_transaction_id' => $match->bank_transaction_id]);
+
+        return null;
     }
 
     /** 0–120: closer dates score higher, a vendor name found in the bank text adds 20. */

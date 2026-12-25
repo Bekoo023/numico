@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AuditEvent;
 use App\Models\AutomationRule;
 use App\Services\VendorRules;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -66,6 +67,16 @@ class RuleController extends Controller
         }
 
         return response()->json(['rule' => $rule], 201);
+    }
+
+    /** "No" to the question after confirming; it is not asked again for this vendor. */
+    public function decline(Request $request)
+    {
+        $vendor = $request->validate(['vendor_name' => 'required|string|max:255'])['vendor_name'];
+        AuditEvent::create(['user_id' => $request->user()->id, 'subject_type' => 'user', 'subject_id' => $request->user()->id,
+            'event' => 'rule_offer_declined', 'actor_type' => 'user', 'data' => ['vendor' => VendorRules::declineKey($vendor)]]);
+
+        return response()->json(['message' => 'Prima, Numico vraagt het niet meer voor deze leverancier.']);
     }
 
     public function update(Request $request, int $rule)

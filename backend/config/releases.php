@@ -11,4 +11,12 @@ return [
             'Na elke verbetering krijg je een mail zoals deze.',
         ],
     ],
+    '2026-12-goedkeuren-in-een-klik' => [
+        'title' => 'Goedkeuren in één klik',
+        'items' => [
+            'Ondernemers keuren alle bonnen zonder bijzonderheden in één keer goed.',
+            'Duidelijke bankbetalingen worden in dezelfde klik gekoppeld.',
+            'Numico vraagt zelf of een leverancier voortaan altijd dezelfde categorie krijgt.',
+        ],
+    ],
 ];

@@ -43,6 +43,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/receipts/{receipt}', [ReceiptController::class, 'show'])->where('receipt', '[0-9]{1,18}')->middleware('throttle:120,1,receipt-status');
     // The review list: open receipts grouped by why they need attention.
     Route::get('/review-items', [ReviewItemController::class, 'index'])->middleware('throttle:60,1,review-items');
+    // One click for every receipt without points of attention; the user still decides.
+    Route::post('/review-items/approve', [ReviewItemController::class, 'approve'])->middleware('throttle:30,1,review-approve');
     // Bank statements: preview first (nothing is imported), then commit.
     Route::get('/bank-imports', [BankImportController::class, 'index'])->middleware('throttle:60,1,bank-imports');
     Route::post('/bank-imports/preview', [BankImportController::class, 'preview'])->middleware('throttle:10,1,bank-preview');
@@ -56,6 +58,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Vendor rules (phase 5): they suggest a category; confirming stays with the user.
     Route::get('/rules', [RuleController::class, 'index'])->middleware('throttle:60,1,rules');
     Route::post('/rules', [RuleController::class, 'store'])->middleware('throttle:30,1,rule-create');
+    Route::post('/rules/decline-offer', [RuleController::class, 'decline'])->middleware('throttle:30,1,rule-decline');
     Route::patch('/rules/{rule}', [RuleController::class, 'update'])->where('rule', '[0-9]{1,18}')->middleware('throttle:60,1,rule-update');
     Route::post('/rules/{rule}/pause', [RuleController::class, 'pause'])->where('rule', '[0-9]{1,18}')->middleware('throttle:60,1,rule-pause');
     Route::post('/rules/{rule}/resume', [RuleController::class, 'resume'])->where('rule', '[0-9]{1,18}')->middleware('throttle:60,1,rule-resume');

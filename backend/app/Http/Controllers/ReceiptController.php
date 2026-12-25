@@ -8,6 +8,7 @@ use App\Models\Export;
 use App\Models\Receipt;
 use App\Services\AiException;
 use App\Services\Autopilot;
+use App\Services\ReceiptConfirmation;
 use App\Services\ReceiptExtraction;
 use App\Services\ReceiptIntake;
 use App\Services\ReceiptStorageException;
@@ -137,20 +138,7 @@ class ReceiptController extends Controller
         }
         try {
             DB::transaction(function () use ($record, $data) {
-                // A new version makes any queued or running extraction discard its result.
-                $current = Receipt::whereKey($record->id)->lockForUpdate()->first();
-                $before = clone $current;
-                $current->fill($data);
-                if ($before->status === 'confirmed' && $current->isDirty()) {
-                    Export::markStale($current);
-                }
-                $current->fill([
-                    'status' => 'confirmed', 'confirmed_at' => now(), 'confirmed_by_type' => 'user',
-                    'error' => null, 'review_reason' => null, 'claimed_until' => null, 'version' => $current->version + 1,
-                ])->save();
-                AuditEvent::record($current, 'confirmed', 'user');
-                Autopilot::recordDecision($before, $current);
-                VendorRules::recordDecision($before, $current);
+                ReceiptConfirmation::apply(Receipt::whereKey($record->id)->lockForUpdate()->first(), $data);
             });
         } finally {
             $lock->release();
@@ -159,7 +147,7 @@ class ReceiptController extends Controller
         $saved = $record->fresh();
         VendorRules::attach([$saved], $saved->user_id);
 
-        return response()->json(['receipt' => $saved]);
+        return response()->json(['receipt' => $saved, 'rule_offers' => VendorRules::offers($saved->user_id, [$saved->vendor])]);
     }
 
     /** Reopens a confirmed receipt: it leaves the totals until the user confirms it again. */
