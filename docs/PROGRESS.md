@@ -186,7 +186,8 @@ Mails aan de eigenaar (branch `feature/eigenaar-mails`, op verzoek van de eigena
 - [x] Mail na iedere verbetering, één keer per release — `test_each_release_is_mailed_once_even_after_the_cache_is_cleared`, `test_a_failed_mail_is_tried_again_and_without_an_address_nothing_is_marked_as_sent`
 - [x] Directe mail bij fouten in de app, veel onleesbare bonnen, tegoed op of sleutel geweigerd — `test_unexpected_errors_are_reported_once_but_normal_refusals_are_not`, `test_many_unreadable_receipts_give_a_warning`, `test_an_empty_or_rejected_openai_account_gives_a_warning`
 - [x] Backendtests 25 dec: 169 gedraaid, 168 geslaagd (1 bekende Windows-test); `composer audit` schoon; frontend niet gewijzigd
-- [ ] Productiecontrole na de merge
+- [x] Productiecontrole 25 dec na de merge (PR #47): migratie M6 uitgevoerd; `owner:releases` verstuurde de eerste releasemail vanzelf om 15:20:08 UTC (één rij in `owner_mails`); `owner:weekly --show` geeft het rapport en staat gepland op maandag 8:00 Nederlandse tijd; `operations:watch` zonder waarschuwingen; 0 fouten, 0 failed_jobs; 2 gebruikers en 2 bevestigde EUR-bonnen 6047/895, ongewijzigd
+- [ ] Eerste weekbericht ontvangen (maandag 28 dec)
 
 Fase 7b en 7c:
 
