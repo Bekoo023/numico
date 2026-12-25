@@ -49,4 +49,12 @@ return [
             'Nieuwe gebruikers zien de link voordat ze hun account aanmaken.',
         ],
     ],
+    '2026-12-privacy-verbeterd' => [
+        'title' => 'Gegevens beter gewist en minder naar de AI',
+        'items' => [
+            'Verwijdert iemand een account terwijl de opslag hapert, dan blijft Numico proberen de bonbestanden te wissen. Lukt dat na een uur nog niet, dan krijg je een mail.',
+            'De assistent stuurt alleen nog mee wat voor de vraag nodig is.',
+            'De privacyverklaring vertelt precies hoelang back-ups blijven staan.',
+        ],
+    ],
 ];

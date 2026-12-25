@@ -223,6 +223,13 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [x] Privacyverklaring gebouwd op `/privacy` (branch `feature/privacyverklaring`), met links in de footer, bij registreren en bij Mijn account; inhoud vergeleken met de code, de hostinginstellingen en de voorwaarden van de diensten
 - [x] Controle 25 dec: 195 backendtests gedraaid, 194 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon; browsertest op 1280 en 390 px zonder afgekapte onderdelen; geen migratie
 - [ ] Privacyverklaring op productie gecontroleerd
+- [x] Bestanden van een verwijderd account worden opnieuw geprobeerd tot ze weg zijn (branch `fix/privacy-aandachtspunten`, M9) — `FileDeletionTest` (5 tests); op productie 25 dec geen achtergebleven bestanden gevonden (0 bestanden in de bucket)
+- [x] Assistent stuurt minder mee naar OpenAI — `AdministrationTest::test_chat_sends_the_provider_only_what_the_question_needs`
+- [x] Bewaartermijn van back-ups nagekeken bij Laravel Cloud (1 dag, 1 snapshot aanwezig; binaire logs ongeveer 8 dagen volgens de documentatie) en aangepast in de privacyverklaring
+- [x] Migratie M9 (1 nieuwe tabel) bekeken met `--pretend`; bestaande tabellen blijven ongewijzigd
+- [x] Controle 25 dec: 201 backendtests gedraaid, 200 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon
+- [ ] Deze verbeteringen op productie gecontroleerd
+- [ ] **(eigenaar)** Verwerkersovereenkomst met klanten: concept staat in `docs/VERWERKERSOVEREENKOMST_CONCEPT.md`; laten nakijken, daarna publiceren en laten accepteren bij registratie
 - [ ] **(eigenaar)** Privacyverklaring laten nakijken door iemand met kennis van de AVG, en verwerkersovereenkomsten met OpenAI, Laravel Cloud, Resend en Vercel nagaan
 
 Fase 7b en 7c:

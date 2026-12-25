@@ -33,7 +33,7 @@ export default function Privacy() {
       <p>We verkopen je gegevens niet en gebruiken ze niet voor advertenties.</p>
 
       <h2>Wat doet de AI?</h2>
-      <p>Om een bon uit te lezen, sturen we het bestand naar OpenAI. Stel je de assistent een vraag, dan sturen we je vraag, eerdere berichten en de gegevens van je gecontroleerde bonnen mee. Je bankgegevens sturen we niet naar OpenAI.</p>
+      <p>Om een bon uit te lezen, sturen we het bestand naar OpenAI. Stel je de assistent een vraag, dan sturen we je vraag, de laatste berichten en de totalen van je gecontroleerde bonnen mee. Is het nodig voor je vraag, dan sturen we ook de losse bonnen mee: leverancier, datum, bedragen en categorie. Je notities gaan alleen mee als je vraag daarover lijkt te gaan. Geïmporteerde bankgegevens sturen we niet naar OpenAI.</p>
       <p>OpenAI gebruikt gegevens die via deze zakelijke koppeling binnenkomen standaard niet om zijn modellen te trainen. OpenAI kan ze tot 30 dagen bewaren om misbruik op te sporen, of langer als de wet dat eist.</p>
       <p>De AI kan zich vergissen. Daarom telt een bon pas mee als jij hem goedkeurt. Numico neemt geen automatische besluiten over jou.</p>
 
@@ -44,8 +44,9 @@ export default function Privacy() {
 
       <h2>Hoelang bewaren we je gegevens?</h2>
       <ul>
-        <li>Je account en administratie bewaren we tot je ze verwijdert.</li>
-        <li>Verwijder je je account, dan wissen we meteen je gegevens en originele bonnen. Uit onze back-ups verdwijnen ze binnen enkele dagen.</li>
+        <li>Je account en administratie bewaren we tot je je account verwijdert. Wil je één bon laten wissen? Mail ons dan.</li>
+        <li>Verwijder je je account, dan wissen we je gegevens en originele bonnen meteen. Lukt dat bij een storing niet voor alle bestanden, dan proberen we het automatisch opnieuw tot ze weg zijn.</li>
+        <li>Van de database maken we elke dag een back-up, die we 1 dag bewaren. Een technisch logboek van wijzigingen kan ongeveer 8 dagen blijven staan. Daarna zijn je gegevens ook daaruit verdwenen.</li>
         <li>Een bankafschrift dat je wel bekijkt maar niet importeert, wissen we binnen twee dagen.</li>
         <li>Mails die wij versturen of ontvangen, blijven ongeveer 30 dagen bij Resend staan.</li>
       </ul>

@@ -42,11 +42,11 @@ class ReceiptIntake
                 AuditEvent::record($receipt, 'extraction_queued', 'system');
             }
         } catch (UniqueConstraintViolationException) {
-            $disk->delete($path);
+            FileDeletion::ofFile($path);
 
             return [Receipt::where('user_id', $userId)->where('sha256', $hash)->firstOrFail(), true];
         } catch (\Throwable $e) {
-            $disk->delete($path);
+            FileDeletion::ofFile($path);
             throw $e;
         }
 

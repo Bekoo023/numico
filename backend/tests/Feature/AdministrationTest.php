@@ -349,6 +349,31 @@ class AdministrationTest extends TestCase
         Http::assertSent(fn ($request) => str_contains($request['instructions'], '24200') && count($request['input']) === 3);
     }
 
+    public function test_chat_sends_the_provider_only_what_the_question_needs(): void
+    {
+        $user = $this->account();
+        Sanctum::actingAs($user);
+        $this->receipt($user, ['vendor' => 'MyVendor', 'notes' => 'PRIVATE_NOTE']);
+        for ($i = 1; $i <= 10; $i++) {
+            AdministrationMessage::create(['user_id' => $user->id, 'role' => $i % 2 ? 'user' : 'assistant', 'content' => "OLD_$i"]);
+        }
+        Http::fake(['api.openai.com/*' => Http::response($this->aiReply('Antwoord.'))]);
+        $ask = function (string $question) {
+            $this->postJson('/api/administration/chat', ['message' => $question])->assertCreated();
+
+            return json_encode(Http::recorded()->last()[0]->data());
+        };
+
+        $sent = $ask('Wat zijn mijn grootste uitgaven?');
+        $this->assertStringContainsString('MyVendor', $sent);
+        $this->assertStringNotContainsString('PRIVATE_NOTE', $sent);
+        $this->assertStringContainsString('OLD_5', $sent);
+        $this->assertStringNotContainsString('OLD_4', $sent);
+        $this->assertStringContainsString('PRIVATE_NOTE', $ask('Wat staat er in de notities van mijn bonnen?'));
+        $this->assertStringNotContainsString('MyVendor', $ask('Wat zijn de btw tarieven?'));
+        $this->assertStringContainsString('MyVendor', $ask('Welke btw mag ik aftrekken van mijn bonnen?'));
+    }
+
     public function test_chat_totals_answer_directly_for_the_chosen_period_without_a_model(): void
     {
         $user = $this->account();

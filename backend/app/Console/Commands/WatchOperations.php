@@ -11,6 +11,7 @@ use App\Services\AiBudget;
 use App\Services\AppErrors;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -39,6 +40,7 @@ class WatchOperations extends Command
         $this->aiAccount();
         $this->failedReadings();
         $this->appErrors();
+        $this->fileDeletions();
 
         return self::SUCCESS;
     }
@@ -86,6 +88,15 @@ class WatchOperations extends Command
         if ($errors = AppErrors::recent()) {
             $this->warnOnce('app-errors', now()->addHours(6), 'Numico: er ging iets mis in de app',
                 "In de afgelopen twee uur zijn er $errors onverwachte fout(en) geweest. Een klant kan daar last van hebben. De details staan in het logboek van Laravel Cloud.");
+        }
+    }
+
+    private function fileDeletions(): void
+    {
+        $waiting = DB::table('file_deletions')->where('created_at', '<', now()->subHour())->count();
+        if ($waiting) {
+            $this->warnOnce('file-deletions', now()->addDay(), 'Numico: bestanden nog niet gewist',
+                "Van $waiting verwijdering(en) staan er na een uur nog bestanden in de opslag. Numico blijft het proberen. Krijg je dit bericht morgen weer, laat dan de opslag in Laravel Cloud nakijken.");
         }
     }
 
