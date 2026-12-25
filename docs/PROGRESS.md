@@ -197,7 +197,7 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [x] Ander account, foute invoer, login — `test_other_accounts_and_bad_input_change_nothing`, `test_the_routes_require_a_login`
 - [x] Browsertest 25 dec (headless Chrome, lokale stack): 8 bonnen in één klik, 1 betaling gekoppeld, vraag beantwoord met "Ja, altijd" → regel actief; lijst ook op 390 px zonder overloop
 - [x] Backendtests 25 dec: 177 gedraaid, 176 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon
-- [ ] Productietest na de merge
+- [x] Productietest 25 dec na de merge (PR #49, deploy 42) met een tijdelijk e2e-account en vooraf ingevulde voorbeeldbonnen (geen AI-aanroepen): 2 bonnen in één klik goedgekeurd, 1 betaling gekoppeld, vraag beantwoord met "Ja, altijd" → regel actief; 390 px zonder overloop; route zonder login 401; releasemail vanzelf verstuurd om 15:35 UTC. Opgeruimd via `DELETE /api/user` → 200; alle tabellen gelijk aan de beginstand (2 gebruikers, 6047/895), 0 fouten
 - [ ] Weekmail aan de ondernemer over missende bonnen
 - [ ] Kwartaalpakket voor de boekhouder
 
