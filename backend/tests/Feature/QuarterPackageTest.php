@@ -191,6 +191,16 @@ class QuarterPackageTest extends TestCase
         $this->assertSame('Je 1e kwartaal 2027 voor de boekhouder', $this->sent()[1]->getSubject());
     }
 
+    public function test_the_mail_does_not_ask_for_bank_data_that_is_already_there(): void
+    {
+        $user = $this->account();
+        $this->receipt($user);
+        $this->payment($user, 'Shell', 6420);
+        $this->payment($user, 'Shell', 5000, ['booked_on' => '2027-01-03']);
+        $this->artisan('users:quarter')->assertSuccessful();
+        $this->assertStringNotContainsString('Importeer een nieuw bestand', $this->sent()[0]->getTextBody());
+    }
+
     public function test_the_mail_is_scheduled_shortly_after_each_quarter(): void
     {
         $event = collect(app(Schedule::class)->events())->first(fn ($event) => str_contains($event->command, 'users:quarter'));
