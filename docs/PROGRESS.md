@@ -177,7 +177,16 @@ Fase 7a (branch `feature/fase-7a-autopilot`). Numico bevestigt nog steeds niets 
 - [x] Browsertest 25 dec (headless Chrome, lokale stack): voorstellen uit → regel "Uit" en geen koppelvoorstellen; aan → weer 8 voorstellen; bon bevestigd, export "Actueel", teruggedraaid met reden → export "Mogelijk verouderd", bon onder "Opnieuw geopend"; terugdraaischerm ook op 390 px
 - [x] Backendtests 25 dec: 160 gedraaid, 159 geslaagd (1 bekende Windows-test); `npm run lint` en `npm run build` groen; `composer audit` en `npm audit` schoon
 - [x] Productietest 25 dec na de merge (PR #45, deploy 37, migratie M5 uitgevoerd) met een tijdelijk e2e-account en vooraf ingevulde voorbeeldbonnen (geen AI-aanroepen): voorstellen uit → regel "Uit" en geen koppelvoorstellen, aan → weer 1 voorstel; regel vult categorie in; bevestigd, export "Actueel", teruggedraaid → export "Mogelijk verouderd" en bon onder "Opnieuw geopend"; meting 0 van 1 juist; de vier nieuwe routes geven zonder login 401. `autopilot:report` en `operations:watch` draaien, de laatste staat elke 5 minuten in de scheduler. Een echte waarschuwingsmail is niet getest (`ALERT_EMAIL` is nog leeg). Opgeruimd via `DELETE /api/user` → 200; daarna 2 gebruikers, 2 bevestigde EUR-bonnen 6047/895, overige tabellen gelijk aan de beginstand
-- [ ] **(eigenaar)** `OPENAI_PRICE_*`, `AI_MONTHLY_BUDGET_MICROS` en `ALERT_EMAIL` invullen in Laravel Cloud
+- [x] `OPENAI_PRICE_*` (gpt-6-luna: $0,10 in, $0,50 uit per miljoen tokens), `AI_MONTHLY_BUDGET_MICROS` (€10 = $10,69 op 24 dec) en `ALERT_EMAIL` ingevuld in Laravel Cloud (deploy 39, 25 dec). Testmail verstuurd en door de eigenaar ontvangen. Kosten van web_search tellen niet mee (keuze van de eigenaar)
+
+Mails aan de eigenaar (branch `feature/eigenaar-mails`, op verzoek van de eigenaar):
+
+- [x] Migratie M6 (`owner_mails`): alleen een nieuwe tabel; lokaal totalen vóór en na gelijk
+- [x] Weekbericht op maandag 8:00 met cijfers en advies uit vaste regels — `OwnerMailTest::test_the_weekly_report_counts_only_last_week_and_is_sent_once`, `test_an_empty_week_still_gives_a_useful_report`, `test_the_report_is_scheduled_on_monday_morning_dutch_time`
+- [x] Mail na iedere verbetering, één keer per release — `test_each_release_is_mailed_once_even_after_the_cache_is_cleared`, `test_a_failed_mail_is_tried_again_and_without_an_address_nothing_is_marked_as_sent`
+- [x] Directe mail bij fouten in de app, veel onleesbare bonnen, tegoed op of sleutel geweigerd — `test_unexpected_errors_are_reported_once_but_normal_refusals_are_not`, `test_many_unreadable_receipts_give_a_warning`, `test_an_empty_or_rejected_openai_account_gives_a_warning`
+- [x] Backendtests 25 dec: 169 gedraaid, 168 geslaagd (1 bekende Windows-test); `composer audit` schoon; frontend niet gewijzigd
+- [ ] Productiecontrole na de merge
 
 Fase 7b en 7c:
 
