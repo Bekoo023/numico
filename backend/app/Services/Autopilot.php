@@ -49,7 +49,7 @@ class Autopilot
      * Called inside the confirm transaction, with the receipt as it was before the user saved it.
      * A receipt counts once: a later correction replaces the outcome, and wrong stays wrong.
      */
-    public static function recordDecision(Receipt $before, Receipt $after): void
+    public static function recordDecision(Receipt $before, Receipt $after, bool $bulk = false): void
     {
         if (! is_array($before->extraction)) {
             return; // Typed in by hand: there was no proposal.
@@ -73,7 +73,7 @@ class Autopilot
             'changed' => $changed, 'correct' => $changed === [], 'eligible' => $blockers === [], 'blockers' => $blockers,
             'rule_id' => $rule['rule_id'] ?? null, 'suggested_category' => $rule['category'] ?? null,
             'bank_transaction_id' => $paymentId, 'seconds' => (int) $after->created_at->diffInSeconds(now(), true), 'late' => false,
-        ]);
+        ] + ($bulk ? ['bulk' => true] : []));
     }
 
     /** A receipt that should not have been confirmed makes its proposal wrong, whatever the fields said. */
@@ -109,13 +109,14 @@ class Autopilot
 
     /**
      * Proposals phase 7b would have confirmed, and how many of those were completely right. A
-     * payment the user linked differently makes the proposal wrong as well.
+     * payment the user linked differently makes the proposal wrong as well. Receipts approved from
+     * the list were not compared with the original: they only count when they turned out wrong.
      *
      * @return array{eligible: int, correct: int}
      */
     public static function shadow(Collection $decisions): array
     {
-        $eligible = $decisions->where('eligible', true);
+        $eligible = $decisions->where('eligible', true)->reject(fn ($decision) => ($decision['bulk'] ?? false) && $decision['correct']);
         $links = Receipt::whereIn('id', $eligible->keys())->pluck('bank_transaction_id', 'id');
         $correct = $eligible->filter(fn ($decision, $id) => $decision['correct']
             && in_array($links[$id] ?? null, [null, $decision['bank_transaction_id']], true));

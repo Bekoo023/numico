@@ -20,6 +20,8 @@ class VendorRules
     /** A candidate rule needs this many confirmed receipts in a row with the same category. */
     public const CANDIDATE_STREAK = 3;
 
+    public const OFFER_STREAK = 2;
+
     public static function key(?string $vendor): string
     {
         $text = mb_strtolower(trim((string) $vendor));
@@ -90,7 +92,7 @@ class VendorRules
      * which is what the suggestion on screen was based on. An accepted suggestion that the user
      * corrects afterwards was wrong after all, and ends the rule's run of right suggestions.
      */
-    public static function recordDecision(Receipt $before, Receipt $after): void
+    public static function recordDecision(Receipt $before, Receipt $after, bool $bulk = false): void
     {
         $previous = AuditEvent::where('user_id', $after->user_id)->where('subject_type', 'receipt')->where('subject_id', $after->id)
             ->where('event', 'rule_decision')->latest('id')->first()?->data;
@@ -112,7 +114,7 @@ class VendorRules
             'rule_id' => $suggestion['rule_id'], 'rule_version' => $suggestion['version'],
             'suggested_category' => $suggestion['category'], 'final_category' => $after->category,
             'outcome' => self::sameCategory($suggestion['category'], $after->category) ? 'accepted' : 'changed',
-        ]);
+        ] + ($bulk ? ['bulk' => true] : []));
     }
 
     private static function sameCategory(?string $one, ?string $other): bool
@@ -142,7 +144,8 @@ class VendorRules
             if ($accepted) {
                 $stats[$id]['accepted']++;
                 $stats[$id]['versions'][$version]['accepted']++;
-                $stats[$id]['versions'][$version]['streak']++;
+                // Approved from the list: right as far as we know, but not checked against the original.
+                $stats[$id]['versions'][$version]['streak'] += ($data['bulk'] ?? false) ? 0 : 1;
             } else {
                 $stats[$id]['versions'][$version]['streak'] = 0;
             }
@@ -158,7 +161,41 @@ class VendorRules
      */
     public static function candidates(int $userId, Collection $rules): array
     {
-        $taken = $rules->whereNull('revoked_at')->pluck('vendor_key')->all();
+        return array_slice(self::habits($userId, $rules->whereNull('revoked_at')->pluck('vendor_key')->all(), self::CANDIDATE_STREAK), 0, 20);
+    }
+
+    /**
+     * The question after confirming: "always this category for this vendor?" Asked from the second
+     * receipt in a row, and never again once the user said no or withdrew a rule.
+     *
+     * @param  array<?string>  $vendors  vendors of the receipts that were just confirmed
+     */
+    public static function offers(int $userId, array $vendors): array
+    {
+        $keys = array_filter(array_unique(array_map(self::key(...), $vendors)));
+        if ($keys === [] || ! Autopilot::enabledFor($userId)) {
+            return [];
+        }
+        $declined = AuditEvent::where('user_id', $userId)->where('event', 'rule_offer_declined')->get(['data'])->map(fn ($event) => $event->data['vendor'] ?? null)->all();
+        $offers = array_filter(self::habits($userId, AutomationRule::where('user_id', $userId)->pluck('vendor_key')->all(), self::OFFER_STREAK), fn ($habit) => in_array($habit['vendor_key'], $keys, true)
+            && ! in_array(self::declineKey($habit['vendor_name']), $declined, true) && $habit['max_seen_cents'] !== null && ! self::sameCategory($habit['category'], 'Overig'));
+
+        return array_slice(array_values(array_map(fn ($habit) => [
+            'vendor_name' => $habit['vendor_name'], 'category' => $habit['category'],
+            // Twice the highest amount so far, rounded up to 50 euros: room to grow, not without limit.
+            'max_cents' => (int) ceil($habit['max_seen_cents'] * 2 / 5000) * 5000,
+        ], $offers)), 0, 3);
+    }
+
+    /** A hash, because vendor names do not belong in the audit log. */
+    public static function declineKey(string $vendor): string
+    {
+        return hash('sha256', self::key($vendor));
+    }
+
+    /** Vendors outside $taken whose last receipts all got one category, at least $needed in a row. */
+    private static function habits(int $userId, array $taken, int $needed): array
+    {
         $receipts = Receipt::where('user_id', $userId)->where('status', 'confirmed')->whereNotNull('vendor')->whereNotNull('category')
             ->orderByDesc('receipt_date')->orderByDesc('id')->limit(2000)->get(['vendor', 'category', 'currency', 'total_cents']);
         $groups = [];
@@ -182,12 +219,12 @@ class VendorRules
                     $max = max($max ?? 0, $receipt->total_cents);
                 }
             }
-            if ($streak >= self::CANDIDATE_STREAK) {
+            if ($streak >= $needed) {
                 $candidates[] = ['vendor_name' => $list[0]->vendor, 'vendor_key' => $key, 'category' => $category, 'receipts' => $streak, 'max_seen_cents' => $max];
             }
         }
         usort($candidates, fn ($a, $b) => $b['receipts'] <=> $a['receipts'] ?: strcmp($a['vendor_key'], $b['vendor_key']));
 
-        return array_slice($candidates, 0, 20);
+        return $candidates;
     }
 }

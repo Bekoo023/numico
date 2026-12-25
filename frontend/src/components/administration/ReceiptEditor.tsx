@@ -2,12 +2,12 @@
 import type { FormEvent } from "react";
 import { Check, Download, RefreshCw, Undo2, X } from "lucide-react";
 import { errorMessage, jsonRequest, statusLabels, toCents, useAdministrationApi } from "./api";
-import type { Receipt } from "./api";
+import type { Receipt, RuleOffer } from "./api";
 import type { ReviewReason } from "./ReviewList";
 
 const undoReasons = [["wrong_data", "De gegevens kloppen niet"], ["duplicate", "Deze bon is dubbel"], ["not_business", "Deze bon hoort niet in mijn administratie"], ["mistake", "Per ongeluk bevestigd"]];
 
-export default function ReceiptEditor({ receipt, reasons = [], onClose, onSaved, onExtract }: { receipt: Receipt; reasons?: ReviewReason[]; onClose: () => void; onSaved: (notice: string) => void; onExtract: (receipt: Receipt) => Promise<void> }) {
+export default function ReceiptEditor({ receipt, reasons = [], onClose, onSaved, onExtract }: { receipt: Receipt; reasons?: ReviewReason[]; onClose: () => void; onSaved: (notice: string, offers?: RuleOffer[]) => void; onExtract: (receipt: Receipt) => Promise<void> }) {
   const api = useAdministrationApi();
   const dialog = useRef<HTMLDialogElement>(null);
   const totalInput = useRef<HTMLInputElement>(null);
@@ -48,8 +48,8 @@ export default function ReceiptEditor({ receipt, reasons = [], onClose, onSaved,
     }
     setBusy(true); setError("");
     try {
-      await api(`/receipts/${receipt.id}`, jsonRequest("PATCH", { vendor: form.vendor, receipt_date: form.receipt_date, currency: form.currency.toUpperCase(), total_cents: total, vat_cents: vat, category: form.category, notes: form.notes || null }));
-      onSaved("Bon opgeslagen."); onClose();
+      const response = await api(`/receipts/${receipt.id}`, jsonRequest("PATCH", { vendor: form.vendor, receipt_date: form.receipt_date, currency: form.currency.toUpperCase(), total_cents: total, vat_cents: vat, category: form.category, notes: form.notes || null }));
+      onSaved("Bon opgeslagen.", (await response.json()).rule_offers); onClose();
     } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); }
   }
   async function undo() {

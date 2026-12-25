@@ -127,6 +127,10 @@
 .review-meta { display:block; margin-top:2px; font-size:12px; opacity:.75; font-variant-numeric:tabular-nums; }
 .review-reasons { flex-basis:100%; margin:0; padding:0; list-style:none; font-size:12px; line-height:1.5; }
 .review-empty { text-align:center; }
+.admin-feedback { scroll-margin-top:90px; }
+.quick-approve-row { flex:1; display:flex; align-items:center; gap:12px; min-width:200px; cursor:pointer; }
+.quick-approve-row input { width:18px; height:18px; flex-shrink:0; }
+.quick-approve-actions { margin-top:14px; }
 .bank-preview { margin:0 0 20px; }
 .bank-preview .admin-form-actions { margin-top:14px; }
 .admin-table td.bank-description { white-space:normal; max-width:320px; font-size:12px; overflow-wrap:anywhere; }

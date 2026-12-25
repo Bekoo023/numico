@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, Download, CheckCheck, ChevronLeft, ChevronRight, FileText, ReceiptText, Search, Upload, Wallet } from "lucide-react";
 import { errorMessage, money, statusLabels, useAdministrationApi } from "./api";
-import type { Receipt, ReceiptResponse } from "./api";
+import type { Receipt, ReceiptResponse, RuleOffer } from "./api";
+import RuleOffers from "./RuleOffers";
 import ReceiptEditor from "./ReceiptEditor";
 import PeriodFilter from "./PeriodFilter";
 import OverviewActivity from "./OverviewActivity";
@@ -44,6 +45,9 @@ export default function Administration({ refresh, view }: { refresh: number; vie
   const [selectedReasons, setSelectedReasons] = useState<ReviewReason[]>([]);
   const input = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
+  // The approve button is below a long list: bring the result and the question into view.
+  const feedback = useRef<HTMLDivElement>(null);
+  const [offers, setOffers] = useState<RuleOffer[]>([]);
   const [exporting, setExporting] = useState(false);
   const [dragging, setDragging] = useState(false);
   const uploadLimit = data?.upload_max_bytes ?? 10 * 1024 * 1024;
@@ -175,9 +179,12 @@ export default function Administration({ refresh, view }: { refresh: number; vie
     {view === "upload" && <EmailInbox refresh={refresh} />}
     {view === "upload" && <BulkUpload files={bulk.files} nonce={bulk.nonce} uploadLimit={uploadLimit} uploadLimitLabel={uploadLimitLabel} onOpen={id => void openReceipt(id)} onChanged={reload} />}
     {view === "upload" && uploadStep > 0 && <ol className="upload-steps" aria-label="Uploadvoortgang" aria-live="polite">{["Bestand ontvangen", "Gegevens uitlezen", "Klaar voor controle"].map((label, index) => <li key={label} className={uploadStep > index + 1 || uploadStep === 3 ? "is-complete" : uploadStep === index + 1 ? "is-current" : ""}><span>{uploadStep > index + 1 || uploadStep === 3 ? "✓" : index + 1}</span>{index === 0 && uploadStep === 1 ? "Bestand versturen…" : label}</li>)}</ol>}
+    <div ref={feedback} className="admin-feedback">
     {notice && <p className="admin-notice" role="status">{notice}</p>}
+    <RuleOffers offers={offers} onDone={(offer, message) => { setOffers(current => current.filter(item => item !== offer)); setNotice(message); reload(); }} />
+    </div>
 
-    {view === "review" && <ReviewList revision={revision + refresh} onOpen={(receipt, reasons) => { setSelectedReasons(reasons); setSelected(receipt); }} onOpenId={id => { setSelectedReasons([]); void openReceipt(id); }} />}
+    {view === "review" && <ReviewList revision={revision + refresh} onOpen={(receipt, reasons) => { setSelectedReasons(reasons); setSelected(receipt); }} onOpenId={id => { setSelectedReasons([]); void openReceipt(id); }} onApproved={(message, asked) => { setNotice(message); setOffers(asked); reload(); requestAnimationFrame(() => feedback.current?.scrollIntoView({ block: "start" })); }} />}
     {view === "receipts" && <section className="dash-card admin-receipts" id="receipts"><div className="dash-section-heading"><div><h2>Bonnetjes</h2></div><span className="dash-tag">{receiptPage?.total ?? "—"} resultaten</span></div>
       <div className="admin-toolbar"><label className="admin-search"><Search size={16} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Zoek leverancier of bestandsnaam…" aria-label="Bonnetjes zoeken" maxLength={255} /></label><label><span className="admin-sr-only">Status filteren</span><select aria-label="Status filteren" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">Alle statussen</option>{Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label></div>
       {(attention || undated) && <div className="active-filters">{attention && <button className="dash-button" onClick={() => { setAttention(false); setPage(1); }}>Nog controleren ×</button>}{undated && <button className="dash-button" onClick={() => { setUndated(false); setPage(1); }}>Zonder datum ×</button>}</div>}
@@ -189,6 +196,6 @@ export default function Administration({ refresh, view }: { refresh: number; vie
     </section>
     }
     {view === "receipts" && <ExportHistory revision={revision + refresh} />}
-    {selected && <ReceiptEditor key={`${selected.id}-${selected.updated_at || selected.status}`} receipt={selected} reasons={selectedReasons} onClose={() => { setSelected(null); setSelectedReasons([]); }} onSaved={message => { reload(); setNotice(message); }} onExtract={async receipt => { await extract(receipt); }} />}
+    {selected && <ReceiptEditor key={`${selected.id}-${selected.updated_at || selected.status}`} receipt={selected} reasons={selectedReasons} onClose={() => { setSelected(null); setSelectedReasons([]); }} onSaved={(message, asked = []) => { reload(); setNotice(message); setOffers(asked); }} onExtract={async receipt => { await extract(receipt); }} />}
   </>;
 }

@@ -73,17 +73,9 @@ class MatchController extends Controller
                     return response()->json(['message' => 'Dit voorstel heb je afgewezen. Vernieuw de lijst voor de actuele voorstellen.'], 422);
                 }
                 $receipt = Receipt::where('user_id', $record->user_id)->whereKey($record->receipt_id)->lockForUpdate()->firstOrFail();
-                if ($receipt->bank_transaction_id !== null) {
-                    return response()->json(['message' => 'Deze bon is al aan een andere betaling gekoppeld.'], 409);
-                }
-                if (Receipt::where('bank_transaction_id', $record->bank_transaction_id)->exists()) {
-                    return response()->json(['message' => 'Deze betaling is al aan een andere bon gekoppeld.'], 409);
-                }
-                $receipt->forceFill(['bank_transaction_id' => $record->bank_transaction_id])->save();
-                $record->fill(['status' => 'accepted', 'decided_at' => now()])->save();
-                AuditEvent::record($receipt, 'payment_linked', 'user', ['bank_transaction_id' => $record->bank_transaction_id]);
+                $problem = ReceiptMatcher::link($record, $receipt);
 
-                return $record;
+                return $problem ? response()->json(['message' => $problem], 409) : $record;
             });
         } catch (UniqueConstraintViolationException) {
             // Two requests linked the same payment at the same moment; the unique index let one win.

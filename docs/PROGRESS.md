@@ -189,6 +189,18 @@ Mails aan de eigenaar (branch `feature/eigenaar-mails`, op verzoek van de eigena
 - [x] Productiecontrole 25 dec na de merge (PR #47): migratie M6 uitgevoerd; `owner:releases` verstuurde de eerste releasemail vanzelf om 15:20:08 UTC (één rij in `owner_mails`); `owner:weekly --show` geeft het rapport en staat gepland op maandag 8:00 Nederlandse tijd; `operations:watch` zonder waarschuwingen; 0 fouten, 0 failed_jobs; 2 gebruikers en 2 bevestigde EUR-bonnen 6047/895, ongewijzigd
 - [ ] Eerste weekbericht ontvangen (maandag 28 dec)
 
+Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op verzoek van de eigenaar). Geen migratie.
+
+- [x] Goedkeuren in één klik, met regelcategorie en duidelijke betaling — `QuickApprovalTest::test_one_click_confirms_the_shown_receipts_with_rule_category_and_clear_payment`, `test_receipts_with_a_point_of_attention_cannot_be_approved_this_way`, `test_anything_that_changed_after_the_list_was_shown_is_skipped`, `test_only_a_payment_without_doubt_is_linked`
+- [x] Telt niet mee voor de 7b-criteria, tenzij fout — `test_list_approvals_do_not_count_towards_automatic_confirmation_unless_they_were_wrong`
+- [x] Vraag om een vaste categorie na de tweede bon — `test_after_the_second_receipt_numico_asks_once_for_a_fixed_category`
+- [x] Ander account, foute invoer, login — `test_other_accounts_and_bad_input_change_nothing`, `test_the_routes_require_a_login`
+- [x] Browsertest 25 dec (headless Chrome, lokale stack): 8 bonnen in één klik, 1 betaling gekoppeld, vraag beantwoord met "Ja, altijd" → regel actief; lijst ook op 390 px zonder overloop
+- [x] Backendtests 25 dec: 177 gedraaid, 176 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon
+- [ ] Productietest na de merge
+- [ ] Weekmail aan de ondernemer over missende bonnen
+- [ ] Kwartaalpakket voor de boekhouder
+
 Fase 7b en 7c:
 
 - [ ] Criteria gehaald (≥ 100 voorstellen, ≥ 99 juist, ≥ 10 op rij per regel) — **anders blijft de pilot in voorstelmodus**
