@@ -11,7 +11,7 @@ export default function Layout() {
     if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) return;
     const titles: Record<string, string> = {
       "/": "Bonnetjes en uitgaven",
-      "/pricing": "Prijzen",
+      "/pricing": "Prijzen", "/privacy": "Privacyverklaring", "/weekmail-uit": "Mails uitzetten",
       "/login": "Inloggen",
       "/register": "Account aanmaken",
       "/wachtwoord-vergeten": "Wachtwoord vergeten",

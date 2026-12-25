@@ -149,3 +149,11 @@
 .premium-shell .auth-notice { color: #b1e2d9; background: #27504433; border-color: #87cab233; }
 .premium-shell .auth-forgot { color: #a4e6f5; }
 .premium-shell .auth-hint { color: #a5b6cd; }
+.legal-text { max-width: 720px; margin: 0 auto; font-size: 15px; line-height: 1.75; }
+.premium-shell .legal-text h2 { margin: 40px 0 10px; font-size: 21px; letter-spacing: -.4px; }
+.legal-text p { margin: 0 0 14px; }
+.legal-text ul { list-style: disc; margin: 0 0 16px; padding-left: 20px; }
+.legal-text li { margin-bottom: 8px; }
+.legal-text a, .auth-hint a { text-decoration: underline; overflow-wrap: anywhere; }
+.premium-shell .legal-text p, .premium-shell .legal-text li { color: var(--premium-muted); }
+.premium-shell .legal-text strong, .premium-shell .legal-text a { color: #d9e7f7; }
