@@ -1,11 +1,13 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Check, Download, RefreshCw, X } from "lucide-react";
+import { Check, Download, RefreshCw, Undo2, X } from "lucide-react";
 import { errorMessage, jsonRequest, statusLabels, toCents, useAdministrationApi } from "./api";
 import type { Receipt } from "./api";
 import type { ReviewReason } from "./ReviewList";
 
-export default function ReceiptEditor({ receipt, reasons = [], onClose, onSaved, onExtract }: { receipt: Receipt; reasons?: ReviewReason[]; onClose: () => void; onSaved: () => void; onExtract: (receipt: Receipt) => Promise<void> }) {
+const undoReasons = [["wrong_data", "De gegevens kloppen niet"], ["duplicate", "Deze bon is dubbel"], ["not_business", "Deze bon hoort niet in mijn administratie"], ["mistake", "Per ongeluk bevestigd"]];
+
+export default function ReceiptEditor({ receipt, reasons = [], onClose, onSaved, onExtract }: { receipt: Receipt; reasons?: ReviewReason[]; onClose: () => void; onSaved: (notice: string) => void; onExtract: (receipt: Receipt) => Promise<void> }) {
   const api = useAdministrationApi();
   const dialog = useRef<HTMLDialogElement>(null);
   const totalInput = useRef<HTMLInputElement>(null);
@@ -16,6 +18,8 @@ export default function ReceiptEditor({ receipt, reasons = [], onClose, onSaved,
   const hasUnsavedChanges = JSON.stringify(form) !== JSON.stringify(originalForm);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [undoing, setUndoing] = useState(false);
+  const [undoReason, setUndoReason] = useState("");
   const [checkAmounts, setCheckAmounts] = useState(false);
   const totalInvalid = checkAmounts && toCents(form.total) === null;
   const vatInvalid = checkAmounts && toCents(form.vat) === null;
@@ -45,7 +49,16 @@ export default function ReceiptEditor({ receipt, reasons = [], onClose, onSaved,
     setBusy(true); setError("");
     try {
       await api(`/receipts/${receipt.id}`, jsonRequest("PATCH", { vendor: form.vendor, receipt_date: form.receipt_date, currency: form.currency.toUpperCase(), total_cents: total, vat_cents: vat, category: form.category, notes: form.notes || null }));
-      onSaved(); onClose();
+      onSaved("Bon opgeslagen."); onClose();
+    } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); }
+  }
+  async function undo() {
+    if (busy || !undoReason) return;
+    if (hasUnsavedChanges && !window.confirm("Je wijzigingen zijn nog niet opgeslagen en gaan verloren. Wil je de bon toch terugdraaien?")) return;
+    setBusy(true); setError("");
+    try {
+      await api(`/receipts/${receipt.id}/undo`, jsonRequest("POST", { reason: undoReason }));
+      onSaved("Bon teruggedraaid. Hij telt niet meer mee en staat weer bij Controleren."); onClose();
     } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); }
   }
   function closeEditor() {
@@ -76,7 +89,12 @@ export default function ReceiptEditor({ receipt, reasons = [], onClose, onSaved,
       <label>Notities<textarea rows={2} maxLength={4000} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} /></label>
       <p className="dash-muted">Btw op de bon is niet automatisch aftrekbare btw. Vul 0 alleen in als er werkelijk geen btw is vermeld of verschuldigd.</p>
       {error && <p className="admin-warning" role="alert">{error}</p>}
-      <div className="admin-form-actions">{receipt.status !== "confirmed" && <button type="button" className="dash-button" disabled={busy} onClick={() => void retry()}><RefreshCw size={14} />Opnieuw uitlezen</button>}<button type="submit" className="dash-button admin-primary" disabled={busy}><Check size={15} />{busy ? "Bezig…" : "Controleren en opslaan"}</button></div>
+      {undoing && <div className="receipt-undo">
+        <label>Waarom draai je deze bon terug?<select value={undoReason} onChange={e => setUndoReason(e.target.value)}><option value="">Kies een reden</option>{undoReasons.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+        <p className="dash-muted">De bon telt daarna niet meer mee tot je hem opnieuw bevestigt. De gegevens en het origineel blijven bewaard.</p>
+        <div className="admin-form-actions"><button type="button" className="dash-button" disabled={busy} onClick={() => setUndoing(false)}>Annuleren</button><button type="button" className="dash-button" disabled={busy || !undoReason} onClick={() => void undo()}><Undo2 size={14} />Bon terugdraaien</button></div>
+      </div>}
+      <div className="admin-form-actions">{receipt.status === "confirmed" && !undoing && <button type="button" className="dash-button" disabled={busy} onClick={() => setUndoing(true)}><Undo2 size={14} />Terugdraaien</button>}{receipt.status !== "confirmed" && <button type="button" className="dash-button" disabled={busy} onClick={() => void retry()}><RefreshCw size={14} />Opnieuw uitlezen</button>}<button type="submit" className="dash-button admin-primary" disabled={busy}><Check size={15} />{busy ? "Bezig…" : "Controleren en opslaan"}</button></div>
     </form></div>
   </dialog>;
 }
