@@ -219,7 +219,7 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [x] Weekbericht aan de eigenaar telt hoe ver accounts zijn — `OwnerMailTest::test_the_weekly_report_counts_only_last_week_and_is_sent_once`
 - [x] Browsertest 25 dec (headless Chrome, verse lokale database): geregistreerd via `/register?plan=pilot`, stappen afgevinkt, verbergen blijft na herladen; 390 px zonder afgekapte onderdelen
 - [x] Backendtests 25 dec: 195 gedraaid, 194 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon; geen migratie
-- [ ] Welkomstscherm op productie gecontroleerd
+- [x] Productietest 25 dec na de merge (PR #55) met een tijdelijk e2e-account (geen AI-aanroepen): geregistreerd via mynumico.com/register?plan=pilot, 4 stappen getoond, eigen Numico-adres gemaakt via de stap → afgevinkt, blok weg zodra alles gedaan is (bon en banktransactie als voorbeeldgegevens toegevoegd); 390 px zonder afgekapte onderdelen; route zonder login 401; `owner:weekly --show` telt de stappen. Opgeruimd via `DELETE /api/user` → 200; 2 gebruikers en 2 bevestigde EUR-bonnen 6047/895, ongewijzigd; 0 failed_jobs; releasemail vanzelf verstuurd om 16:20 UTC
 
 Fase 7b en 7c:
 
