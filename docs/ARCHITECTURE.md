@@ -130,6 +130,14 @@ Numico bevestigt nog steeds niets zelf. `App\Services\Autopilot` vergelijkt bij 
 - **Uitschakelen:** `PUT /autopilot {paused}` per gebruiker, `AUTOPILOT_ENABLED=false` voor iedereen. Dan geen regel- en koppelvoorstellen; uitlezen, bevestigen en bestaande koppelingen blijven werken.
 - **Beheerder:** `php artisan autopilot:report [--user=id]` toont de meting naast de criteria voor 7b, zonder documentinhoud. `operations:watch` (elke 5 minuten) waarschuwt bij taken langer dan 10 minuten en bij 80% van het AI-maandbudget.
 
+### Goedkeuren in één klik
+
+`POST /review-items/approve` bevestigt meerdere bonnen tegelijk (max. 100), op verzoek van de gebruiker. Alleen bonnen met als enige controlereden `ready` doen mee. `GET /review-items` geeft per bon een `approval` met categorie, eventuele betaling en een `token`: een hash over alles wat in de rij staat. Bij het goedkeuren berekent `App\Services\QuickApproval` die opnieuw onder een lock; wijkt hij af, dan wordt de bon overgeslagen en gemeld. Een betaling gaat alleen mee als er precies één bij deze bon past, die bij geen andere bon past, de leverancier in de banktekst staat en er hoogstens 14 dagen tussen zit.
+
+`App\Services\ReceiptConfirmation` is de enige plek die een bon op `confirmed` zet. Goedkeuringen uit de lijst krijgen `bulk` in de audit en tellen niet mee voor de 7b-criteria (100 voorstellen, reeks per regel), omdat ze niet naast het origineel zijn gelegd. Blijken ze fout, dan tellen ze wel.
+
+Na het bevestigen geeft de API `rule_offers`: vanaf de tweede bon op rij met dezelfde categorie vraagt Numico of dat voortaan altijd zo moet (niet voor "Overig"). "Nee" (`POST /rules/decline-offer`, vastgelegd met een hash van de leverancier) of een ingetrokken regel betekent dat de vraag niet terugkomt.
+
 ### Mails aan de eigenaar
 
 Alles gaat naar `ALERT_EMAIL` (leeg = uit) en bevat alleen aantallen en AI-kosten, nooit namen, bonbedragen of documenten.
