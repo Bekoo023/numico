@@ -220,6 +220,10 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [x] Browsertest 25 dec (headless Chrome, verse lokale database): geregistreerd via `/register?plan=pilot`, stappen afgevinkt, verbergen blijft na herladen; 390 px zonder afgekapte onderdelen
 - [x] Backendtests 25 dec: 195 gedraaid, 194 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon; geen migratie
 - [ ] Welkomstscherm op productie gecontroleerd
+- [x] Privacyverklaring gebouwd op `/privacy` (branch `feature/privacyverklaring`), met links in de footer, bij registreren en bij Mijn account; inhoud vergeleken met de code, de hostinginstellingen en de voorwaarden van de diensten
+- [x] Controle 25 dec: 195 backendtests gedraaid, 194 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon; browsertest op 1280 en 390 px zonder afgekapte onderdelen; geen migratie
+- [ ] Privacyverklaring op productie gecontroleerd
+- [ ] **(eigenaar)** Privacyverklaring laten nakijken door iemand met kennis van de AVG, en verwerkersovereenkomsten met OpenAI, Laravel Cloud, Resend en Vercel nagaan
 
 Fase 7b en 7c:
 

@@ -42,4 +42,11 @@ return [
             'In je weekbericht staat nu hoeveel accounts elke stap hebben gehaald. Zo zie je waar mensen vastlopen.',
         ],
     ],
+    '2026-12-privacyverklaring' => [
+        'title' => 'Privacyverklaring op de website',
+        'items' => [
+            'Op mynumico.com/privacy staat wat Numico bewaart, waarom, waar en hoelang.',
+            'Nieuwe gebruikers zien de link voordat ze hun account aanmaken.',
+        ],
+    ],
 ];
