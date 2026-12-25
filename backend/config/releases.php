@@ -66,4 +66,11 @@ return [
             'De privacyverklaring is aangevuld na de AVG-controle.',
         ],
     ],
+    '2026-12-backups-7-dagen' => [
+        'title' => 'Back-ups blijven 7 dagen bewaard',
+        'items' => [
+            'De dagelijkse back-up van de database blijft 7 dagen staan in plaats van 1. Een fout die je pas later ontdekt, is zo vaker te herstellen.',
+            'De privacyverklaring is daarop aangepast.',
+        ],
+    ],
 ];

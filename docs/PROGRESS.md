@@ -222,7 +222,7 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [x] Productietest 25 dec na de merge (PR #55) met een tijdelijk e2e-account (geen AI-aanroepen): geregistreerd via mynumico.com/register?plan=pilot, 4 stappen getoond, eigen Numico-adres gemaakt via de stap → afgevinkt, blok weg zodra alles gedaan is (bon en banktransactie als voorbeeldgegevens toegevoegd); 390 px zonder afgekapte onderdelen; route zonder login 401; `owner:weekly --show` telt de stappen. Opgeruimd via `DELETE /api/user` → 200; 2 gebruikers en 2 bevestigde EUR-bonnen 6047/895, ongewijzigd; 0 failed_jobs; releasemail vanzelf verstuurd om 16:20 UTC
 - [x] Privacyverklaring gebouwd op `/privacy` (branch `feature/privacyverklaring`), met links in de footer, bij registreren en bij Mijn account; inhoud vergeleken met de code, de hostinginstellingen en de voorwaarden van de diensten
 - [x] Controle 25 dec: 195 backendtests gedraaid, 194 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon; browsertest op 1280 en 390 px zonder afgekapte onderdelen; geen migratie
-- [ ] Privacyverklaring op productie gecontroleerd
+- [x] Privacyverklaring op productie gecontroleerd (25 dec, `/privacy` geeft 200 met de nieuwste tekst)
 - [x] Bestanden van een verwijderd account worden opnieuw geprobeerd tot ze weg zijn (branch `fix/privacy-aandachtspunten`, M9) — `FileDeletionTest` (5 tests); op productie 25 dec geen achtergebleven bestanden gevonden (0 bestanden in de bucket)
 - [x] Assistent stuurt minder mee naar OpenAI — `AdministrationTest::test_chat_sends_the_provider_only_what_the_question_needs`
 - [x] Bewaartermijn van back-ups nagekeken bij Laravel Cloud (1 dag, 1 snapshot aanwezig; binaire logs ongeveer 8 dagen volgens de documentatie) en aangepast in de privacyverklaring
@@ -235,7 +235,8 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [x] Controle 25 dec: 202 backendtests gedraaid, 201 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon; browsertest van registratie en privacypagina op 1280 en 390 px; geen migratie
 - [x] Hersteltest database 25 dec: snapshot van 02:46 UTC teruggezet in de tijdelijke cluster `numico-hersteltest` (binnen ongeveer 1 minuut beschikbaar); gebruikers, bonnen en chatberichten via hash gelijk aan productie, totalen per gebruiker gelijk; daarna 5 ontbrekende migraties op de kopie gedraaid, schema gelijk aan productie. Productie bleef onaangeroerd. Bestanden van bonnen vallen hier niet onder
 - [ ] **(eigenaar)** Tijdelijke cluster `numico-hersteltest` verwijderd in Laravel Cloud
-- [ ] Verwijderen van een account met de nieuwe code getest op productie
+- [x] Productietest 25 dec met een tijdelijk e2e-account (geen AI-aanroepen): meegestuurde leeftijd, aanhef en aantal werknemers niet opgeslagen; nepbon met bestand in de bucket geplaatst; `DELETE /api/user` → 200 met `files_pending: false`, bestand, bon en account weg, merkteken zonder persoonsgegevens aanwezig; `accounts:reapply-deletions` meldt 0; 2 gebruikers en totalen gelijk
+- [x] Back-ups van `numico_production` op 7 dagen gezet (25 dec, teruggelezen: `retention_days` 7, status available); privacyverklaring en concept-overeenkomst aangepast
 - [ ] **(eigenaar)** Verwerkersovereenkomst met klanten: concept staat in `docs/VERWERKERSOVEREENKOMST_CONCEPT.md`; laten nakijken, daarna publiceren en laten accepteren bij registratie
 - [ ] **(eigenaar)** Privacyverklaring laten nakijken door iemand met kennis van de AVG, en verwerkersovereenkomsten met OpenAI, Laravel Cloud, Resend en Vercel nagaan
 

@@ -49,7 +49,7 @@ export default function Privacy() {
       <ul>
         <li>Je account en administratie bewaren we tot je je account verwijdert. Wil je één bon laten wissen? Mail ons dan.</li>
         <li>Verwijder je je account, dan wissen we je gegevens en originele bonnen meteen. We bewaren daarna 30 dagen alleen je accountnummer en de datum waarop je het account maakte, zodat we het account opnieuw kunnen wissen als we een back-up moeten terugzetten. Lukt dat bij een storing niet voor alle bestanden, dan proberen we het automatisch opnieuw tot ze weg zijn.</li>
-        <li>Van de database maken we elke dag een back-up, die we 1 dag bewaren. Een technisch logboek van wijzigingen kan ongeveer 8 dagen blijven staan. Daarna zijn je gegevens ook daaruit verdwenen.</li>
+        <li>Van de database maken we elke dag een back-up, die we 7 dagen bewaren. Een technisch logboek van wijzigingen kan ongeveer 8 dagen blijven staan. Daarna zijn je gegevens ook daaruit verdwenen.</li>
         <li>Een bankafschrift dat je wel bekijkt maar niet importeert, wissen we binnen twee dagen.</li>
         <li>Mails die wij versturen of ontvangen, blijven ongeveer 30 dagen bij Resend staan.</li>
         <li>Mail je ons een vraag, dan bewaren we die mail zolang dat nodig is om je te helpen, en daarna hoogstens een jaar.</li>
