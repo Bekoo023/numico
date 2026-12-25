@@ -35,6 +35,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return [
             'email_verified_at' => 'datetime',
+            'autopilot_paused_at' => 'datetime',
             'password'          => 'hashed', // => geen Hash::make() in controller
         ];
     }

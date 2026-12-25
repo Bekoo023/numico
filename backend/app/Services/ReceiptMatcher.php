@@ -61,14 +61,20 @@ class ReceiptMatcher
     public static function score(Receipt $receipt, BankTransaction $payment, int $days): int
     {
         $score = 100 - min(abs($days), self::DAYS_AFTER) * 2;
+
+        return self::vendorInText($receipt, $payment) ? $score + 20 : $score;
+    }
+
+    public static function vendorInText(Receipt $receipt, BankTransaction $payment): bool
+    {
         $bankText = mb_strtolower($payment->counterparty_name.' '.$payment->description);
         foreach (self::words((string) $receipt->vendor) as $word) {
             if (str_contains($bankText, $word)) {
-                return $score + 20;
+                return true;
             }
         }
 
-        return $score;
+        return false;
     }
 
     private static function words(string $vendor): array

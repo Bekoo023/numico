@@ -33,12 +33,20 @@ class VendorRules
     /** Active rules of one user, keyed by vendor key. */
     public static function activeFor(int $userId): Collection
     {
+        if (! Autopilot::enabledFor($userId)) {
+            return collect();
+        }
+
         return AutomationRule::where('user_id', $userId)->whereNotNull('enabled_at')->whereNull('revoked_at')->get()->keyBy('vendor_key');
     }
 
     /** The suggestion an active rule makes for this receipt as it is stored now, or null. */
     public static function suggestionFor(Receipt $receipt, Collection $rules): ?array
     {
+        // A reopened receipt holds the user's own choices; a rule must not put its category back.
+        if ($receipt->review_reason !== null) {
+            return null;
+        }
         $key = self::key($receipt->vendor);
         $rule = $key === '' ? null : $rules->get($key);
         if (! $rule) {
@@ -79,10 +87,20 @@ class VendorRules
 
     /**
      * Called inside the confirm transaction with the receipt as it was before the user's changes,
-     * which is what the suggestion on screen was based on.
+     * which is what the suggestion on screen was based on. An accepted suggestion that the user
+     * corrects afterwards was wrong after all, and ends the rule's run of right suggestions.
      */
     public static function recordDecision(Receipt $before, Receipt $after): void
     {
+        $previous = AuditEvent::where('user_id', $after->user_id)->where('subject_type', 'receipt')->where('subject_id', $after->id)
+            ->where('event', 'rule_decision')->latest('id')->first()?->data;
+        if ($previous) {
+            if ($previous['outcome'] === 'accepted' && ! self::sameCategory($previous['suggested_category'], $after->category)) {
+                AuditEvent::record($after, 'rule_decision', 'user', ['final_category' => $after->category, 'outcome' => 'changed', 'late' => true] + collect($previous)->except('version')->all());
+            }
+
+            return;
+        }
         if ($before->status !== 'review') {
             return;
         }
@@ -90,12 +108,16 @@ class VendorRules
         if (! $suggestion) {
             return;
         }
-        $accepted = mb_strtolower(trim($suggestion['category'])) === mb_strtolower(trim((string) $after->category));
         AuditEvent::record($after, 'rule_decision', 'user', [
             'rule_id' => $suggestion['rule_id'], 'rule_version' => $suggestion['version'],
             'suggested_category' => $suggestion['category'], 'final_category' => $after->category,
-            'outcome' => $accepted ? 'accepted' : 'changed',
+            'outcome' => self::sameCategory($suggestion['category'], $after->category) ? 'accepted' : 'changed',
         ]);
+    }
+
+    private static function sameCategory(?string $one, ?string $other): bool
+    {
+        return mb_strtolower(trim((string) $one)) === mb_strtolower(trim((string) $other));
     }
 
     /**
@@ -105,7 +127,9 @@ class VendorRules
     public static function stats(int $userId): array
     {
         $stats = [];
-        $decisions = AuditEvent::where('user_id', $userId)->where('event', 'rule_decision')->orderBy('id')->get(['data', 'created_at']);
+        $decisions = AuditEvent::where('user_id', $userId)->where('event', 'rule_decision')->orderBy('id')->get(['subject_id', 'data', 'created_at'])
+            // One outcome per receipt: a later correction replaces the first decision and moves to the end.
+            ->reverse()->unique('subject_id')->reverse();
         foreach ($decisions as $decision) {
             $data = $decision->data;
             $id = (int) ($data['rule_id'] ?? 0);

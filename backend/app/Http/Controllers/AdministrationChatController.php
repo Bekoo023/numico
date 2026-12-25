@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\AdministrationMessage;
+use App\Models\ChatRun;
 use App\Services\AdministrationAi;
+use App\Services\ReceiptExtraction;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -67,6 +69,11 @@ class AdministrationChatController extends Controller
                 ]);
             } catch (RuntimeException $e) {
                 return response()->json(['message' => $e->getMessage()], 503);
+            } finally {
+                // Also after an unusable answer: the provider charges for it all the same.
+                if ($usage = $ai->lastUsage) {
+                    ChatRun::create($usage + ['user_id' => $request->user()->id, 'cost_micros' => ReceiptExtraction::costMicros($usage['input_tokens'], $usage['output_tokens'])]);
+                }
             }
             if ($needsSources && ! $answer['sources']) {
                 $answer['text'] = 'Ik kon deze fiscale vraag niet met een actuele officiële bron onderbouwen. Probeer je vraag specifieker te stellen (land en belastingjaar), of laat dit controleren door je boekhouder.';
