@@ -82,7 +82,7 @@
 
 - [Tweestapsverificatie staat aan op alle beheeraccounts: GitHub, Laravel Cloud, Vercel, Resend, OpenAI en e-mail.]
 - [Wie beheerrechten heeft, en dat zij aan geheimhouding zijn gebonden.]
-- [Het terugzetten van een back-up is getest op (datum) en wordt elke (termijn) herhaald.]
+- Het terugzetten van een databaseback-up is getest op 25 december 2026 en wordt herhaald: [termijn].
 
 ## Bijlage B. Subverwerkers
 

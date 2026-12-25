@@ -17,6 +17,17 @@ Juridisch, ook vóór de eerste pilotgebruiker: een **privacyverklaring** die Op
 
 **Back-ups en bewaartermijn (gecontroleerd 25 dec 2026):** de databasecluster heeft dagelijkse snapshots met `retention_days` 1; er stond er één. Volgens de documentatie van Laravel Cloud blijven binaire logs ongeveer 8 dagen staan. De bucket met bonnen heeft geen eigen back-up. Wijzig je de bewaartermijn of maak je een handmatige back-up (die blijft staan tot je hem verwijdert), pas dan `Privacy.tsx` en het concept aan. Na het terugzetten van een back-up kunnen verwijderde accounts terugkomen: draai dan eerst `php artisan accounts:reapply-deletions` en daarna hetzelfde met `--force`. De merktekens blijven 30 dagen staan; stel de bewaartermijn van back-ups nooit langer in.
 
+**Database herstellen (getest 25 dec 2026):**
+
+1. Zet de back-up terug als nieuwe cluster. De bestaande database blijft staan.
+2. Controleer aantallen en totalen per gebruiker. Verbind vanaf de app via het interne adres (`…eu-central-1.db.laravel.cloud`); het adres met `.public.` weigert de verbinding.
+3. Koppel de nieuwe cluster aan de omgeving en deploy.
+4. Draai `php artisan migrate --force`: een oudere back-up mist de nieuwste migraties.
+5. Draai `php artisan accounts:reapply-deletions`, en met `--force` als er accounts terug zijn.
+6. Verwijder de oude cluster pas als alles klopt.
+
+Wat na de back-up is ingevoerd, is weg. De bonbestanden hebben geen eigen back-up.
+
 **Verwerkersovereenkomsten met leveranciers (voorwaarden gelezen 25 dec 2026).** Bewaar per dienst de geldende versie met een factuur in één map en controleer dat het account op naam van BS Designer staat.
 
 | Dienst | Contractpartij | Waar | Actie eigenaar |
