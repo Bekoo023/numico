@@ -34,18 +34,19 @@ export default function BankImport({ refresh }: { refresh: number }) {
   const [direction, setDirection] = useState("");
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
-  const [transactions, setTransactions] = useState<TransactionPage | null>(null);
-  const [listError, setListError] = useState("");
+  const [list, setList] = useState<{ key: string; transactions?: TransactionPage; error?: string }>();
+  const requestKey = JSON.stringify([page, direction, revision, refresh]);
+  const transactions = list?.key === requestKey ? list.transactions : undefined;
+  const listError = list?.key === requestKey ? list.error : undefined;
   const [unlinkError, setUnlinkError] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
-    setListError("");
     void api(`/bank-transactions?${new URLSearchParams({ page: String(page), ...(direction ? { direction } : {}) })}`, { signal: controller.signal })
-      .then(response => response.json()).then(result => { if (!controller.signal.aborted) setTransactions(result.transactions); })
-      .catch(error => { if (!controller.signal.aborted) setListError(errorMessage(error)); });
+      .then(response => response.json()).then(result => { if (!controller.signal.aborted) setList({ key: requestKey, transactions: result.transactions }); })
+      .catch(error => { if (!controller.signal.aborted) setList({ key: requestKey, error: errorMessage(error) }); });
     return () => controller.abort();
-  }, [api, page, direction, revision, refresh]);
+  }, [api, page, direction, requestKey]);
 
   async function unlink(matchId: number) {
     if (!window.confirm("Deze betaling loskoppelen van de bon? Numico stelt dit paar daarna niet opnieuw voor.")) return;
@@ -99,12 +100,12 @@ export default function BankImport({ refresh }: { refresh: number }) {
 
     {!preview && <MatchSuggestions revision={revision + refresh} onChanged={() => setRevision(value => value + 1)} />}
     {!preview && <MissingReceipts revision={revision + refresh} onChanged={() => setRevision(value => value + 1)} />}
-    <section className="dash-card admin-receipts" aria-label="Banktransacties">
-      <div className="dash-section-heading"><div><h2>Banktransacties</h2></div><span className="dash-tag">{transactions?.total ?? "—"} resultaten</span></div>
+    <section className="dash-card admin-receipts" aria-label="Banktransacties" aria-busy={!transactions && !listError}>
+      <div className="dash-section-heading"><div><h2>Banktransacties</h2></div>{transactions && <span className="dash-tag">{transactions.total} {transactions.total === 1 ? "resultaat" : "resultaten"}</span>}</div>
       <div className="admin-toolbar"><label><span className="admin-sr-only">Richting filteren</span><select aria-label="Richting filteren" value={direction} onChange={e => { setDirection(e.target.value); setPage(1); }}><option value="">Alle transacties</option><option value="out">Uitgaven</option><option value="in">Inkomsten</option><option value="unmatched">Afschrijvingen zonder bon</option></select></label></div>
       {listError ? <p className="admin-warning" role="alert">{listError} <button onClick={() => setRevision(value => value + 1)}>Opnieuw proberen</button></p>
         : transactions?.data.length ? <>{unlinkError && <p className="admin-warning" role="alert">{unlinkError}</p>}<TransactionRows rows={transactions.data} onUnlink={matchId => void unlink(matchId)} /></>
-        : <div className="admin-empty"><Landmark size={30} /><h3>{transactions ? "Nog geen banktransacties" : "Transacties ophalen…"}</h3>{transactions && <p>Importeer hierboven een bestand van je bank.</p>}</div>}
+        : <div className="admin-empty"><Landmark size={30} /><h3>{transactions ? direction ? "Geen transacties voor dit filter" : "Nog geen banktransacties" : "Transacties ophalen…"}</h3>{transactions && !direction && <p>Importeer hierboven een bestand van je bank.</p>}</div>}
       {!!transactions && transactions.last_page > 1 && <div className="admin-pagination"><span>Pagina {transactions.current_page} van {transactions.last_page}</span><div><button className="dash-button" aria-label="Vorige pagina" disabled={page <= 1} onClick={() => setPage(value => value - 1)}><ChevronLeft size={16} /></button><button className="dash-button" aria-label="Volgende pagina" disabled={page >= transactions.last_page} onClick={() => setPage(value => value + 1)}><ChevronRight size={16} /></button></div></div>}
     </section>
   </>;
