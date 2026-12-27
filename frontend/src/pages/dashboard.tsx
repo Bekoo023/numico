@@ -41,6 +41,7 @@ export default function Dashboard() {
   const [menuOpen, setMenuOpen] = useState(false);
   const main = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const isOverview = pathname.replace(/\/$/, "") === "/dashboard";
   const isAssistant = pathname.replace(/\/$/, "") === "/dashboard/assistent";
   const title = navigation.find(item => item.to === pathname.replace(/\/$/, ""))?.label || "Pagina niet gevonden";
 
@@ -98,7 +99,7 @@ export default function Dashboard() {
     <main className="dash-main" id="dashboard-content" tabIndex={-1} ref={main}>
       <header className="dash-topbar"><div><span className="dash-breadcrumb">Werkruimte</span><span className="dash-slash">/</span><strong>{title}</strong></div></header>
       <div className="dash-content">
-        <section className="dash-heading"><div><h1>{title}</h1>{!isAssistant && <p>{pathname.endsWith("/upload") ? "Van bon naar administratie, in een paar stappen." : pathname.endsWith("/account") ? "Je persoonlijke gegevens en bedrijfsprofiel." : pathname.endsWith("/bonnetjes") ? "Al je bonnen, netjes op één plek." : pathname.endsWith("/bank") ? "Je af- en bijschrijvingen, geïmporteerd van je bank." : pathname.endsWith("/regels") ? "Vaste categorieën per leverancier, die jij altijd nog bevestigt." : pathname.endsWith("/controleren") ? "Alleen de bonnen die nog aandacht vragen, met de reden erbij." : "Je administratie in één oogopslag."}</p>}</div><div className="dash-heading-actions">{!isAssistant && !pathname.endsWith("/upload") && <Link to="/dashboard/upload" className="dash-button admin-primary"><Upload size={16} />Nieuwe bon</Link>}<button className="dash-button" onClick={() => setRefresh(value => value + 1)} disabled={loading} aria-label="Vernieuwen"><RefreshCw size={16} className={loading ? "dash-spin" : ""} /><span>Vernieuwen</span></button></div></section>
+        <section className={"dash-heading" + (isOverview ? " dash-heading-overview" : "")}><div><h1>{title}</h1>{!isAssistant && !isOverview && <p>{pathname.endsWith("/upload") ? "Van bon naar administratie, in een paar stappen." : pathname.endsWith("/account") ? "Je persoonlijke gegevens en bedrijfsprofiel." : pathname.endsWith("/bonnetjes") ? "Al je bonnen, netjes op één plek." : pathname.endsWith("/bank") ? "Je af- en bijschrijvingen, geïmporteerd van je bank." : pathname.endsWith("/regels") ? "Vaste categorieën per leverancier, die jij altijd nog bevestigt." : pathname.endsWith("/controleren") ? "Alleen de bonnen die nog aandacht vragen, met de reden erbij." : "Je administratie in één oogopslag."}</p>}</div><div className="dash-heading-actions">{!isAssistant && !pathname.endsWith("/upload") && <Link to="/dashboard/upload" className="dash-button admin-primary"><Upload size={16} />{isOverview ? "Bon toevoegen" : "Nieuwe bon"}</Link>}{!isOverview && <button className="dash-button" onClick={() => setRefresh(value => value + 1)} disabled={loading} aria-label="Vernieuwen"><RefreshCw size={16} className={loading ? "dash-spin" : ""} /><span>Vernieuwen</span></button>}</div></section>
         {error && <p className="admin-warning" role="alert">{error} <button onClick={() => setRefresh(value => value + 1)}>Opnieuw proberen</button></p>}
         {profile && <VerificationNotice key={profile.email} verified={Boolean(profile.email_verified_at)} email={profile.email} />}
         <Outlet context={{ updateProfile: value => { setProfile(value); setUser(value); }, refresh, profile, name, email, loggingOut, signOut } satisfies DashboardContext} />
@@ -109,7 +110,7 @@ export default function Dashboard() {
 
 export function DashboardAdministration({ view }: { view: "overview" | "upload" | "receipts" | "review" }) {
   const { refresh, profile } = useOutletContext<DashboardContext>();
-  return <div className={"dash-page dash-page-" + view}>{view === "overview" && profile && <Welcome key={profile.id} userId={profile.id} name={profile.voornaam} refresh={refresh} />}<Administration key={view} refresh={refresh} view={view} /></div>;
+  return <div className={"dash-page dash-page-" + view}><Administration key={view} refresh={refresh} view={view} />{view === "overview" && profile && <Welcome key={profile.id} userId={profile.id} name={profile.voornaam} refresh={refresh} />}</div>;
 }
 
 export function DashboardBank() {

@@ -8,7 +8,7 @@ import type { Approval } from "./QuickApprove";
 
 export type ReviewReason = { code: string; label: string; detail: string; related_id?: number };
 type ReviewGroup = { reason: string; label: string; count: number; items: { receipt: Receipt; reasons: ReviewReason[]; approval: Approval | null }[] };
-type ReviewResponse = { groups: ReviewGroup[]; total: number; processing: number; truncated: boolean };
+export type ReviewResponse = { groups: ReviewGroup[]; total: number; processing: number; truncated: boolean };
 
 // Only the receipts that still need the user, grouped by why: the most urgent group first.
 export default function ReviewList({ revision, onOpen, onOpenId, onApproved }: { revision: number; onOpen: (receipt: Receipt, reasons: ReviewReason[]) => void; onOpenId: (id: number) => void; onApproved: (notice: string, offers: RuleOffer[]) => void }) {

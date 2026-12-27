@@ -32,7 +32,7 @@ export default function Welcome({ userId, name, refresh }: { userId: number; nam
   if (next < 0) return null;
   const done = items.filter(item => item.done).length;
 
-  return <section className="dash-card welcome-card" aria-label="Aan de slag">
+  return <details className="overview-details"><summary>Eerste stappen</summary><section className="dash-card welcome-card" aria-label="Aan de slag">
     <div className="dash-section-heading"><div><h2>{done ? `Goed bezig, ${name}` : `Welkom bij Numico, ${name}`}</h2><p className="dash-muted">{done ? `${done} van de ${items.length} stappen gedaan.` : `In ${items.length} stappen loopt je administratie. Begin met één bon.`}</p></div>
       <button className="admin-text-button" onClick={() => { try { localStorage.setItem(storageKey, "1"); } catch { /* Hidden for this visit only. */ } setHidden(true); }}><X size={14} aria-hidden="true" />Verbergen</button></div>
     <ol className="welcome-steps">{items.map((item, index) => <li key={item.title} className={item.done ? "is-complete" : index === next ? "is-current" : ""}>
@@ -40,5 +40,5 @@ export default function Welcome({ userId, name, refresh }: { userId: number; nam
       <div><strong>{item.title}{item.done && <span className="admin-sr-only"> (gedaan)</span>}</strong>{!item.done && <p>{item.text}</p>}</div>
       {index === next ? <Link to={item.to} className="dash-button admin-primary">{item.action}<ArrowRight size={15} /></Link> : !item.done && <Link to={item.to} className="admin-text-button">{item.action}</Link>}
     </li>)}</ol>
-  </section>;
+  </section></details>;
 }
