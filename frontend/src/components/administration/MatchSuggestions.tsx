@@ -48,7 +48,7 @@ export default function MatchSuggestions({ revision, onChanged }: { revision: nu
     <div className="dash-section-heading"><div><h2>Koppelen</h2><p className="dash-muted">{facts.join(" · ")}</p></div><span className="dash-tag">{data.suggestions.length} {data.suggestions.length === 1 ? "voorstel" : "voorstellen"}</span></div>
     {error && <p className="admin-warning" role="alert">{error}</p>}
     {notice && <p className="admin-notice" role="status">{notice}</p>}
-    {data.paused ? <p className="dash-muted">Koppelvoorstellen staan uit. Je bestaande koppelingen blijven staan. <Link to="/dashboard/regels">Bekijk de schakelaar bij Regels</Link></p> : !data.suggestions.length ? <p className="dash-muted">Geen nieuwe voorstellen. Numico koppelt een bon aan een afschrijving met precies hetzelfde bedrag en dezelfde valuta, van 5 dagen vóór tot 35 dagen na de bondatum.</p>
+    {data.paused ? <p className="dash-muted">Koppelvoorstellen staan uit. Je bestaande koppelingen blijven staan. <Link to="/dashboard/regels">Bekijk de schakelaar bij Regels</Link></p> : !data.suggestions.length ? <p className="dash-muted">Geen nieuwe voorstellen.</p>
       : <ul className="bulk-upload-list">{data.suggestions.map(suggestion => <li key={suggestion.id}>
         <span className="bulk-upload-name match-pair">
           <span><strong>{suggestion.receipt.vendor || suggestion.receipt.original_name}</strong><span className="review-meta">Bon #{suggestion.receipt.id} · {date(suggestion.receipt.receipt_date)} · {money(suggestion.receipt.total_cents, suggestion.receipt.currency)}</span></span>

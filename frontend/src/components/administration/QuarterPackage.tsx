@@ -50,7 +50,7 @@ export default function QuarterPackage({ revision, onDownloaded }: { revision: n
   }
 
   return <section className="dash-card quarter-package" aria-label="Kwartaalpakket">
-    <div className="dash-section-heading"><div><h2>Voor je boekhouder</h2><p className="dash-muted">Alle bonnen, de btw en wat nog mist, in één bestand.</p></div>
+    <div className="dash-section-heading"><div><h2>Voor je boekhouder</h2></div>
       <div className="admin-toolbar"><label><span className="admin-sr-only">Kwartaal kiezen</span><select aria-label="Kwartaal kiezen" value={key(item)} disabled={busy} onChange={event => { setChosen(event.target.value); setNotice(""); setError(""); }}>{quarters.map(quarter => <option key={key(quarter)} value={key(quarter)}>{quarter.label}</option>)}</select></label></div></div>
     <ul className="quarter-facts">
       {item.currencies.map(row => <li key={row.currency}>{row.count} gecontroleerde {row.count === 1 ? "bon" : "bonnen"}: {money(row.total_cents, row.currency)}, waarvan {money(row.vat_cents, row.currency)} btw</li>)}

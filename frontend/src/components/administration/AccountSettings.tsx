@@ -25,8 +25,8 @@ export default function AccountSettings({ profile, onSaved }: { profile: Account
   }}><fieldset disabled={busy} className="account-sections">
     <section className="dash-card"><div className="account-section-title"><UserRound size={20} /><h2>Persoonlijke gegevens</h2></div><div className="account-fields"><div className="admin-form-row">{field("voornaam", "Voornaam", "text", true)}{field("achternaam", "Achternaam", "text", true)}</div>{field("email", "E-mailadres", "email", true)}</div></section>
     <section className="dash-card"><div className="account-section-title"><Building2 size={20} /><h2>Bedrijfsgegevens</h2></div><div className="account-fields">{field("bedrijfsnaam", "Bedrijfsnaam")}{field("kvk_nummer", "KVK-nummer")}</div></section>
-    <section className="dash-card"><div className="account-section-title"><ShieldCheck size={20} /><h2>Beveiliging</h2></div><p>Je gegevens zijn gekoppeld aan je ingelogde account. Gebruik je een gedeeld apparaat? Log uit via het navigatiemenu.</p><p><Link to="/privacy">Lees wat we met je gegevens doen</Link></p></section>
-    <section className="dash-card"><h2>Accountacties</h2><p>Sla je wijzigingen op om je profiel bij te werken.</p><div className="account-actions"><button className="dash-button admin-primary" disabled={busy || !dirty}>{busy ? "Opslaan…" : "Wijzigingen opslaan"}</button><button type="button" className="dash-button" disabled={busy || !dirty} onClick={() => { setForm(initial); setError(""); setNotice(""); }}>Herstellen</button></div></section>
+    <section className="dash-card"><div className="account-section-title"><ShieldCheck size={20} /><h2>Beveiliging</h2></div><p><Link to="/privacy">Lees wat we met je gegevens doen</Link></p></section>
+    <section className="dash-card"><div className="account-actions"><button className="dash-button admin-primary" disabled={busy || !dirty}>{busy ? "Opslaan…" : "Wijzigingen opslaan"}</button><button type="button" className="dash-button" disabled={busy || !dirty} onClick={() => { setForm(initial); setError(""); setNotice(""); }}>Herstellen</button></div></section>
   </fieldset>{error && <p className="admin-warning" role="alert">{error}</p>}{notice && <p className="admin-notice" role="status">{notice}</p>}</form><WeeklyMail profile={profile} onSaved={onSaved} /><DeleteAccount /></>;
 }
 
@@ -44,7 +44,7 @@ function WeeklyMail({ profile, onSaved }: { profile: AccountProfile; onSaved: (p
     } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); }
   }
   return <div className="admin-form account-form"><div className="account-sections"><section className="dash-card"><div className="account-section-title"><Mail size={20} /><h2>Mails van Numico</h2></div>
-    <p>Op vrijdagochtend een mail met wat er nog openstaat, alleen als er iets te doen is. En na elk kwartaal een mail dat je pakket voor de boekhouder klaarstaat.{!profile.email_verified_at && " Bevestig eerst je e-mailadres; tot die tijd versturen we niets."}</p>
+    {!profile.email_verified_at && <p>Bevestig je e-mailadres om deze mails te ontvangen.</p>}
     <label className="account-check"><input type="checkbox" checked={!profile.weekly_mail_off_at} disabled={busy} onChange={event => void change(event.target.checked)} /> Stuur mij deze mails</label>
     {error && <p className="admin-warning" role="alert">{error}</p>}</section></div></div>;
 }

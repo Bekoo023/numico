@@ -45,7 +45,7 @@ export default function MissingReceipts({ revision, onChanged }: { revision: num
   </li>;
 
   return <section className="dash-card match-suggestions" aria-label="Missende bonnen">
-    <div className="dash-section-heading"><div><h2>Missende bonnen</h2><p className="dash-muted">Betalingen van de laatste {data.days} dagen waar nog geen bon bij zit. Upload de bon, of geef aan dat er geen nodig is.</p></div><span className="dash-tag">{data.total}</span></div>
+    <div className="dash-section-heading"><div><h2>Missende bonnen</h2><p className="dash-muted">Laatste {data.days} dagen</p></div><span className="dash-tag">{data.total}</span></div>
     {error && <p className="admin-warning" role="alert">{error}</p>}
     {notice && <p className="admin-notice" role="status">{notice}</p>}
     {data.items.length ? <ul className="bulk-upload-list">{data.items.map(payment => row(payment, <>
