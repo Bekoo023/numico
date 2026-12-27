@@ -199,7 +199,9 @@ class OwnerMailTest extends TestCase
     public function test_an_empty_or_rejected_openai_account_gives_a_warning(): void
     {
         config(['services.openai.key' => 'test-key']);
-        Sanctum::actingAs($this->user('een@example.test', '2026-12-01 10:00:00'));
+        $user = $this->user('een@example.test', '2026-12-01 10:00:00');
+        $user->forceFill(['email_verified_at' => now()])->save();
+        Sanctum::actingAs($user);
         Http::fake(['api.openai.com/*' => Http::sequence()
             ->push(['error' => ['code' => 'invalid_api_key']], 401)
             ->push(['error' => ['code' => 'insufficient_quota']], 429)]);
