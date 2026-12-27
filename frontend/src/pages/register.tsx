@@ -45,9 +45,15 @@ export default function Register() {
     if (form.kvk_nummer && !/^\d{8}$/.test(form.kvk_nummer)) { setErrors({ kvk_nummer: ["Vul een KVK-nummer van 8 cijfers in."] }); setStep(2); return; }
     if (step === 2) { setStep(3); return; }
     setLoading(true); setErrors({});
+    const uncertain = "We konden niet bevestigen dat je account is aangemaakt. Probeer eerst in te loggen voordat je het opnieuw probeert.";
     try {
       const res = await fetch(`${API_BASE}/api/register`, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ ...form, email: form.email.trim().toLowerCase(), bedrijfsnaam: form.bedrijfsnaam || null, kvk_nummer: form.kvk_nummer || null }) });
-      const data = await res.json();
+      if (res.status === 429) { setError("Te veel pogingen. Wacht even voordat je het opnieuw probeert."); return; }
+      if (res.status >= 500) { setError(uncertain); return; }
+      const data = await res.json().catch(() => null);
+      if (!data || typeof data !== "object") {
+        setError(res.ok ? uncertain : "Registreren is niet gelukt. Probeer het opnieuw."); return;
+      }
       if (!res.ok) {
         if (data.errors) {
           setErrors(data.errors);
@@ -56,9 +62,9 @@ export default function Register() {
         }
         setError(data.message || "Registreren is niet gelukt. Probeer het opnieuw."); return;
       }
-      if (!data.user || !data.token) { setError("Registreren kon niet worden bevestigd. Probeer in te loggen."); return; }
+      if (!data.user || !data.token) { setError(uncertain); return; }
       login(data.user, data.token); navigate("/dashboard");
-    } catch { setError("Kon geen verbinding maken met de server. Probeer het opnieuw."); }
+    } catch { setError(uncertain); }
     finally { setLoading(false); }
   }
   const field = (name: FieldName, label: string, type = "text", required = false, autoComplete?: string) => <div><label htmlFor={name}>{label}</label><input id={name} name={name} type={type} value={form[name]} onChange={e => update(name, e.target.value)} required={required} autoComplete={autoComplete} minLength={name.startsWith("password") ? MIN_PASSWORD_LENGTH : undefined} inputMode={name === "kvk_nummer" ? "numeric" : undefined} maxLength={name === "kvk_nummer" ? 8 : undefined} aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `${name}-error` : undefined} />{errors[name] && <span id={`${name}-error`} className="field-error">{errors[name][0]}</span>}</div>;
