@@ -34,6 +34,11 @@ return [
     ],
 
     'ai' => [
+        // Hard caps on assistant attempts only (calendar day/month, Europe/Amsterdam).
+        'chat_limits' => [
+            'account' => ['day' => (int) env('AI_CHAT_ACCOUNT_DAY', 10), 'month' => (int) env('AI_CHAT_ACCOUNT_MONTH', 50)],
+            'shared' => ['day' => (int) env('AI_CHAT_SHARED_DAY', 100), 'month' => (int) env('AI_CHAT_SHARED_MONTH', 500)],
+        ],
         // Keep these in step: client timeout < PHP time limit < cache lock < queue retry_after.
         // See docs/ARCHITECTURE.md ("Time-outs").
         'connect_timeout' => (int) env('OPENAI_CONNECT_TIMEOUT', 10),
