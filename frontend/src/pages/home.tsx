@@ -68,7 +68,7 @@ export default function Home() {
     <>
       <section className="hero container">
         <div className="hero-copy">
-          <h1>Je bonnen en<br /><em>uitgaven bij elkaar</em></h1>
+          <h1>Je bonnen en uitgaven<br /><em>bij elkaar</em></h1>
           <p>Maak een foto van je bon. Numico leest hem uit, jij controleert de bedragen.</p>
           <div className="hero-actions">
             <Link to="/register" className="button">Account aanmaken <ArrowUpRight size={18} /></Link>
