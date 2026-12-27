@@ -1,17 +1,12 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Check, FileText, ChartNoAxesCombined, Upload, ScanLine, LayoutDashboard, MessageCircle, RotateCcw } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, FileText, ChartNoAxesCombined, ScanLine, LayoutDashboard, Landmark, RotateCcw } from "lucide-react";
 import "./home.css";
 
 const features = [
-  { icon: ScanLine, title: "Bonnetjes op één plek", text: "Upload een foto of PDF en controleer de herkende gegevens.", className: "feature-sage" },
-  { icon: ChartNoAxesCombined, title: "Uitgaven in beeld", text: "Bekijk je uitgaven en btw per periode.", className: "feature-cream" },
-  { icon: MessageCircle, title: "Stel een vraag", text: "Vraag je assistent naar je bonnen en uitgaven.", className: "feature-lilac" },
-];
-const steps = [
-  { icon: Upload, title: "Upload je bon", text: "Een foto of PDF is genoeg." },
-  { icon: ScanLine, title: "Controleer de gegevens", text: "Kloppen de leverancier, datum en bedragen?" },
-  { icon: ChartNoAxesCombined, title: "Bekijk je uitgaven", text: "Na bevestiging telt je bon mee." },
+  { icon: ChartNoAxesCombined, title: "Uitgaven per periode", text: "Bekijk hoeveel je hebt uitgegeven en hoeveel btw er op je bonnen staat.", className: "feature-sage" },
+  { icon: Landmark, title: "Ontbrekende bonnen", text: "Importeer je bankafschrift en zie bij welke betalingen nog een bon mist.", className: "feature-cream" },
+  { icon: FileText, title: "Export voor je boekhouder", text: "Download gecontroleerde bonnen met de originele bestanden in één pakket.", className: "feature-lilac" },
 ];
 const demo = [
   { status: "Bon ontvangen", action: "Lees de bon uit", icon: ScanLine },
@@ -25,16 +20,16 @@ function ProductPreview() {
   const { status, action, icon: ActionIcon } = demo[step];
 
   return (
-    <section className="product-stage receipt-demo" aria-label="Interactief Numico-voorbeeld" data-step={step}>
-      <div className="demo-caption"><span aria-hidden="true" /> Voorbeeld met fictieve gegevens</div>
+    <section id="how-it-works" className="product-stage receipt-demo" aria-label="Numico-demo" tabIndex={-1} data-step={step}>
+      <div className="demo-caption">Demo met voorbeeldgegevens</div>
       <div className="product-preview">
         <aside className="preview-sidebar" aria-hidden="true">
-          <span className="preview-logo">n.</span><LayoutDashboard size={19} /><FileText size={19} /><ChartNoAxesCombined size={19} />
+          <span className="preview-logo">n</span><LayoutDashboard size={19} /><FileText size={19} /><ChartNoAxesCombined size={19} />
         </aside>
         <div className="preview-content">
-          <div className="preview-greeting"><h2>Uitgavenoverzicht<span>.</span></h2><span className="preview-tag">Dit jaar</span></div>
+          <div className="preview-greeting"><h2>Uitgavenoverzicht</h2><span className="preview-tag">Dit jaar</span></div>
           <div className="preview-stats">
-            <div><span>Totale uitgaven</span><strong>€ {added ? "2.507" : "2.458"}<span>,{added ? "45" : "50"}</span></strong><small>{added ? "25" : "24"} bonnetjes</small></div>
+            <div className={added ? "demo-total is-updated" : "demo-total"}><span>Totale uitgaven</span><strong>€ {added ? "2.507" : "2.458"}<span>,{added ? "45" : "50"}</span></strong><small>{added ? "25 bonnen (+1)" : "24 bonnen"}</small></div>
             <div><span>Btw op bonnen</span><strong>€ {added ? "435" : "426"}<span>,{added ? "18" : "68"}</span></strong></div>
           </div>
           <div className="preview-chart" aria-hidden="true">
@@ -50,7 +45,7 @@ function ProductPreview() {
       </div>
       <div className="demo-dock">
         <div className="demo-ticket" aria-hidden="true">
-          <div className="demo-ticket-header"><span>SP.</span><small>VOORBEELDBON</small></div>
+          <div className="demo-ticket-header"><span>SP</span><small>VOORBEELDBON</small></div>
           <strong>Studio Papier</strong>
           <div className="demo-ticket-line"><span>Kantoorartikelen</span><span>40,45</span></div>
           <div className="demo-ticket-line"><span>Btw</span><span>8,50</span></div>
@@ -73,34 +68,23 @@ export default function Home() {
     <>
       <section className="hero container">
         <div className="hero-copy">
-          <h1>Je bonnetjes.<br />Je uitgaven.<br /><em>Bij elkaar.</em></h1>
-          <p>Upload je bon, controleer de bedragen en houd zicht op je uitgaven.</p>
+          <h1>Je bonnen en<br /><em>uitgaven bij elkaar</em></h1>
+          <p>Maak een foto van je bon. Numico leest hem uit, jij controleert de bedragen.</p>
           <div className="hero-actions">
             <Link to="/register" className="button">Account aanmaken <ArrowUpRight size={18} /></Link>
-            <a href="#how-it-works" className="text-link">Zo werkt het <ArrowRight size={17} /></a>
+            <a href="#how-it-works" className="text-link">Probeer de demo <ArrowRight size={17} /></a>
           </div>
         </div>
         <ProductPreview />
       </section>
       <section id="features" className="section container">
-        <div className="section-heading"><h2>Je administratie.<br /><em>Opgeruimd.</em></h2></div>
-        <div className="feature-grid">{features.map(({ icon: Icon, title, text, className }, index) => (
+        <div className="section-heading"><h2>Wat je met Numico kunt</h2></div>
+        <div className="feature-grid">{features.map(({ icon: Icon, title, text, className }) => (
           <article className={`feature-card ${className}`} key={title}>
             <div className="feature-icon"><Icon size={25} aria-hidden="true" /></div>
-            <span className="feature-number">0{index + 1}</span><h3>{title}</h3><p>{text}</p>
+            <h3>{title}</h3><p>{text}</p>
           </article>
         ))}</div>
-      </section>
-      <section id="how-it-works" className="workflow-section">
-        <div className="container workflow-grid">
-          <div><span className="eyebrow">ZO WERKT HET</span><h2>Begin met<br /><em>een bonnetje.</em></h2><Link to="/register" className="button">Account aanmaken <ArrowUpRight size={17} /></Link></div>
-          <div className="steps">{steps.map(({ icon: Icon, title, text }, index) => (
-            <div className="step" key={title}>
-              <span className="step-icon"><Icon size={23} aria-hidden="true" /></span>
-              <div><small>STAP 0{index + 1}</small><h3>{title}</h3><p>{text}</p></div>
-            </div>
-          ))}</div>
-        </div>
       </section>
     </>
   );

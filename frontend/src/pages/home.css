@@ -1,4 +1,4 @@
-/* The receipt is the only object that moves: it settles as the example is booked. */
+/* Motion follows the two changes the user makes in the demo. */
 .premium-shell .receipt-demo {
   padding: 8px 0 0;
   isolation: isolate;
@@ -12,9 +12,7 @@
   font-size: 11px;
   color: #b6c7df;
 }
-.demo-caption span { width: 6px; height: 6px; border-radius: 50%; background: #89d9ee; }
 .receipt-demo .preview-greeting h2 { font-size: clamp(17px, 2vw, 26px); margin: 0; letter-spacing: -.025em; }
-.receipt-demo .preview-greeting h2 span { color: #88d8ef; }
 .receipt-demo .preview-stats strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .receipt-demo .preview-chart { padding-block: 4px 12px; }
 .receipt-demo .chart-bars { margin-top: 6px; }
@@ -109,7 +107,7 @@
 .demo-control small { display: block; color: #b6c7df; margin-top: 4px; font-size: 10px; }
 .premium-shell .demo-control .demo-action { min-height: 44px; padding: 6px 9px; gap: 7px; font-size: 12px; text-align: left; }
 .demo-action svg { flex: 0 0 auto; }
-#how-it-works .workflow-grid > div:first-child > .button { margin-top: 16px; }
+#how-it-works { scroll-margin-block-start: 88px; }
 
 @media (min-width: 801px) {
   .demo-dock { margin: -50px 17px 0; padding-top: 44px; }
@@ -128,4 +126,12 @@
 @media (prefers-reduced-motion: reduce) {
   .receipt-demo .demo-scan { animation: none; }
   .receipt-demo .demo-ticket, .receipt-demo .demo-entry, .receipt-demo .chart-bars i { transition: none; }
+}
+
+.demo-total.is-updated { outline: 1px solid #9ceadb72; }
+@media (prefers-reduced-motion: no-preference) {
+  .demo-entry.is-added { animation: demo-row-arrives .34s cubic-bezier(.2,.8,.2,1) both; }
+  .demo-total.is-updated { animation: demo-total-updated .7s ease-out both; }
+  @keyframes demo-row-arrives { from { transform: translateY(8px); opacity: .65; } }
+  @keyframes demo-total-updated { from { background: #24524f; } }
 }

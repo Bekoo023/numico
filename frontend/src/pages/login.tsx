@@ -3,7 +3,6 @@ import type { FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import AuthIntro from "../components/AuthIntro";
 import { API_BASE } from "../components/administration/api";
 export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -29,7 +28,7 @@ export default function Login() {
     } catch { setError("Kon geen verbinding maken met de server. Probeer het opnieuw."); }
     finally { setLoading(false); }
   }
-  return <section className="auth-page container"><AuthIntro /><div className="auth-card"><h2>Welkom terug</h2><p>Log in op je Numico-werkruimte.</p><form onSubmit={handleSubmit} className="auth-form" aria-busy={loading}>
+  return <section className="auth-page container"><div className="auth-card"><h1>Inloggen</h1><form onSubmit={handleSubmit} className="auth-form" aria-busy={loading}>
     {linkStatus === "ongeldig" && !error && <div className="auth-error" role="alert">Deze bevestigingslink is ongeldig of verlopen. Log in en vraag een nieuwe link aan.</div>}
     {linkStatus === "gelukt" && !error && <div className="auth-notice" role="status">Je e-mailadres is bevestigd. Je kunt nu inloggen.</div>}
     {location.state?.passwordReset && !error && <div className="auth-notice" role="status">Je wachtwoord is gewijzigd. Log in met je nieuwe wachtwoord.</div>}

@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Check } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import AuthIntro from "../components/AuthIntro";
 import { API_BASE, MIN_PASSWORD_LENGTH } from "../components/administration/api";
 const initialForm = { voornaam: "", achternaam: "", email: "", password: "", password_confirmation: "", bedrijfsnaam: "", kvk_nummer: "" };
 type FieldName = keyof typeof initialForm;
@@ -20,8 +19,6 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
-  const [params] = useSearchParams();
-  const selectedPlan = { pilot: "Pilot" }[params.get("plan") || ""];
   const navigate = useNavigate();
   const { login } = useAuth();
   const update = (name: FieldName, value: string) => {
@@ -68,12 +65,12 @@ export default function Register() {
     finally { setLoading(false); }
   }
   const field = (name: FieldName, label: string, type = "text", required = false, autoComplete?: string) => <div><label htmlFor={name}>{label}</label><input id={name} name={name} type={type} value={form[name]} onChange={e => update(name, e.target.value)} required={required} autoComplete={autoComplete} minLength={name.startsWith("password") ? MIN_PASSWORD_LENGTH : undefined} inputMode={name === "kvk_nummer" ? "numeric" : undefined} maxLength={name === "kvk_nummer" ? 8 : undefined} aria-invalid={!!errors[name]} aria-describedby={errors[name] ? `${name}-error` : undefined} />{errors[name] && <span id={`${name}-error`} className="field-error">{errors[name][0]}</span>}</div>;
-  return <section className="auth-page container"><AuthIntro register /><div className="auth-card"><div className="auth-steps" aria-label={`Stap ${step} van 3`}>{["Jouw account", "Je bedrijf", "Controle"].map((label, i) => <span className={step >= i + 1 ? "active" : ""} aria-current={step === i + 1 ? "step" : undefined} key={label}>{i + 1}. {label}</span>)}</div><h2 ref={stepHeading} tabIndex={-1}>{step === 1 ? "Maak ruimte voor overzicht" : step === 2 ? "Vertel over je bedrijf" : "Klaar voor de start?"}</h2><p>{step === 1 ? "Maak je persoonlijke account aan." : step === 2 ? "Deze gegevens zijn optioneel. Je kunt ook direct verder." : "Controleer je gegevens en maak je account aan."}{selectedPlan && <> Je bekijkt het {selectedPlan}-plan.</>}</p>
+  return <section className="auth-page container"><div className="auth-card"><div className="auth-steps" aria-label={`Stap ${step} van 3`}>{["Jouw account", "Je bedrijf", "Controle"].map((label, i) => <span className={step >= i + 1 ? "active" : ""} aria-current={step === i + 1 ? "step" : undefined} key={label}>{i + 1}. {label}</span>)}</div><h1 ref={stepHeading} tabIndex={-1}>{step === 1 ? "Account aanmaken" : step === 2 ? "Bedrijfsgegevens" : "Gegevens controleren"}</h1>{step === 2 && <p>Deze stap mag je overslaan.</p>}
     <form className="auth-form" onSubmit={handleSubmit} aria-busy={loading}>{error && <div className="auth-error" role="alert">{error}</div>}
     {step === 1 && <><div className="form-row">{field("voornaam", "Voornaam *", "text", true, "given-name")}{field("achternaam", "Achternaam *", "text", true, "family-name")}</div>{field("email", "E-mailadres *", "email", true, "email")}{field("password", `Wachtwoord * · minimaal ${MIN_PASSWORD_LENGTH} tekens`, "password", true, "new-password")}{field("password_confirmation", "Herhaal wachtwoord *", "password", true, "new-password")}</>}
     {step === 2 && <>{field("bedrijfsnaam", "Bedrijfsnaam", "text", false, "organization")}{field("kvk_nummer", "KVK-nummer · 8 cijfers")}</>}
     {step === 3 && <dl className="auth-review"><div><dt>Naam</dt><dd>{form.voornaam} {form.achternaam}</dd></div><div><dt>E-mailadres</dt><dd>{form.email}</dd></div><div><dt>Bedrijf</dt><dd>{form.bedrijfsnaam || "Niet ingevuld"}</dd></div><div><dt>KVK-nummer</dt><dd>{form.kvk_nummer || "Niet ingevuld"}</dd></div></dl>}
-    {step === 3 && <p className="auth-hint">Lees in onze <Link to="/privacy" target="_blank">privacyverklaring</Link> wat we met je gegevens doen.</p>}
+    {step === 3 && <p className="auth-hint"><Link to="/privacy" target="_blank">Privacyverklaring</Link></p>}
     <div className="auth-actions">{step > 1 && <button type="button" className="button button-secondary" disabled={loading} onClick={() => { setStep(step - 1); setError(null); }}>Vorige</button>}<button className="button" type="submit" disabled={loading}>{loading ? "Account aanmaken…" : step === 3 ? "Account aanmaken" : "Volgende stap"}{step === 3 ? <Check size={17} /> : <ArrowRight size={17} />}</button></div>
     </form><div className="auth-bottom">Al een account? <Link to="/login">Log in</Link></div></div></section>;
 }

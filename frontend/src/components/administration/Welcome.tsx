@@ -33,7 +33,7 @@ export default function Welcome({ userId, name, refresh }: { userId: number; nam
   const done = items.filter(item => item.done).length;
 
   return <details className="overview-details"><summary>Eerste stappen</summary><section className="dash-card welcome-card" aria-label="Aan de slag">
-    <div className="dash-section-heading"><div><h2>{done ? `Goed bezig, ${name}` : `Welkom bij Numico, ${name}`}</h2><p className="dash-muted">{done ? `${done} van de ${items.length} stappen gedaan.` : `In ${items.length} stappen loopt je administratie. Begin met één bon.`}</p></div>
+    <div className="dash-section-heading"><div><h2>{done ? `Goed bezig, ${name}` : `Welkom bij Numico, ${name}`}</h2><p className="dash-muted">{done ? `${done} van de ${items.length} stappen gedaan.` : `Begin met één bon.`}</p></div>
       <button className="admin-text-button" onClick={() => { try { localStorage.setItem(storageKey, "1"); } catch { /* Hidden for this visit only. */ } setHidden(true); }}><X size={14} aria-hidden="true" />Verbergen</button></div>
     <ol className="welcome-steps">{items.map((item, index) => <li key={item.title} className={item.done ? "is-complete" : index === next ? "is-current" : ""}>
       <span className="welcome-number" aria-hidden="true">{item.done ? <Check size={15} /> : index + 1}</span>

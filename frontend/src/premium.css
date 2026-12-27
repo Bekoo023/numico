@@ -1,19 +1,9 @@
 /* The public experience: a continuous Three.js atmosphere and glass surfaces. */
-@keyframes premium-reveal {
-  from { opacity: .25; translate: 0 20px; }
-  to { opacity: 1; translate: 0 0; }
-}
+
 @media (prefers-reduced-motion: no-preference) {
-  .premium-shell .scroll-revealed { animation: premium-reveal .65s cubic-bezier(.22, 1, .36, 1) backwards; }
-  .premium-shell .product-stage.scroll-revealed,
-  .premium-shell .feature-card:nth-child(2).scroll-revealed,
-  .premium-shell .price-card:nth-child(2).scroll-revealed { animation-delay: .08s; }
-  .premium-shell .feature-card:nth-child(3).scroll-revealed,
-  .premium-shell .price-card:nth-child(3).scroll-revealed { animation-delay: .16s; }
   .premium-shell .text-link svg { transition: transform .2s ease; }
   .premium-shell .text-link:hover svg { transform: translateX(3px); }
 }
-.premium-shell .scroll-revealed:focus-within { animation: none; }
 .site-shell.premium-shell {
   --premium-text: #f1f5ff;
   --premium-muted: #a0afc7;
@@ -157,3 +147,28 @@
 .legal-text a, .auth-hint a { text-decoration: underline; overflow-wrap: anywhere; }
 .premium-shell .legal-text p, .premium-shell .legal-text li { color: var(--premium-muted); }
 .premium-shell .legal-text strong, .premium-shell .legal-text a { color: #d9e7f7; }
+
+/* Account pages start with the task, not a second marketing column. */
+.premium-shell .auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  max-width: 500px;
+  min-height: 0;
+  padding-block: clamp(26px, 6vw, 72px);
+}
+.premium-shell .auth-card h1 {
+  margin: 0 0 20px;
+  font-size: clamp(25px, 6vw, 32px);
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+.premium-shell .auth-card h1 + p { margin-top: -6px; }
+.premium-shell .pricing-heading { margin-bottom: 28px; }
+.premium-shell .pricing-single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 540px;
+  margin-inline: auto;
+}
+.premium-shell .pricing-single .price { font-size: 46px; }
+.premium-shell .pricing-single .price span { white-space: nowrap; }
