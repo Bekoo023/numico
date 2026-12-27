@@ -107,7 +107,6 @@
 .demo-control small { display: block; color: #b6c7df; margin-top: 4px; font-size: 10px; }
 .premium-shell .demo-control .demo-action { min-height: 44px; padding: 6px 9px; gap: 7px; font-size: 12px; text-align: left; }
 .demo-action svg { flex: 0 0 auto; }
-#how-it-works { scroll-margin-block-start: 88px; }
 .premium-shell .hero .hero-copy > h1 { margin-top: 0; text-wrap: balance; }
 
 @media (min-width: 801px) {
