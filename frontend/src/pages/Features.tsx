@@ -1,5 +1,4 @@
-import { Link } from "react-router-dom";
-import { ArrowRight, FileText, Landmark, FolderDown, MessageCircle } from "lucide-react";
+import { FileText, Landmark, FolderDown, MessageCircle } from "lucide-react";
 
 const features = [
   { title: "Bonnen vastleggen", icon: FileText, text: "Maak een foto of kies bestanden. Numico leest de datum, leverancier, bedragen en btw uit. Jij controleert wat meetelt." },
@@ -15,6 +14,5 @@ export default function Features() {
       <Icon size={22} aria-hidden="true" />
       <div><h2>{title}</h2><p>{text}</p>{detail && <p className="capability-detail">{detail}</p>}</div>
     </li>)}</ul>
-    <Link className="text-link" to="/demo">Probeer de demo <ArrowRight size={17} aria-hidden="true" /></Link>
   </section>;
 }

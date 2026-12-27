@@ -1,11 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
+    { "source": "/demo", "destination": "/mogelijkheden", "permanent": false },
     { "source": "/pricing", "destination": "/prijzen", "permanent": true }
   ],
   "rewrites": [
     { "source": "/mogelijkheden", "destination": "/index.html" },
-    { "source": "/demo", "destination": "/index.html" },
     { "source": "/prijzen", "destination": "/index.html" },
     { "source": "/privacy", "destination": "/index.html" },
     { "source": "/register", "destination": "/index.html" },
