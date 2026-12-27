@@ -1,6 +1,8 @@
 import React from "react";
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
 import Home from "./pages/home";
+import Demo from "./pages/Demo";
+import Features from "./pages/Features";
 import Pricing from "./pages/pricing";
 import Privacy from "./pages/Privacy";
 import Layout from "./components/layout";
@@ -26,13 +28,21 @@ function AccountPage({ children }: { children: React.ReactNode }) {
   );
 }
 
+function LegacyPricing() {
+  const { search, hash } = useLocation();
+  return <Navigate to={{ pathname: "/prijzen", search, hash }} replace />;
+}
+
 const App: React.FC = () => {
   return (
       <Router>
         <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />
-            <Route path="pricing" element={<Pricing />} />
+            <Route path="mogelijkheden" element={<Features />} />
+            <Route path="demo" element={<Demo />} />
+            <Route path="prijzen" element={<Pricing />} />
+            <Route path="pricing" element={<LegacyPricing />} />
             <Route path="privacy" element={<Privacy />} />
             <Route path="register" element={<AccountPage><Register /></AccountPage>} />
             <Route path="login" element={<AccountPage><Login /></AccountPage>} />
