@@ -39,3 +39,57 @@
   .receipt-demo .preview-stats strong { font-size: clamp(16px, 5vw, 21px); }
   .receipt-demo .preview-stats strong span { font-size: .75em; }
 }
+
+.home-workflow { padding-bottom: clamp(42px, 6vw, 82px); }
+.home-review {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 6vw, 72px);
+  padding: clamp(28px, 5vw, 60px) clamp(18px, 5vw, 60px);
+  border: 1px solid #a8c4ff24;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #101c30, #10243a);
+}
+.home-workflow h2 {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 3.4vw, 42px);
+  line-height: 1.15;
+  font-weight: 550;
+  letter-spacing: -.035em;
+}
+.home-workflow p { max-width: 45ch; margin: 0; color: var(--premium-muted); line-height: 1.6; }
+.home-review-preview { min-width: 0; margin: 0; }
+.home-review-preview figcaption { color: var(--premium-muted); font-size: 12px; margin: 0 0 8px; }
+.home-review-panel {
+  background: #111e31;
+  border: 1px solid #9cafc541;
+  border-radius: 12px;
+  padding: clamp(14px, 3vw, 25px);
+  box-shadow: 0 14px 28px #060b1880;
+}
+.home-review-panel > strong { display: block; font-size: 16px; }
+.home-review-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 12px; }
+.home-review-actions span { color: #a4ddeb; font-size: 13px; }
+.home-review-actions span:first-child {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #17263d; border: 1px solid #a8c4ff30; border-radius: 8px;
+  padding: 8px 10px; color: #e6f4ff;
+}
+.home-review-actions svg { flex: none; }
+.home-export {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  margin-top: clamp(18px, 3vw, 34px);
+  padding: clamp(18px, 3vw, 28px);
+  border-bottom: 1px solid #a8c4ff24;
+}
+.home-export h2 { font-size: clamp(20px, 2.5vw, 28px); }
+.home-export-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; color: #98e3f5; background: #8edcf214; }
+@media (max-width: 720px) {
+  .home-review { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .home-export { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding-inline: 0; }
+  .home-export .text-link { grid-column: 2; justify-self: start; }
+}
