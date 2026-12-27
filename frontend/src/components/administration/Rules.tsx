@@ -86,7 +86,7 @@ export default function Rules({ refresh }: { refresh: number }) {
   return <>
     {autopilot && <AutopilotCard state={autopilot} onChange={setAutopilot} />}
     <section className="dash-card rules-intro">
-      <div className="dash-section-heading"><div><h2>Regels per leverancier</h2><p className="dash-muted">Een regel vult de categorie alvast in voor nieuwe bonnen van een leverancier. Je controleert en bevestigt zelf; Numico bevestigt niets automatisch.</p></div>
+      <div className="dash-section-heading"><div><h2>Regels per leverancier</h2></div>
         {total && <span className="dash-tag">{total.decisions ? `${total.accepted} van ${total.decisions} voorstellen klopten` : "Nog geen voorstellen beoordeeld"}</span>}</div>
       <form className="admin-form rules-form" onSubmit={create}>
         <div className="rules-form-fields">
@@ -104,7 +104,7 @@ export default function Rules({ refresh }: { refresh: number }) {
     {loadError && <p className="admin-warning" role="alert">{loadError}</p>}
 
     {!!data?.candidates.length && <section className="dash-card rules-candidates" aria-label="Voorgestelde regels">
-      <div className="dash-section-heading"><div><h2><Sparkles size={17} aria-hidden="true" /> Voorgesteld uit je bonnen</h2><p className="dash-muted">Deze leveranciers kregen de laatste keren steeds dezelfde categorie. Neem een voorstel over, controleer het en maak de regel.</p></div></div>
+      <div className="dash-section-heading"><div><h2><Sparkles size={17} aria-hidden="true" /> Voorgesteld uit je bonnen</h2></div></div>
       <ul className="bulk-upload-list">{data.candidates.map(candidate => <li key={candidate.vendor_key}>
         <span className="bulk-upload-name"><strong>{candidate.vendor_name}</strong> → {candidate.category}<span className="review-meta">{candidate.receipts} bonnen op rij{candidate.max_seen_cents !== null && ` · hoogste bedrag ${money(candidate.max_seen_cents)}`}</span></span>
         <span className="bulk-upload-actions"><button className="dash-button" onClick={() => takeCandidate(candidate)}>Overnemen</button></span>
@@ -114,7 +114,7 @@ export default function Rules({ refresh }: { refresh: number }) {
     <section className="dash-card admin-receipts" aria-label="Je regels">
       <div className="dash-section-heading"><div><h2>Je regels</h2>{!!data?.revoked_count && <p className="dash-muted">{data.revoked_count} ingetrokken {data.revoked_count === 1 ? "regel" : "regels"} bewaard voor de geschiedenis.</p>}</div><span className="dash-tag">{data?.rules.length ?? 0}</span></div>
       {!data ? !loadError && <p className="dash-muted" role="status">Regels ophalen…</p>
-        : !data.rules.length ? <p className="dash-muted">Je hebt nog geen regels. Maak er hierboven een, of neem een voorstel over.</p>
+        : !data.rules.length ? <p className="dash-muted">Nog geen regels.</p>
         : <div className="admin-table-wrap"><table className="admin-table rules-table"><thead><tr><th>Leverancier</th><th>Categorie</th><th>Maximum</th><th>Status</th><th>Meting</th><th><span className="admin-sr-only">Acties</span></th></tr></thead><tbody>
           {data.rules.map(rule => <tr key={rule.id}>
             <td data-label="Leverancier"><strong>{rule.vendor_name}</strong><span className="review-meta">Versie {rule.version}</span></td>

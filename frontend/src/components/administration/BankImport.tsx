@@ -82,10 +82,9 @@ export default function BankImport({ refresh }: { refresh: number }) {
   return <>
     {!preview && <section className="admin-upload dash-card">
       <span className="admin-upload-icon"><Landmark size={27} /></span>
-      <div><h2>{busy ? "Bestand controleren…" : "Bankafschrift importeren"}</h2><p>Download bij je bank je af- en bijschrijvingen en kies het bestand hier. Je ziet eerst wat er wordt geïmporteerd.</p><span>Revolut, ING of Rabobank: CSV · ABN AMRO: TXT · maximaal 5 MB</span></div>
+      <div><h2>{busy ? "Bestand controleren…" : "Bankafschrift importeren"}</h2><span>Revolut, ING of Rabobank: CSV · ABN AMRO: TXT · maximaal 5 MB</span></div>
       <button className="dash-button admin-primary" onClick={() => input.current?.click()} disabled={busy}><Upload size={16} />{busy ? "Bezig…" : "Bankbestand kiezen"}</button>
       <input className="admin-sr-only" type="file" tabIndex={-1} ref={input} accept=".csv,.txt,.tab,text/csv,text/plain" aria-label="Bankbestand kiezen" onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; void choose(file); }} />
-      <p className="admin-upload-privacy">Een bestand dat je eerder importeerde, mag je gerust opnieuw kiezen: betalingen die er al in staan, worden overgeslagen.</p>
     </section>}
     {warning && <p className="admin-warning" role="alert">{warning}</p>}
     {notice && <p className="admin-notice" role="status">{notice}</p>}
@@ -105,7 +104,7 @@ export default function BankImport({ refresh }: { refresh: number }) {
       <div className="admin-toolbar"><label><span className="admin-sr-only">Richting filteren</span><select aria-label="Richting filteren" value={direction} onChange={e => { setDirection(e.target.value); setPage(1); }}><option value="">Alle transacties</option><option value="out">Uitgaven</option><option value="in">Inkomsten</option><option value="unmatched">Afschrijvingen zonder bon</option></select></label></div>
       {listError ? <p className="admin-warning" role="alert">{listError} <button onClick={() => setRevision(value => value + 1)}>Opnieuw proberen</button></p>
         : transactions?.data.length ? <>{unlinkError && <p className="admin-warning" role="alert">{unlinkError}</p>}<TransactionRows rows={transactions.data} onUnlink={matchId => void unlink(matchId)} /></>
-        : <div className="admin-empty"><Landmark size={30} /><h3>{transactions ? direction ? "Geen transacties voor dit filter" : "Nog geen banktransacties" : "Transacties ophalen…"}</h3>{transactions && !direction && <p>Importeer hierboven een bestand van je bank.</p>}</div>}
+        : <div className="admin-empty"><Landmark size={30} /><h3>{transactions ? direction ? "Geen transacties voor dit filter" : "Nog geen banktransacties" : "Transacties ophalen…"}</h3></div>}
       {!!transactions && transactions.last_page > 1 && <div className="admin-pagination"><span>Pagina {transactions.current_page} van {transactions.last_page}</span><div><button className="dash-button" aria-label="Vorige pagina" disabled={page <= 1} onClick={() => setPage(value => value - 1)}><ChevronLeft size={16} /></button><button className="dash-button" aria-label="Volgende pagina" disabled={page >= transactions.last_page} onClick={() => setPage(value => value + 1)}><ChevronRight size={16} /></button></div></div>}
     </section>
   </>;

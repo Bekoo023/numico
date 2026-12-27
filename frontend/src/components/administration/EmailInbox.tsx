@@ -60,7 +60,7 @@ export default function EmailInbox({ refresh }: { refresh: number }) {
   if (!data.available) return null;
   const list = senders.split(/[\s,;]+/).map(value => value.trim()).filter(Boolean);
   return <section className="dash-card email-inbox" aria-label="Bonnen mailen">
-    <div className="dash-section-heading"><div><h2><Mail size={17} aria-hidden="true" /> Bonnen mailen</h2><p className="dash-muted">Stuur een mail met je bonnen als pdf of foto naar je eigen Numico-adres. Ze komen hier binnen zoals een upload; je controleert ze daarna zelf.</p></div></div>
+    <div className="dash-section-heading"><div><h2><Mail size={17} aria-hidden="true" /> Bonnen mailen</h2></div></div>
     {data.address ? <>
       <div className="email-inbox-address"><code>{data.address}</code><button className="dash-button" onClick={() => void copy(data.address!)}><Copy size={14} />Kopiëren</button></div>
       <p className="dash-muted">Alleen mail vanaf <strong>{data.account_email}</strong>{data.extra_senders.length ? <> en {data.extra_senders.join(", ")}</> : null} wordt verwerkt. Maximaal 10 bijlagen per mail, elk tot 10 MB.</p>

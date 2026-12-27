@@ -34,14 +34,10 @@ export default function AutopilotCard({ state, onChange }: { state: AutopilotSta
   }
 
   return <section className="dash-card rules-intro" aria-label="Automatische voorstellen">
-    <div className="dash-section-heading"><div><h2>Automatische voorstellen</h2><p className="dash-muted">{off
-      ? "Je regels en de koppelvoorstellen staan uit. Bonnen uitlezen en zelf bevestigen werkt gewoon door."
-      : "Numico vult categorieën in met je regels en stelt voor welke betaling bij een bon hoort. Jij beslist."}</p></div>
+    <div className="dash-section-heading"><div><h2>Automatische voorstellen</h2></div>
       <span className={off ? "rules-status" : "rules-status rules-on"} role="status">{off ? "Uit" : "Aan"}</span></div>
     {!state.available && <p className="admin-notice">Numico heeft de voorstellen tijdelijk voor iedereen uitgezet. Je regels blijven bewaard.</p>}
-    <p className="dash-muted">{proposals
-      ? `${correct} van ${proposals} uitgelezen bonnen klopten meteen.${corrected.length ? ` Aangepast: ${corrected.map(([field, count]) => `${fieldLabels[field] ?? field} (${count})`).join(", ")}.` : ""}${median_seconds === null ? "" : ` Van upload tot bevestigen duurt meestal ${duration(median_seconds)}.`}`
-      : "Zodra je bonnen bevestigt, zie je hier hoe vaak het voorstel van Numico klopte."}</p>
+    {proposals > 0 && <details className="dash-optional"><summary>Resultaten bekijken</summary><p className="dash-muted">{`${correct} van ${proposals} uitgelezen bonnen klopten meteen.${corrected.length ? ` Aangepast: ${corrected.map(([field, count]) => `${fieldLabels[field] ?? field} (${count})`).join(", ")}.` : ""}${median_seconds === null ? "" : ` Van upload tot bevestigen duurt meestal ${duration(median_seconds)}.`}`}</p></details>}
     {error && <p className="admin-warning" role="alert">{error}</p>}
     {state.available && <div className="admin-form-actions"><button type="button" className="dash-button" disabled={busy} onClick={() => void toggle()}>{state.paused ? <Play size={14} /> : <Pause size={14} />}{busy ? "Bezig…" : state.paused ? "Voorstellen aanzetten" : "Alle voorstellen uitzetten"}</button></div>}
   </section>;

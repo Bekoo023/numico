@@ -14,6 +14,7 @@ import BankImport from "../components/administration/BankImport";
 import Rules from "../components/administration/Rules";
 import VerificationNotice from "../components/administration/VerificationNotice";
 import Welcome from "../components/administration/Welcome";
+import DashboardHelp from "./DashboardHelp";
 
 
 type Profile = { id: number; voornaam: string; achternaam: string; email: string; email_verified_at?: string | null; bedrijfsnaam?: string | null; kvk_nummer?: string | null };
@@ -97,9 +98,8 @@ export default function Dashboard() {
       <div className="dash-sidebar-bottom"><div className="dash-sidebar-user"><span className="dash-avatar">{initials}</span><div><strong>{name}</strong><span>{email}</span></div></div><button className="dash-logout" disabled={loggingOut} onClick={() => void signOut()}><LogOut size={17} />{loggingOut ? "Uitloggen…" : "Uitloggen"}</button></div>
     </aside>
     <main className="dash-main" id="dashboard-content" tabIndex={-1} ref={main}>
-      <header className="dash-topbar"><div><span className="dash-breadcrumb">Werkruimte</span><span className="dash-slash">/</span><strong>{title}</strong></div></header>
       <div className="dash-content">
-        <section className={"dash-heading" + (isOverview ? " dash-heading-overview" : "")}><div><h1>{title}</h1>{!isAssistant && !isOverview && <p>{pathname.endsWith("/upload") ? "Van bon naar administratie, in een paar stappen." : pathname.endsWith("/account") ? "Je persoonlijke gegevens en bedrijfsprofiel." : pathname.endsWith("/bonnetjes") ? "Al je bonnen, netjes op één plek." : pathname.endsWith("/bank") ? "Je af- en bijschrijvingen, geïmporteerd van je bank." : pathname.endsWith("/regels") ? "Vaste categorieën per leverancier, die jij altijd nog bevestigt." : pathname.endsWith("/controleren") ? "Alleen de bonnen die nog aandacht vragen, met de reden erbij." : "Je administratie in één oogopslag."}</p>}</div><div className="dash-heading-actions">{!isAssistant && !pathname.endsWith("/upload") && <Link to="/dashboard/upload" className="dash-button admin-primary"><Upload size={16} />{isOverview ? "Bon toevoegen" : "Nieuwe bon"}</Link>}{!isOverview && <button className="dash-button" onClick={() => setRefresh(value => value + 1)} disabled={loading} aria-label="Vernieuwen"><RefreshCw size={16} className={loading ? "dash-spin" : ""} /><span>Vernieuwen</span></button>}</div></section>
+        <header className={"dash-heading" + (isOverview ? " dash-heading-overview" : "")}><div className="dash-page-title"><h1>{title}</h1><DashboardHelp key={pathname} path={pathname.replace(/\/$/, "")} title={title} /></div><div className="dash-heading-actions">{!isAssistant && !pathname.endsWith("/upload") && <Link to="/dashboard/upload" className="dash-button admin-primary"><Upload size={16} />{isOverview ? "Bon toevoegen" : "Nieuwe bon"}</Link>}{!isOverview && <button className="dash-button" onClick={() => setRefresh(value => value + 1)} disabled={loading} aria-label="Vernieuwen"><RefreshCw size={16} className={loading ? "dash-spin" : ""} /><span>Vernieuwen</span></button>}</div></header>
         {error && <p className="admin-warning" role="alert">{error} <button onClick={() => setRefresh(value => value + 1)}>Opnieuw proberen</button></p>}
         {profile && <VerificationNotice key={profile.email} verified={Boolean(profile.email_verified_at)} email={profile.email} />}
         <Outlet context={{ updateProfile: value => { setProfile(value); setUser(value); }, refresh, profile, name, email, loggingOut, signOut } satisfies DashboardContext} />
