@@ -32,7 +32,7 @@ export default function ReviewList({ revision, onOpen, onOpenId, onApproved }: {
   if (!data) return <section className="dash-card" aria-busy="true"><p className="dash-muted" role="status">Controlelijst ophalen…</p></section>;
 
   const processing = data.processing ? `${data.processing} ${data.processing === 1 ? "bon wordt" : "bonnen worden"} nog uitgelezen.` : "";
-  if (!data.total) return <section className="dash-card admin-empty review-empty"><CheckCheck size={30} /><h3>Alles is gecontroleerd</h3><p className="dash-muted">{processing || "Er staan geen bonnen meer open."}</p><Link to="/dashboard/upload" className="admin-text-button">Nieuwe bonnen uploaden</Link></section>;
+  if (!data.total) return <section className="dash-card admin-empty review-empty">{!processing && <CheckCheck size={30} aria-hidden="true" />}<h3>{processing || "Geen bonnen om te controleren"}</h3><Link to="/dashboard/upload" className="admin-text-button">Nieuwe bonnen uploaden</Link></section>;
 
   const ready = data.groups.find(group => group.reason === "ready");
   return <div className="review-list" aria-busy={loading}>

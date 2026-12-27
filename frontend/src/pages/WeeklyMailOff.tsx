@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import AuthIntro from "../components/AuthIntro";
 import { API_BASE } from "../components/administration/api";
 
 // Opened from the weekly mail. The POST runs here, because mail scanners open links with a plain GET.
@@ -25,7 +24,7 @@ export default function WeeklyMailOff() {
     })();
     return () => { active = false; };
   }, [user, token, attempt]);
-  return <section className="auth-page container"><AuthIntro /><div className="auth-card"><h2>Mails van Numico</h2>
+  return <section className="auth-page container"><div className="auth-card"><h1>Mails van Numico</h1>
     <div className="auth-form">{error ? <><div className="auth-error" role="alert">{error}</div><button type="button" className="button" onClick={() => setAttempt(value => value + 1)}>Opnieuw proberen</button></>
       : <div className="auth-notice" role="status">{done || "De mails worden uitgezet…"}</div>}</div>
     <div className="auth-bottom"><Link to="/dashboard/account">Naar Mijn account</Link></div></div></section>;

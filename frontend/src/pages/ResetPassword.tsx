@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Check, Eye, EyeOff } from "lucide-react";
-import AuthIntro from "../components/AuthIntro";
 import { API_BASE, MIN_PASSWORD_LENGTH } from "../components/administration/api";
 import { useAuth } from "../context/AuthContext";
 
@@ -34,9 +33,9 @@ export default function ResetPassword() {
     finally { setLoading(false); }
   }
   if (!token || !email) {
-    return <section className="auth-page container"><AuthIntro /><div className="auth-card"><h2>Link onvolledig</h2><p>Deze herstellink mist gegevens. Open de link opnieuw vanuit je mail of vraag een nieuwe aan.</p><Link to="/wachtwoord-vergeten" className="button">Nieuwe link aanvragen</Link></div></section>;
+    return <section className="auth-page container"><div className="auth-card"><h1>Link onvolledig</h1><p>Deze herstellink mist gegevens. Open de link opnieuw vanuit je mail of vraag een nieuwe aan.</p><Link to="/wachtwoord-vergeten" className="button">Nieuwe link aanvragen</Link></div></section>;
   }
-  return <section className="auth-page container"><AuthIntro /><div className="auth-card"><h2>Nieuw wachtwoord</h2><p>Kies een nieuw wachtwoord voor {email}. Je wordt daarna op al je apparaten uitgelogd.</p>
+  return <section className="auth-page container"><div className="auth-card"><h1>Nieuw wachtwoord</h1><p>Kies een nieuw wachtwoord voor {email}. Je wordt daarna op al je apparaten uitgelogd.</p>
     <form onSubmit={handleSubmit} className="auth-form" aria-busy={loading}>
       {error && <div className="auth-error" role="alert">{error} {/verlopen|ongeldig/i.test(error) && <Link to="/wachtwoord-vergeten">Nieuwe link aanvragen</Link>}</div>}
       <div><label htmlFor="password">Nieuw wachtwoord · minimaal {MIN_PASSWORD_LENGTH} tekens</label><div className="password-field"><input id="password" name="password" type={visible ? "text" : "password"} autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} maxLength={255} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} /><button type="button" aria-label={visible ? "Wachtwoord verbergen" : "Wachtwoord tonen"} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></div>

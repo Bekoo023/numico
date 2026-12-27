@@ -88,9 +88,9 @@ export default function Dashboard() {
   return <div className="dashboard-shell dashboard-premium dashboard-pages">
     <div className="dash-atmosphere" aria-hidden="true" />
     <a className="dash-skip" href="#dashboard-content">Naar inhoud</a>
-    <header className="dash-mobile-header"><Link to="/" className="dash-brand">numico<span className="dash-brand-dot">.</span></Link><button ref={menuButton} className="dash-button" aria-label={menuOpen ? "Menu sluiten" : "Menu openen"} aria-expanded={menuOpen} aria-controls="dashboard-sidebar" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></header>
+    <header className="dash-mobile-header"><Link to="/" className="dash-brand">numico</Link><button ref={menuButton} className="dash-button" aria-label={menuOpen ? "Menu sluiten" : "Menu openen"} aria-expanded={menuOpen} aria-controls="dashboard-sidebar" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></header>
     <aside id="dashboard-sidebar" className={"dash-sidebar" + (menuOpen ? " is-open" : "")} aria-label="Dashboard navigatie" onKeyDown={event => { if (event.key === "Escape") { setMenuOpen(false); menuButton.current?.focus(); } }}>
-      <Link to="/" className="dash-brand"><span className="dash-brand-symbol">n<span>·</span></span>numico<span className="dash-brand-dot">.</span></Link>
+      <Link to="/" className="dash-brand"><span className="dash-brand-symbol">n<span>·</span></span>numico</Link>
       <div className="dash-sidebar-scroll" tabIndex={0} aria-label="Scrollbare navigatie">
         <div className="dash-workspace"><span className="dash-workspace-icon"><Building2 size={19} /></span><div><strong>{profile?.bedrijfsnaam || "Mijn werkruimte"}</strong><span>Administratie</span></div></div>
         <nav className="dash-nav" aria-label="Werkruimte">{navigation.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end className={({ isActive }) => isActive ? "is-active" : ""} onClick={() => setMenuOpen(false)}><Icon size={19} />{label}</NavLink>)}</nav>

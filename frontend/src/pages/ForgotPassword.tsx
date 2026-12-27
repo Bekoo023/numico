@@ -2,7 +2,6 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import AuthIntro from "../components/AuthIntro";
 import { API_BASE } from "../components/administration/api";
 
 export default function ForgotPassword() {
@@ -23,7 +22,7 @@ export default function ForgotPassword() {
     } catch { setError("Kon geen verbinding maken met de server. Probeer het opnieuw."); }
     finally { setLoading(false); }
   }
-  return <section className="auth-page container"><AuthIntro /><div className="auth-card"><h2>Wachtwoord vergeten</h2><p>Vul je e-mailadres in. We sturen je een link om een nieuw wachtwoord in te stellen.</p>
+  return <section className="auth-page container"><div className="auth-card"><h1>Wachtwoord vergeten</h1><p>Vul je e-mailadres in om een herstellink te ontvangen.</p>
     {sent ? <div className="auth-form"><div className="auth-notice" role="status">{sent}</div><p className="auth-hint">Geen mail ontvangen? Kijk ook in je spam of probeer het over een paar minuten opnieuw.</p></div>
       : <form onSubmit={handleSubmit} className="auth-form" aria-busy={loading}>
         {error && <div className="auth-error" role="alert">{error}</div>}
