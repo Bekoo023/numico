@@ -26,7 +26,10 @@ class AdministrationTest extends TestCase
 
     private function account(string $email = 'one@example.test'): User
     {
-        return User::create(['voornaam' => 'Test', 'achternaam' => 'Account', 'email' => $email, 'password' => 'test-password']);
+        $user = User::create(['voornaam' => 'Test', 'achternaam' => 'Account', 'email' => $email, 'password' => 'test-password']);
+        $user->forceFill(['email_verified_at' => now()])->save();
+
+        return $user;
     }
 
     private function receipt(User $user, array $attributes = []): Receipt

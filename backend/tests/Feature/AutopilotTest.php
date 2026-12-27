@@ -358,6 +358,7 @@ class AutopilotTest extends TestCase
     {
         config(['services.openai.key' => 'test-key', 'numico.ai.price_input_micros_per_million' => 1000000, 'numico.ai.price_output_micros_per_million' => 2000000]);
         $user = $this->account();
+        $user->forceFill(['email_verified_at' => now()])->save();
         Http::fake(['api.openai.com/*' => Http::response(['status' => 'completed', 'model' => 'test-model', 'usage' => ['input_tokens' => 100, 'output_tokens' => 20],
             'output' => [['type' => 'message', 'content' => [['type' => 'output_text', 'text' => 'Antwoord', 'annotations' => []]]]]])]);
         $this->postJson('/api/administration/chat', ['message' => 'Wat valt op aan mijn uitgaven?'])->assertCreated();
