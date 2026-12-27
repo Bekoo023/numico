@@ -1,9 +1,9 @@
-import { lazy, Suspense, useEffect } from "react";
+import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import Header from "./header";
 import Footer from "./footer";
 import "../premium.css";
-const ThreeScene = lazy(() => import("../assets/ThreeScene"));
+import HomeAtmosphere from "./HomeAtmosphere";
 export default function Layout() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
@@ -21,5 +21,5 @@ export default function Layout() {
     else window.scrollTo({ top: 0, behavior: "instant" });
   }, [pathname, hash]);
   if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) return <Outlet />;
-  return <div className="site-shell premium-shell"><div className="ambient-background" aria-hidden="true">{pathname === "/" && <Suspense fallback={null}><ThreeScene /></Suspense>}</div><a className="skip-link" href="#main-content">Naar de inhoud</a><Header /><main id="main-content"><Outlet /></main><Footer /></div>;
+  return <div className="site-shell premium-shell"><div className="ambient-background" aria-hidden="true">{pathname === "/" && <HomeAtmosphere />}</div><a className="skip-link" href="#main-content">Naar de inhoud</a><Header /><main id="main-content"><Outlet /></main><Footer /></div>;
 }
