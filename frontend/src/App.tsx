@@ -1,7 +1,6 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
 import Home from "./pages/home";
-import Demo from "./pages/Demo";
 import Features from "./pages/Features";
 import Pricing from "./pages/pricing";
 import Privacy from "./pages/Privacy";
@@ -40,7 +39,7 @@ const App: React.FC = () => {
           <Route path="/" element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="mogelijkheden" element={<Features />} />
-            <Route path="demo" element={<Demo />} />
+            <Route path="demo" element={<Navigate to="/mogelijkheden" replace />} />
             <Route path="prijzen" element={<Pricing />} />
             <Route path="pricing" element={<LegacyPricing />} />
             <Route path="privacy" element={<Privacy />} />

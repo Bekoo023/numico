@@ -205,8 +205,6 @@
 .capability-list h2 { font-size: 19px; line-height: 1.25; margin: 0 0 5px; }
 .capability-list p { max-width: 64ch; margin: 0; color: var(--premium-muted); line-height: 1.55; }
 .capability-list .capability-detail { margin-top: 7px; font-size: 13px; }
-.premium-shell .demo-page .product-preview { transform: none; }
-.demo-next { position: relative; margin-top: 28px; }
 .premium-shell .pilot-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
