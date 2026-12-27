@@ -178,3 +178,16 @@
 .welcome-steps .is-current .welcome-number { border-color: var(--workspace-accent); color: var(--workspace-accent); }
 .welcome-steps .is-complete { color: var(--workspace-muted); }
 .welcome-steps .is-complete .welcome-number { color: #a0ddca; background: #78c5ad15; }
+
+/* The work is visible; reference information opens only when needed. */
+.overview-work h2 { font-size: 1.15rem; margin: 0 0 .85rem; }
+.overview-work p { margin: .65rem 0 0; }
+.overview-work-row, .overview-work-done { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.overview-details { border-bottom: 1px solid var(--workspace-border); padding: 0 0 .65rem; }
+.overview-details summary { width: fit-content; min-height: 44px; align-content: center; cursor: pointer; font-weight: 600; }
+.overview-details[open] > summary { margin-bottom: .6rem; }
+.dashboard-pages .overview-figures { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+@media (max-width: 800px) {
+  .dashboard-pages .dash-heading-overview { gap: 12px; }
+  .dashboard-pages .dash-heading-overview > div:first-child { flex: 1 1 auto; }
+}
