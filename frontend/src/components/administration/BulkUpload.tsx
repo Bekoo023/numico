@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshCw } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { errorMessage, useAdministrationApi } from "./api";
+import { errorMessage, ReceiptUploadUnconfirmed, useAdministrationApi } from "./api";
 import type { Receipt } from "./api";
 import ReceiptStatus from "./ReceiptStatus";
 
@@ -9,24 +10,28 @@ export const BATCH_LIMIT = 20;
 const PARALLEL_UPLOADS = 3;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 
-type LocalState = "waiting" | "uploading" | "duplicate" | "rejected" | "lost" | "error";
+type LocalState = "waiting" | "uploading" | "duplicate" | "rejected" | "lost" | "error" | "unconfirmed";
 type ItemState = LocalState | Receipt["status"];
 type BatchItem = { key: string; name: string; state: ItemState; receiptId?: number; error?: string };
 type StoredBatch = { id: string; items: BatchItem[] };
 
 const localLabels: Record<LocalState, string> = {
   waiting: "Wacht op versturen", uploading: "Versturen…", duplicate: "Staat al in je administratie",
-  rejected: "Niet geüpload", lost: "Niet verstuurd", error: "Upload mislukt",
+  rejected: "Niet geüpload", lost: "Niet verstuurd", error: "Upload mislukt", unconfirmed: "Opslag niet bevestigd",
 };
 const isActive = (state: ItemState) => state === "waiting" || state === "uploading" || state === "processing";
-const needsAction = (state: ItemState) => ["failed", "error", "rejected", "lost", "uploaded"].includes(state);
+const needsAction = (state: ItemState) => ["failed", "error", "rejected", "lost", "uploaded", "unconfirmed"].includes(state);
 
 function loadBatch(key: string): StoredBatch | null {
   try {
     const stored = JSON.parse(localStorage.getItem(key) || "null") as StoredBatch | null;
     if (!stored?.id || !Array.isArray(stored.items)) return null;
     // Files that had not reached the server are gone after a reload: the browser cannot resend them.
-    return { id: stored.id, items: stored.items.map(item => item.state === "waiting" || item.state === "uploading" ? { ...item, state: "lost", error: "Kies dit bestand opnieuw om het te uploaden." } : item) };
+    return { id: stored.id, items: stored.items.map(item => {
+      if (item.state === "uploading") return { ...item, state: "unconfirmed", error: undefined };
+      if (item.state === "waiting") return { ...item, state: "lost", error: "Kies dit bestand opnieuw om het te uploaden." };
+      return item;
+    }) };
   } catch { return null; }
 }
 
@@ -65,13 +70,24 @@ export default function BulkUpload({ files, nonce, uploadLimit, uploadLimitLabel
     update(key, { state: "uploading", error: undefined });
     try {
       const body = new FormData(); body.append("file", file); body.append("batch_id", batchId);
-      const result = await (await api("/receipts", { method: "POST", body })).json();
+      const response = await api("/receipts", { method: "POST", body });
+      const result = await response.json().catch(() => { throw new ReceiptUploadUnconfirmed(); });
+      if (!Number.isSafeInteger(result?.receipt?.id) || typeof result?.receipt?.status !== "string") {
+        throw new ReceiptUploadUnconfirmed();
+      }
       update(key, result.duplicate
         ? { state: "duplicate", receiptId: result.receipt.id }
         : { state: result.receipt.status, receiptId: result.receipt.id, error: result.receipt.error ?? undefined });
       fileRefs.current.delete(key);
       onChanged();
-    } catch (error) { update(key, { state: "error", error: errorMessage(error) }); }
+    } catch (error) {
+      if (error instanceof ReceiptUploadUnconfirmed) {
+        fileRefs.current.delete(key);
+        update(key, { state: "unconfirmed", error: undefined });
+      } else {
+        update(key, { state: "error", error: errorMessage(error) });
+      }
+    }
   }, [api, onChanged, update]);
 
   const pump = useCallback(() => {
@@ -164,12 +180,14 @@ export default function BulkUpload({ files, nonce, uploadLimit, uploadLimitLabel
       const canRetry = (["error", "lost"].includes(item.state) && fileRefs.current.has(item.key)) || (Boolean(item.receiptId) && (item.state === "failed" || item.state === "uploaded"));
       return <li key={item.key}>
         <span className="bulk-upload-name">{item.name}</span>
-        {local ? <span className={`admin-status ${["rejected", "lost", "error"].includes(item.state) ? "failed" : item.state === "uploading" ? "processing" : ""}`}><span aria-hidden="true">●</span> {localLabels[item.state as LocalState]}</span> : <ReceiptStatus status={item.state as Receipt["status"]} />}
+        {local ? <span className={`admin-status ${["rejected", "lost", "error", "unconfirmed"].includes(item.state) ? "failed" : item.state === "uploading" ? "processing" : ""}`}><span aria-hidden="true">●</span> {localLabels[item.state as LocalState]}</span> : <ReceiptStatus status={item.state as Receipt["status"]} />}
         <span className="bulk-upload-actions">
           {item.receiptId && !isActive(item.state) && <button className="dash-button" onClick={() => onOpen(item.receiptId!)}>{item.state === "duplicate" ? "Bestaande bon openen" : "Openen"}</button>}
           {canRetry && <button className="dash-button" onClick={() => void retry(item)}><RefreshCw size={14} />Opnieuw</button>}
         </span>
-        {item.error && <small className="bulk-upload-error">{item.error}</small>}
+        {item.state === "unconfirmed"
+          ? <small className="bulk-upload-error">Kijk eerst bij {busy ? "Bonnetjes" : <Link className="admin-text-button" to="/dashboard/bonnetjes">Bonnetjes</Link>} voordat je dit bestand opnieuw uploadt.</small>
+          : item.error && <small className="bulk-upload-error">{item.error}</small>}
       </li>;
     })}</ul>
   </section>;
