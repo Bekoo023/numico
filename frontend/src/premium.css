@@ -136,6 +136,7 @@
   .premium-shell .floating-receipt { transform: rotate(1deg); }
 }
 
+.reset-request-notice { overflow-wrap: anywhere; }
 .premium-shell .auth-notice { color: #b1e2d9; background: #27504433; border-color: #87cab233; }
 .premium-shell .auth-forgot { color: #a4e6f5; }
 .premium-shell .auth-hint { color: #a5b6cd; }
