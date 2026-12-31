@@ -81,4 +81,12 @@ return [
             'Verwijdert iemand een account, dan verdwijnt ook de kopie.',
         ],
     ],
+    '2026-12-nieuwe-stijl' => [
+        'title' => 'Numico heeft een nieuwe stijl',
+        'items' => [
+            'De homepage laat met bewegende bonnetjes zien hoe Numico werkt: een foto maken, nakijken en klaar.',
+            'Het dashboard is lichter en rustiger. Je bedrijfsnaam staat niet meer in het menu en Mijn account staat linksonder.',
+            'Ondernemers zien hun cijfers, laatste bonnen en uitgaven per categorie meteen op het overzicht.',
+        ],
+    ],
 ];

@@ -245,6 +245,14 @@ Minder handwerk voor de ondernemer (branch `feature/goedkeuren-in-een-klik`, op 
 - [ ] **(eigenaar)** Verwerkersovereenkomst met klanten: concept staat in `docs/VERWERKERSOVEREENKOMST_CONCEPT.md`; laten nakijken, daarna publiceren en laten accepteren bij registratie
 - [ ] **(eigenaar)** Privacyverklaring laten nakijken door iemand met kennis van de AVG, en verwerkersovereenkomsten met OpenAI, Laravel Cloud, Resend en Vercel nagaan
 
+Nieuwe stijl (branch `feature/nieuwe-stijl`, op verzoek van de eigenaar):
+
+- [x] Homepage, publieke pagina's en dashboard in één lichte stijl; Three.js-achtergrond met bonnen die de scroll volgt; bedrijfsnaam uit het menu; cijfers weer direct op het overzicht in plaats van ingeklapt
+- [x] Browsertest 31 dec (headless Chrome, nagebootste API): homepage op 390, 820, 1024 en 1440 px, dashboardpagina's op 1440 px en de belangrijkste op 390 px; inloggen, hulp, periodefilter, Mijn account en uitloggen werken; geen externe verzoeken of fouten op die route; homepage ook met verminderde beweging
+- [x] Controle 31 dec: 213 backendtests gedraaid, 212 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon na kleine updates van vier backendpakketten; geen migratie
+- [ ] Vloeiendheid van de achtergrond bekeken op een echte telefoon
+- [ ] Gecontroleerd op productie na de merge
+
 Fase 7b en 7c:
 
 - [ ] Criteria gehaald (≥ 100 voorstellen, ≥ 99 juist, ≥ 10 op rij per regel) — **anders blijft de pilot in voorstelmodus**

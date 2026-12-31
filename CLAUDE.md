@@ -52,7 +52,7 @@ Op deze Windows-machine staat PHP (Herd) alleen in PowerShell op het pad, niet i
 
 ## Stijl en code
 
-- **Huisstijl behouden.** Geen redesigns. Nieuwe schermen hergebruiken bestaande klassen (`auth-card`, `auth-form`, `auth-error`, `auth-notice`, `dash-card`, `dash-button`, `admin-notice`, `admin-warning`) en het premiumthema (`premium.css`, `dashboard-premium.css`).
+- **Huisstijl behouden.** Geen redesigns. Nieuwe schermen hergebruiken bestaande klassen (`auth-card`, `auth-form`, `auth-error`, `auth-notice`, `dash-card`, `dash-button`, `admin-notice`, `admin-warning`) en de kleuren uit `index.css` (licht bureau, wit papier, balpenblauw). Stijl staat in `index.css` (publiek), `home.css` en `dashboard.css`; geen verlopen, gloed of extra accentkleuren.
 - Gebruikersteksten in het **Nederlands**, kort en concreet, je-vorm. Foutmeldingen zeggen wat de gebruiker nu kan doen; nooit providerdetails of stacktraces.
 - Codecommentaar in het Engels, alleen waar het *waarom* niet uit de code blijkt.
 - Bestaande code uitbreiden, niet herschrijven. Volg de stijl van het bestand dat je aanpast.

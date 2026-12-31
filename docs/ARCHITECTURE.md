@@ -224,7 +224,7 @@ Deze waarden horen bij elkaar. Pas ze samen aan, na een meting van de echte loop
 - `src/components/administration/api.ts` — **enige** bron voor `API_BASE` en `MIN_PASSWORD_LENGTH`, plus `useAdministrationApi()` (zet de token, vangt 401 af, vertaalt fouten).
 - `src/context/AuthContext.tsx` — sessie (gebruiker + token in `localStorage`).
 - Pagina's in `src/pages`, dashboardonderdelen in `src/components/administration`.
-- Stijl: `index.css` (basis) en `premium.css` / `dashboard-premium.css` (donker premiumthema). Nieuwe schermen hergebruiken bestaande klassen (`auth-card`, `auth-form`, `dash-card`, `admin-notice`, `admin-warning`).
+- Stijl: `index.css` (kleuren, basis en publieke pagina's), `home.css` (homepage) en `dashboard.css` (werkruimte). De Three.js-achtergrond met bonnen staat in `assets/ReceiptScene.tsx` en volgt op de homepage de blokken met `data-story-step`. Het lettertype Schibsted Grotesk wordt zelf gehost. Nieuwe schermen hergebruiken bestaande klassen (`auth-card`, `auth-form`, `dash-card`, `admin-notice`, `admin-warning`).
 - Vercel serveert de SPA; elke directe route moet in `vercel.json` staan.
 
 ## 6. Beveiliging
