@@ -6,6 +6,9 @@ import { useAuth } from "../../context/AuthContext";
 // The local Herd domain is only a development fallback; a production build must never call it.
 export const API_BASE: string = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "https://backend.test" : "");
 export const MIN_PASSWORD_LENGTH = 10;
+// Off while the production backend is stopped. Set to true once it runs again; nothing else has to change.
+export const SIGNUPS_OPEN: boolean = false;
+export const SIGNUPS_CLOSED_TEXT = "Je kunt nu even geen account aanmaken.";
 export type Receipt = {
   id: number; original_name: string; mime: string; updated_at?: string;
   status: "uploaded" | "processing" | "review" | "confirmed" | "failed";

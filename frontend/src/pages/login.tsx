@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { API_BASE } from "../components/administration/api";
+import { API_BASE, SIGNUPS_CLOSED_TEXT, SIGNUPS_OPEN } from "../components/administration/api";
 export default function Login() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
@@ -38,5 +38,5 @@ export default function Login() {
     <div><label htmlFor="password">Wachtwoord</label><div className="password-field"><input id="password" name="password" type={visible ? "text" : "password"} autoComplete="current-password" placeholder="Je wachtwoord" required value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} /><button type="button" aria-label={visible ? "Wachtwoord verbergen" : "Wachtwoord tonen"} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></div>
     <Link to="/wachtwoord-vergeten" className="auth-forgot">Wachtwoord vergeten?</Link>
     <button type="submit" className="button" disabled={loading}>{loading ? "Bezig met inloggen…" : "Inloggen"}</button>
-  </form><div className="auth-bottom">Nog geen account? <Link to="/register">Maak een account aan</Link></div></div></section>;
+  </form><div className="auth-bottom">{SIGNUPS_OPEN ? <>Nog geen account? <Link to="/register">Maak een account aan</Link></> : SIGNUPS_CLOSED_TEXT}</div></div></section>;
 }

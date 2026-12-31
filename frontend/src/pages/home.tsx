@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
+import SignupLink from "../components/SignupLink";
+import { SIGNUPS_OPEN } from "../components/administration/api";
 import { amount, sampleReceipts, totalOf } from "../assets/sampleReceipts";
 import "./home.css";
 
@@ -51,7 +53,7 @@ export default function Home() {
     <section className="hero container">
       <h1>Je bonnen<br />en uitgaven<br />bij elkaar</h1>
       <p>Maak een foto van je bon. Numico leest hem uit, jij controleert de bedragen.</p>
-      <Link to="/register" className="button button-large">Account aanmaken</Link>
+      <SignupLink className="button button-large" />
     </section>
 
     <section className="story container" aria-label="Zo werkt het">
@@ -70,8 +72,8 @@ export default function Home() {
 
     <section className="closing">
       <div className="container">
-        <h2>Probeer Numico gratis</h2>
-        <div className="closing-actions"><Link to="/register" className="button button-large button-paper">Account aanmaken</Link><Link to="/prijzen" className="text-link">Bekijk de prijzen</Link></div>
+        <h2>{SIGNUPS_OPEN ? "Probeer Numico gratis" : "Gratis tijdens de pilot"}</h2>
+        <div className="closing-actions"><SignupLink className="button button-large button-paper" /><Link to="/prijzen" className="text-link">Bekijk de prijzen</Link></div>
       </div>
     </section>
   </>;

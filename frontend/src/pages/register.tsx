@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { API_BASE, MIN_PASSWORD_LENGTH } from "../components/administration/api";
+import { API_BASE, MIN_PASSWORD_LENGTH, SIGNUPS_CLOSED_TEXT, SIGNUPS_OPEN } from "../components/administration/api";
 const initialForm = { voornaam: "", achternaam: "", email: "", password: "", password_confirmation: "", bedrijfsnaam: "", kvk_nummer: "" };
 type FieldName = keyof typeof initialForm;
 export default function Register() {
+  return SIGNUPS_OPEN ? <RegisterForm /> : <section className="auth-page container"><div className="auth-card"><h1>Account aanmaken</h1><p>{SIGNUPS_CLOSED_TEXT}</p><div className="auth-bottom"><Link to="/">Terug naar de homepage</Link></div></div></section>;
+}
+function RegisterForm() {
   const [form, setForm] = useState(initialForm);
   const [step, setStep] = useState(1);
   const stepHeading = useRef<HTMLHeadingElement>(null);

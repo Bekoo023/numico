@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
+import SignupLink from "../components/SignupLink";
 
 const included = [
   "Bonnen uitlezen en controleren",
@@ -16,7 +17,7 @@ export default function Pricing() {
       <div className="pilot-price">
         <h2 className="price">€ 0 <span>tijdens de pilot</span></h2>
         <p>Geen betaalgegevens nodig. Je gaat na de pilot niet automatisch betalen.</p>
-        <Link to="/register" className="button">Account aanmaken</Link>
+        <SignupLink className="button" />
       </div>
       <div className="pilot-included">
         <h2>Inbegrepen</h2>

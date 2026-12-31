@@ -251,7 +251,8 @@ Nieuwe stijl (branch `feature/nieuwe-stijl`, op verzoek van de eigenaar):
 - [x] Browsertest 31 dec (headless Chrome, nagebootste API): homepage op 390, 820, 1024 en 1440 px, dashboardpagina's op 1440 px en de belangrijkste op 390 px; inloggen, hulp, periodefilter, Mijn account en uitloggen werken; geen externe verzoeken of fouten op die route; homepage ook met verminderde beweging
 - [x] Controle 31 dec: 213 backendtests gedraaid, 212 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon na kleine updates van vier backendpakketten; geen migratie
 - [ ] Vloeiendheid van de achtergrond bekeken op een echte telefoon
-- [ ] Gecontroleerd op productie na de merge
+- [x] Productietest 31 dec met een tijdelijk e2e-account en voorbeeldbonnen (geen AI-aanroepen): registreren, bon controleren, bankimport met koppelvoorstel, export en kwartaalpakket (200), zonder login 401, 390 px zonder overloop, account verwijderd; 2 gebruikers en totalen gelijk
+- [ ] **(eigenaar)** Backend, database en cache staan sinds 31 dec uit. Weer aan? Zet dan `SIGNUPS_OPEN` in `frontend/src/components/administration/api.ts` op `true`, zodat registreren terugkomt
 
 Fase 7b en 7c:
 
