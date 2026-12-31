@@ -9,6 +9,7 @@ export const MIN_PASSWORD_LENGTH = 10;
 // Off while the production backend is stopped. Set to true once it runs again; nothing else has to change.
 export const SIGNUPS_OPEN: boolean = false;
 export const SIGNUPS_CLOSED_TEXT = "Je kunt nu even geen account aanmaken.";
+export const UPLOAD_TYPES = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
 export type Receipt = {
   id: number; original_name: string; mime: string; updated_at?: string;
   status: "uploaded" | "processing" | "review" | "confirmed" | "failed";
@@ -41,7 +42,7 @@ export function toCents(value: string): number | null {
 }
 export class ReceiptUploadUnconfirmed extends Error {
   constructor() {
-    super("We konden niet controleren of je bon is opgeslagen. Kijk bij Bonnetjes voordat je het bestand opnieuw uploadt.");
+    super("We konden niet controleren of je bon is opgeslagen. Kijk bij Bonnen voordat je het bestand opnieuw uploadt.");
   }
 }
 

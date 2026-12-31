@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from "react-router-dom";
-import { CheckCheck, FileText, Landmark, LayoutDashboard, ListChecks, LogOut, Menu, MessageCircle, Plus, RefreshCw, Upload, X } from "lucide-react";
+import { FileText, LayoutDashboard, LogOut, Menu, Plus, RefreshCw, X } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import Administration from "../components/administration/Administration";
 import AdministrationChat from "../components/administration/AdministrationChat";
@@ -18,12 +18,23 @@ type Profile = { id: number; voornaam: string; achternaam: string; email: string
 type DashboardContext = { updateProfile: (profile: Profile) => void; refresh: number; profile: Profile | null; name: string; email: string; loggingOut: boolean; signOut: () => Promise<void> };
 const navigation = [
   { to: "/dashboard", label: "Overzicht", icon: LayoutDashboard },
-  { to: "/dashboard/upload", label: "Uploaden", icon: Upload },
-  { to: "/dashboard/controleren", label: "Controleren", icon: CheckCheck },
-  { to: "/dashboard/bonnetjes", label: "Bonnetjes", icon: FileText },
-  { to: "/dashboard/bank", label: "Bank", icon: Landmark },
-  { to: "/dashboard/regels", label: "Regels", icon: ListChecks },
-  { to: "/dashboard/assistent", label: "Assistent", icon: MessageCircle },
+  { to: "/dashboard/bonnetjes", label: "Bonnen", icon: FileText },
+];
+// Every page, also those without a menu item: mails, bookmarks and links on other pages lead there.
+// `section` is the menu item that stays marked. The assistant is hidden for now; its page still works.
+const pages: Record<string, { title: string; section?: string }> = {
+  "/dashboard": { title: "Overzicht", section: "/dashboard" },
+  "/dashboard/controleren": { title: "Controleren", section: "/dashboard" },
+  "/dashboard/bonnetjes": { title: "Bonnen", section: "/dashboard/bonnetjes" },
+  "/dashboard/bank": { title: "Bank", section: "/dashboard/bonnetjes" },
+  "/dashboard/upload": { title: "Bon toevoegen", section: "/dashboard/bonnetjes" },
+  "/dashboard/account": { title: "Mijn account", section: "/dashboard/account" },
+  "/dashboard/regels": { title: "Regels", section: "/dashboard/account" },
+  "/dashboard/assistent": { title: "Assistent" },
+};
+const tabs = [
+  [{ to: "/dashboard/bonnetjes", label: "Bonnen" }, { to: "/dashboard/bank", label: "Bank" }],
+  [{ to: "/dashboard/account", label: "Gegevens" }, { to: "/dashboard/regels", label: "Regels" }],
 ];
 
 export default function Dashboard() {
@@ -38,9 +49,12 @@ export default function Dashboard() {
   const [menuOpen, setMenuOpen] = useState(false);
   const main = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const isOverview = pathname.replace(/\/$/, "") === "/dashboard";
-  const isAssistant = pathname.replace(/\/$/, "") === "/dashboard/assistent";
-  const title = navigation.find(item => item.to === pathname.replace(/\/$/, ""))?.label || (pathname.replace(/\/$/, "") === "/dashboard/account" ? "Mijn account" : "Pagina niet gevonden");
+  const path = pathname.replace(/\/$/, "");
+  const isOverview = path === "/dashboard";
+  const page = pages[path];
+  const title = page?.title ?? "Pagina niet gevonden";
+  const pageTabs = tabs.find(group => group.some(tab => tab.to === path));
+  const marked = (to: string) => page?.section === to ? { className: "is-active", "aria-current": path === to ? "page" as const : "true" as const } : {};
 
   useEffect(() => {
     setMenuOpen(false);
@@ -85,12 +99,13 @@ export default function Dashboard() {
     <header className="dash-mobile-header"><Brand /><button ref={menuButton} className="dash-button" aria-label={menuOpen ? "Menu sluiten" : "Menu openen"} aria-expanded={menuOpen} aria-controls="dashboard-sidebar" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></header>
     <aside id="dashboard-sidebar" className={"dash-sidebar" + (menuOpen ? " is-open" : "")} aria-label="Dashboard navigatie" onKeyDown={event => { if (event.key === "Escape") { setMenuOpen(false); menuButton.current?.focus(); } }}>
       <Brand />
-      <nav className="dash-nav" aria-label="Werkruimte">{navigation.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} end className={({ isActive }) => isActive ? "is-active" : ""} onClick={() => setMenuOpen(false)}><Icon size={19} />{label}</NavLink>)}</nav>
-      <div className="dash-account-row"><NavLink to="/dashboard/account" onClick={() => setMenuOpen(false)}><strong>{name}</strong><span>Mijn account</span></NavLink><button disabled={loggingOut} onClick={() => void signOut()} aria-label="Uitloggen" title="Uitloggen"><LogOut size={18} /></button></div>
+      <nav className="dash-nav" aria-label="Werkruimte">{navigation.map(({ to, label, icon: Icon }) => <Link key={to} to={to} {...marked(to)} onClick={() => setMenuOpen(false)}><Icon size={19} />{label}</Link>)}</nav>
+      <div className="dash-account-row"><Link to="/dashboard/account" {...marked("/dashboard/account")} onClick={() => setMenuOpen(false)}><strong>{name}</strong><span>Mijn account</span></Link><button disabled={loggingOut} onClick={() => void signOut()} aria-label="Uitloggen" title="Uitloggen"><LogOut size={18} /></button></div>
     </aside>
     <main className="dash-main" id="dashboard-content" tabIndex={-1} ref={main}>
       <div className="dash-content">
-        <header className={"dash-heading" + (isOverview ? " is-overview" : "")}><div className="dash-page-title"><h1>{title}</h1><DashboardHelp key={pathname} path={pathname.replace(/\/$/, "")} title={title} /></div><div className="dash-heading-actions">{!isAssistant && !/\/(upload|account)\/?$/.test(pathname) && <Link to="/dashboard/upload" className="dash-button admin-primary"><Plus size={17} /><span>Bon toevoegen</span></Link>}{!isOverview && <button className="dash-icon-button" onClick={() => setRefresh(value => value + 1)} disabled={loading} aria-label="Vernieuwen" title="Vernieuwen"><RefreshCw size={18} className={loading ? "dash-spin" : ""} /></button>}</div></header>
+        <header className={"dash-heading" + (isOverview ? " is-overview" : "")}><div className="dash-page-title"><h1>{title}</h1><DashboardHelp key={pathname} path={path} title={title} /></div><div className="dash-heading-actions">{!["upload", "account", "regels", "assistent"].includes(path.split("/")[2]) && <Link to="/dashboard/upload" className="dash-button admin-primary"><Plus size={17} /><span>Bon toevoegen</span></Link>}{!isOverview && <button className="dash-icon-button" onClick={() => setRefresh(value => value + 1)} disabled={loading} aria-label="Vernieuwen" title="Vernieuwen"><RefreshCw size={18} className={loading ? "dash-spin" : ""} /></button>}</div></header>
+        {pageTabs && <nav className="dash-tabs" aria-label={pages[pageTabs[0].to].title}>{pageTabs.map(tab => <NavLink key={tab.to} to={tab.to} end className={({ isActive }) => isActive ? "is-active" : ""}>{tab.label}</NavLink>)}</nav>}
         {error && <p className="admin-warning" role="alert">{error} <button onClick={() => setRefresh(value => value + 1)}>Opnieuw proberen</button></p>}
         {profile && <VerificationNotice key={profile.email} verified={Boolean(profile.email_verified_at)} email={profile.email} />}
         <Outlet context={{ updateProfile: value => { setProfile(value); setUser(value); }, refresh, profile, name, email, loggingOut, signOut } satisfies DashboardContext} />

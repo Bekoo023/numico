@@ -3,12 +3,12 @@ import { Check, Link2, X } from "lucide-react";
 import { Link } from "react-router-dom";
 import { errorMessage, money, useAdministrationApi } from "./api";
 
-type Suggestion = {
+export type Suggestion = {
   id: number; score: number; alternatives: number; days_apart: number;
   receipt: { id: number; vendor: string | null; original_name: string; receipt_date: string; total_cents: number; currency: string; status: string };
   transaction: { id: number; booked_on: string; amount_cents: number; currency: string; counterparty_name: string | null; description: string | null };
 };
-type MatchResponse = { paused: boolean; suggestions: Suggestion[]; unmatched_payments: number; linked: number; confirmed_without_payment: number };
+export type MatchResponse = { paused: boolean; suggestions: Suggestion[]; unmatched_payments: number; linked: number; confirmed_without_payment: number };
 
 const date = (value: string) => new Date(`${value.slice(0, 10)}T12:00:00`).toLocaleDateString("nl-NL");
 const apart = (days: number) => days === 0 ? "zelfde dag" : days > 0 ? `${days} ${days === 1 ? "dag" : "dagen"} na de bon` : `${-days} ${days === -1 ? "dag" : "dagen"} vóór de bon`;

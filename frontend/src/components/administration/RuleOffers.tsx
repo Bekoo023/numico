@@ -14,7 +14,7 @@ export default function RuleOffers({ offers, onDone }: { offers: RuleOffer[]; on
     try {
       if (yes) await api("/rules", jsonRequest("POST", offer));
       else await api("/rules/decline-offer", jsonRequest("POST", { vendor_name: offer.vendor_name }));
-      onDone(offer, yes ? `Geregeld. ${offer.vendor_name} krijgt voortaan ${offer.category}. Je past dit aan bij Regels.` : `Prima, Numico vraagt het niet meer voor ${offer.vendor_name}.`);
+      onDone(offer, yes ? `Geregeld. ${offer.vendor_name} krijgt voortaan ${offer.category}. Je past dit aan bij Mijn account, onder Regels.` : `Prima, Numico vraagt het niet meer voor ${offer.vendor_name}.`);
     } catch (error) { setError(errorMessage(error)); }
     finally { setBusy(false); }
   }

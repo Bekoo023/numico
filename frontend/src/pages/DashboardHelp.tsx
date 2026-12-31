@@ -3,7 +3,8 @@ import { CircleHelp, X } from "lucide-react";
 
 const help: Record<string, readonly string[]> = {
   "/dashboard": [
-    "Bovenaan staat hoeveel bonnen je nog moet controleren. Je opent meteen de eerste.",
+    "Bovenaan stelt Numico één vraag tegelijk. Na je antwoord komt de volgende. Met ‘Later’ sla je een vraag over; die zie je de volgende keer weer.",
+    "Pas als je een bon goedkeurt, telt hij mee. Klik je verkeerd, kies dan ‘Ongedaan maken’ of open de bon opnieuw.",
     "De bedragen tellen alleen gecontroleerde bonnen in de gekozen periode. Met ‘Exporteren’ download je die bonnen met de originele bestanden.",
     "De btw op je bonnen is niet automatisch aftrekbaar.",
   ],
@@ -13,6 +14,7 @@ const help: Record<string, readonly string[]> = {
     "Zie je ‘Bonnen mailen’? Dan kun je ook pdf’s en foto’s naar je eigen Numico-adres sturen.",
   ],
   "/dashboard/controleren": [
+    "Hier staan alle open bonnen bij elkaar. Bonnen zonder bijzonderheden keur je in één keer goed.",
     "Open een bon, kijk wat aandacht vraagt en verbeter het zo nodig. Bevestig de bon om hem mee te tellen in je cijfers.",
   ],
   "/dashboard/bonnetjes": [

@@ -1,10 +1,9 @@
-import { FileText, Landmark, FolderDown, MessageCircle } from "lucide-react";
+import { FileText, Landmark, FolderDown } from "lucide-react";
 
 const features = [
   { title: "Bonnen vastleggen", icon: FileText, text: "Maak een foto of kies bestanden. Numico leest de datum, leverancier, bedragen en btw uit. Jij controleert wat meetelt." },
   { title: "Betalingen koppelen", icon: Landmark, text: "Importeer een afschrift, koppel betalingen aan bonnen en zie welke nog ontbreken.", detail: "CSV: Revolut, ING en Rabobank. TXT (.TAB): ABN AMRO. Geen directe bankkoppeling." },
   { title: "Kwartaalpakket downloaden", icon: FolderDown, text: "Geef je boekhouder de gecontroleerde bonnen, originele bestanden en een overzicht van de btw in één ZIP." },
-  { title: "Een vraag stellen", icon: MessageCircle, text: "Vraag bijvoorbeeld hoeveel je deze maand hebt uitgegeven of hoeveel bonnen nog openstaan." },
 ];
 
 export default function Features() {

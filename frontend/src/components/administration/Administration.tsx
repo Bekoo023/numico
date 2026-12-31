@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, Download, ChevronLeft, ChevronRight, ReceiptText, Search, Upload } from "lucide-react";
-import { errorMessage, money, statusLabels, useAdministrationApi } from "./api";
+import { errorMessage, money, statusLabels, UPLOAD_TYPES, useAdministrationApi } from "./api";
 import type { Receipt, ReceiptResponse, RuleOffer } from "./api";
 import RuleOffers from "./RuleOffers";
 import ReceiptEditor from "./ReceiptEditor";
 import PeriodFilter from "./PeriodFilter";
-import OverviewActivity from "./OverviewActivity";
+import Questions from "./Questions";
 import OverviewFigures from "./OverviewFigures";
 import ReceiptStatus from "./ReceiptStatus";
 import BulkUpload, { BATCH_LIMIT } from "./BulkUpload";
@@ -102,7 +102,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
     const deadline = Date.now() + 6 * 60_000;
     let current = receipt;
     while (current.status === "processing") {
-      if (Date.now() > deadline) throw new ExtractionError("Het uitlezen duurt langer dan verwacht. Je bon staat bij Bonnetjes; kijk straks opnieuw.", current);
+      if (Date.now() > deadline) throw new ExtractionError("Het uitlezen duurt langer dan verwacht. Je bon staat bij Bonnen; kijk straks opnieuw.", current);
       await new Promise(resolve => setTimeout(resolve, 2000));
       current = (await (await api(`/receipts/${receipt.id}`)).json()).receipt;
     }
@@ -129,7 +129,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
   async function upload(file: File | undefined) {
     if (!file || uploading) return;
     setUploadStep(0);
-    if (!["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type)) { setNotice("Kies een JPG, PNG, WebP of PDF."); return; }
+    if (!UPLOAD_TYPES.includes(file.type)) { setNotice("Kies een JPG, PNG, WebP of PDF."); return; }
     if (file.size === 0) { setNotice("Dit bestand is leeg. Kies een ander bestand of maak een nieuwe foto."); return; }
     if (file.size > uploadLimit) { setNotice(`Je bestand mag op deze server maximaal ${uploadLimitLabel} MB zijn.`); return; }
     setUploading(true); setUploadStep(1); setNotice(""); setUploadStatus("Bonnetje veilig opslaan…");
@@ -154,28 +154,34 @@ export default function Administration({ refresh, view }: { refresh: number; vie
 
   const filterAndExport = <div className="workspace-toolbar"><PeriodFilter from={from} to={to} onChange={(start, end) => { setFrom(start); setTo(end); setPage(1); }} /><button className="dash-button" title="Exporteer gecontroleerde bonnen in deze periode, inclusief CSV en originele bestanden. Zoek- en statusfilters gelden niet." disabled={!canExport} onClick={() => void exportReceipts()}><Download size={16} />{exporting ? "Export maken…" : "Exporteren"}</button></div>;
 
+  const openWithReasons = (receipt: Receipt, reasons: ReviewReason[]) => { setSelectedReasons(reasons); setSelected(receipt); };
+  const uploadProgress = <ol className="upload-steps" aria-label="Uploadvoortgang" aria-live="polite">{["Bestand ontvangen", "Gegevens uitlezen", "Klaar voor controle"].map((label, index) => <li key={label} className={uploadStep > index + 1 || uploadStep === 3 ? "is-complete" : uploadStep === index + 1 ? "is-current" : ""}><span>{uploadStep > index + 1 || uploadStep === 3 ? "✓" : index + 1}</span>{index === 0 && uploadStep === 1 ? "Bestand versturen…" : label}</li>)}</ol>;
+
   return <>
-    {view === "overview" && <OverviewActivity revision={revision + refresh} onOpen={({ receipt, reasons }) => { setSelectedReasons(reasons); setSelected(receipt); }} />}
+    {view === "overview" && <Questions revision={revision + refresh} offers={offers} uploading={uploading} onOpen={openWithReasons} onOpenId={id => { setSelectedReasons([]); void openReceipt(id); }} onUpload={file => void upload(file)}
+      onOffers={asked => setOffers(current => [...current.filter(item => !asked.some(offer => offer.vendor_name === item.vendor_name)), ...asked])} onOfferDone={offer => setOffers(current => current.filter(item => item !== offer))} onChanged={() => { setNotice(""); reload(); }} />}
+    {view === "overview" && uploading && uploadProgress}
+    {view === "overview" && notice && <p className="admin-notice" role="status">{notice}</p>}
     {view === "overview" && filterAndExport}
     {view === "receipts" && filterAndExport}
     {invalidDates && <p className="admin-warning" role="alert">De einddatum moet op of na de begindatum liggen.</p>}
     {error && <p className="admin-warning" role="alert">{error} <button onClick={reload}>Opnieuw proberen</button></p>}
     {view === "overview" && !error && !invalidDates && <OverviewFigures data={data} stale={stale} onOpen={receipt => { setSelectedReasons([]); setSelected(receipt); }} />}
     {view === "upload" && <section className="admin-upload dash-card" id="upload" onDragOver={e => { e.preventDefault(); setDragging(true); }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }} onDrop={e => { e.preventDefault(); setDragging(false); if (!uploading) chooseFiles(e.dataTransfer.files); }} data-dragging={dragging}>
-      <span className="admin-upload-icon"><Upload size={27} /></span><div><h2>{uploading ? "Je bonnetje wordt verwerkt" : "Upload je bonnen"}</h2>{uploading && <p>{uploadStatus}</p>}<span>JPG, PNG, WebP of PDF · maximaal {uploadLimitLabel} MB per bestand · {BATCH_LIMIT} tegelijk</span></div><button className="dash-button admin-primary" onClick={() => input.current?.click()} disabled={uploading}><Upload size={16} />{uploading ? "Bezig…" : "Bonnetjes kiezen"}</button><input className="admin-sr-only" type="file" multiple tabIndex={-1} ref={input} accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Bonnetjes kiezen" onChange={e => { const files = Array.from(e.target.files ?? []); e.target.value = ""; chooseFiles(files); }} />
+      <span className="admin-upload-icon"><Upload size={27} /></span><div><h2>{uploading ? "Je bonnetje wordt verwerkt" : "Upload je bonnen"}</h2>{uploading && <p>{uploadStatus}</p>}<span>JPG, PNG, WebP of PDF · maximaal {uploadLimitLabel} MB per bestand · {BATCH_LIMIT} tegelijk</span></div><button className="dash-button admin-primary" onClick={() => input.current?.click()} disabled={uploading}><Upload size={16} />{uploading ? "Bezig…" : "Bonnetjes kiezen"}</button><input className="admin-sr-only" type="file" multiple tabIndex={-1} ref={input} accept={UPLOAD_TYPES.join(",")} aria-label="Bonnetjes kiezen" onChange={e => { const files = Array.from(e.target.files ?? []); e.target.value = ""; chooseFiles(files); }} />
       <button className="dash-button" onClick={() => camera.current?.click()} disabled={uploading}><Camera size={18} />Foto maken</button>
       <input className="admin-sr-only" type="file" tabIndex={-1} ref={camera} accept="image/jpeg,image/png,image/webp" capture="environment" aria-label="Foto van je bon maken" onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; void upload(file); }} />
     </section>
     }
     {view === "upload" && <EmailInbox refresh={refresh} />}
     {view === "upload" && <BulkUpload files={bulk.files} nonce={bulk.nonce} uploadLimit={uploadLimit} uploadLimitLabel={uploadLimitLabel} onOpen={id => void openReceipt(id)} onChanged={reload} />}
-    {view === "upload" && uploadStep > 0 && <ol className="upload-steps" aria-label="Uploadvoortgang" aria-live="polite">{["Bestand ontvangen", "Gegevens uitlezen", "Klaar voor controle"].map((label, index) => <li key={label} className={uploadStep > index + 1 || uploadStep === 3 ? "is-complete" : uploadStep === index + 1 ? "is-current" : ""}><span>{uploadStep > index + 1 || uploadStep === 3 ? "✓" : index + 1}</span>{index === 0 && uploadStep === 1 ? "Bestand versturen…" : label}</li>)}</ol>}
-    <div ref={feedback} className="admin-feedback">
+    {view === "upload" && uploadStep > 0 && uploadProgress}
+    {view !== "overview" && <div ref={feedback} className="admin-feedback">
     {notice && <p className="admin-notice" role="status">{notice}</p>}
     <RuleOffers offers={offers} onDone={(offer, message) => { setOffers(current => current.filter(item => item !== offer)); setNotice(message); reload(); }} />
-    </div>
+    </div>}
 
-    {view === "review" && <ReviewList revision={revision + refresh} onOpen={(receipt, reasons) => { setSelectedReasons(reasons); setSelected(receipt); }} onOpenId={id => { setSelectedReasons([]); void openReceipt(id); }} onApproved={(message, asked) => { setNotice(message); setOffers(asked); reload(); requestAnimationFrame(() => feedback.current?.scrollIntoView({ block: "start" })); }} />}
+    {view === "review" && <ReviewList revision={revision + refresh} onOpen={openWithReasons} onOpenId={id => { setSelectedReasons([]); void openReceipt(id); }} onApproved={(message, asked) => { setNotice(message); setOffers(asked); reload(); requestAnimationFrame(() => feedback.current?.scrollIntoView({ block: "start" })); }} />}
     {view === "receipts" && <QuarterPackage revision={revision + refresh} onDownloaded={reload} />}
     {view === "receipts" && <section className="dash-card admin-receipts" id="receipts" aria-label="Je bonnen">
       <div className="admin-toolbar"><label className="admin-search"><Search size={16} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Zoek leverancier of bestandsnaam…" aria-label="Bonnetjes zoeken" maxLength={255} /></label><label><span className="admin-sr-only">Status filteren</span><select aria-label="Status filteren" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">Alle statussen</option>{Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label></div>

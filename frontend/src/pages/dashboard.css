@@ -16,7 +16,7 @@
 .dash-nav a.is-active svg { color: var(--pen); }
 .dash-account-row { display: flex; align-items: center; gap: 4px; margin-top: 12px; }
 .dash-account-row a { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 6px; }
-.dash-account-row a:hover, .dash-account-row a.active { background: #ffffffa6; }
+.dash-account-row a:hover, .dash-account-row a.is-active { background: #ffffffa6; }
 .dash-account-row strong, .dash-account-row span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dash-account-row strong { font-size: 14px; font-weight: 600; }
 .dash-account-row span { font-size: 13px; color: var(--soft); }
@@ -31,6 +31,10 @@
 .dash-page-title { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .dash-heading h1 { font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -.04em; margin: 0; }
 .dash-heading-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.dash-tabs { display: flex; gap: 22px; margin: -8px 0 20px; border-bottom: 1px solid #c9ced6; }
+.dash-tabs a { min-height: 42px; align-content: center; margin-bottom: -1px; border-bottom: 2px solid transparent; font-weight: 600; color: var(--soft); }
+.dash-tabs a:hover { color: var(--ink); }
+.dash-tabs a.is-active { color: var(--ink); border-color: var(--pen); }
 .dash-page { animation: page-in .32s var(--rise); }
 @keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
 
@@ -89,16 +93,32 @@
 .active-filters { display: flex; gap: 8px; margin: 10px 0; }
 
 /* Overview */
-.overview-work { display: flex; align-items: center; gap: 12px 20px; margin-bottom: 24px; }
-.overview-work p { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 500; color: var(--good); }
-.overview-work.has-work { background: var(--pen); color: #fff; border-radius: 10px; padding: 22px 24px; }
-.overview-work.has-work > div { flex: 1; min-width: 200px; }
-.overview-work h2 { font-size: 23px; line-height: 1.25; font-weight: 700; letter-spacing: -.025em; margin: 0; }
-.overview-work.has-work p { color: #fff; margin-top: 4px; font-weight: 400; }
-.overview-work .dash-button { border-color: #fff; color: var(--pen-dark); }
-.overview-work .dash-button:hover:not(:disabled) { background: var(--pen-wash); border-color: var(--pen-wash); }
-.overview-work-all { font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; padding: 8px 0; }
-.overview-work :focus-visible { outline-color: #fff; }
+.questions { margin-bottom: 24px; }
+.question { padding: 28px; animation: page-in .3s var(--rise); }
+.question.has-photo { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 28px; }
+.question-count { margin: 0 0 6px; font-size: 14px; color: var(--soft); }
+.question h2 { max-width: 24ch; font-size: 30px; line-height: 1.15; font-weight: 750; letter-spacing: -.035em; margin: 0; overflow-wrap: anywhere; }
+.question h2:focus { outline: none; }
+.question-text > p:not(.question-count, .admin-warning) { max-width: 60ch; margin: 10px 0 0; }
+.question-text > .question-description { font-size: 14px; color: var(--soft); overflow-wrap: anywhere; }
+.question-facts { display: flex; flex-wrap: wrap; gap: 14px 32px; margin: 18px 0 0; }
+.question-facts dt { font-size: 14px; color: var(--soft); }
+.question-facts dd { margin: 0; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.question-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 24px; }
+.question-actions .dash-button { min-height: 48px; padding-inline: 20px; font-size: 15px; }
+.question-actions .admin-text-button { margin-left: 8px; }
+.question-options { list-style: none; margin: 18px 0 0; padding: 0; max-width: 560px; }
+.question-options li { border-top: 1px solid var(--line); }
+.question-options button { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; width: 100%; min-height: 54px; align-content: center; padding: 10px 0; border: 0; background: none; text-align: left; }
+.question-options button span { color: var(--pen); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.question-options button:hover:not(:disabled) strong { color: var(--pen); }
+.question-options strong { font-weight: 600; }
+.question-options small { grid-column: 1 / -1; font-size: 14px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.question-photo { position: relative; min-height: 220px; padding: 0; border: 0; border-radius: 6px; background: var(--desk); overflow: hidden; }
+.question-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 12px; }
+.question-quiet { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 40px; }
+.question-quiet p[role=status] { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 500; color: var(--good); }
+.question-last { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 40px; margin: 8px 0 0; font-size: 14px; color: var(--soft); }
 .overview-figures { transition: opacity .2s; }
 .overview-figures.is-stale { opacity: .55; }
 .figure-row { display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 20px 32px; align-items: end; margin: 0; padding: 28px 24px; }
@@ -311,9 +331,12 @@
   .admin-receipts .admin-toolbar { margin-top: 0; }
   .dash-card { padding: 20px 18px; }
   .dashboard-shell :is(input:not([type=checkbox], [type=file]), select, textarea) { font-size: 16px; }
-  .overview-work.has-work { flex-wrap: wrap; padding: 20px 18px; }
-  .overview-work.has-work > div { flex-basis: 100%; }
-  .overview-work-all { order: 1; }
+  .question { padding: 20px 18px; }
+  .question.has-photo { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .question h2 { font-size: 25px; }
+  .question-photo { order: -1; min-height: 190px; }
+  .question-actions .dash-button { flex: 1 1 100%; }
+  .question-actions .admin-text-button { margin-left: 0; }
   .latest-list button { flex-wrap: wrap; gap: 2px 12px; padding-block: 11px; }
   .latest-list strong { order: -2; flex: 1 1 50%; }
   .latest-amount { order: -1; }

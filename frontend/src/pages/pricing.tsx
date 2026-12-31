@@ -7,7 +7,6 @@ const included = [
   "Uitgaven en btw per periode",
   "Bankafschriften importeren en betalingen koppelen",
   "Kwartaalpakket voor je boekhouder",
-  "Assistent voor vragen over je bonnen",
 ];
 
 export default function Pricing() {

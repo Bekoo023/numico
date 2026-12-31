@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import { errorMessage, jsonRequest, money, useAdministrationApi } from "./api";
 
-type Payment = { id: number; booked_on: string; amount_cents: number; currency: string; counterparty_name: string | null; description: string | null; no_receipt: "once" | "always" | null };
-type MissingResponse = { paused: boolean; days: number; total: number; items: Payment[]; skipped: Payment[] };
+export type Payment = { id: number; booked_on: string; amount_cents: number; currency: string; counterparty_name: string | null; description: string | null; no_receipt: "once" | "always" | null };
+export type MissingResponse = { paused: boolean; days: number; total: number; items: Payment[]; skipped: Payment[] };
 
 const date = (value: string) => new Date(`${value.slice(0, 10)}T12:00:00`).toLocaleDateString("nl-NL");
 const name = (payment: Payment) => payment.counterparty_name || "Afschrijving";

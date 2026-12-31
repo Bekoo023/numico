@@ -58,7 +58,7 @@ export default function ReceiptEditor({ receipt, reasons = [], onClose, onSaved,
     setBusy(true); setError("");
     try {
       await api(`/receipts/${receipt.id}/undo`, jsonRequest("POST", { reason: undoReason }));
-      onSaved("Bon teruggedraaid. Hij telt niet meer mee en staat weer bij Controleren."); onClose();
+      onSaved("Bon teruggedraaid. Hij telt niet meer mee en staat weer bij je vragen op het overzicht."); onClose();
     } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); }
   }
   function closeEditor() {
