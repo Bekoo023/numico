@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Check, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { API_BASE, MIN_PASSWORD_LENGTH } from "../components/administration/api";
 import { useAuth } from "../context/AuthContext";
 
@@ -40,7 +40,7 @@ export default function ResetPassword() {
       {error && <div className="auth-error" role="alert">{error} {/verlopen|ongeldig/i.test(error) && <Link to="/wachtwoord-vergeten">Nieuwe link aanvragen</Link>}</div>}
       <div><label htmlFor="password">Nieuw wachtwoord · minimaal {MIN_PASSWORD_LENGTH} tekens</label><div className="password-field"><input id="password" name="password" type={visible ? "text" : "password"} autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} maxLength={255} value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} /><button type="button" aria-label={visible ? "Wachtwoord verbergen" : "Wachtwoord tonen"} aria-pressed={visible} onClick={() => setVisible(!visible)}>{visible ? <EyeOff size={18} /> : <Eye size={18} />}</button></div></div>
       <label htmlFor="password_confirmation">Herhaal nieuw wachtwoord<input id="password_confirmation" name="password_confirmation" type={visible ? "text" : "password"} autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} maxLength={255} value={form.password_confirmation} onChange={e => setForm({ ...form, password_confirmation: e.target.value })} /></label>
-      <button type="submit" className="button" disabled={loading}>{loading ? "Opslaan…" : "Wachtwoord opslaan"}<Check size={17} /></button>
+      <button type="submit" className="button" disabled={loading}>{loading ? "Opslaan…" : "Wachtwoord opslaan"}</button>
     </form>
     <div className="auth-bottom"><Link to="/login">Terug naar inloggen</Link></div></div></section>;
 }

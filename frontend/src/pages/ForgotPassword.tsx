@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
 import { API_BASE } from "../components/administration/api";
 
 export default function ForgotPassword() {
@@ -40,7 +39,7 @@ export default function ForgotPassword() {
         <label htmlFor="email">E-mailadres<input id="email" name="email" type="email" autoComplete="email" placeholder="jij@jouwbedrijf.nl" required maxLength={255} ref={node => {
           if (node && focusEmail.current) { focusEmail.current = false; node.focus(); }
         }} value={email} onChange={e => setEmail(e.target.value)} /></label>
-        <button type="submit" className="button" disabled={loading}>{loading ? "Versturen…" : "Herstellink versturen"}<ArrowRight size={17} /></button>
+        <button type="submit" className="button" disabled={loading}>{loading ? "Versturen…" : "Herstellink versturen"}</button>
       </form>}
     <div className="auth-bottom">Weet je het weer? <Link to="/login">Log in</Link></div></div></section>;
 }

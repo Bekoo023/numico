@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Building2, Mail, ShieldCheck, Trash2, UserRound } from "lucide-react";
+import { Building2, Mail, Trash2, UserRound } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { errorMessage, jsonRequest, useAdministrationApi } from "./api";
 
@@ -25,8 +25,7 @@ export default function AccountSettings({ profile, onSaved }: { profile: Account
   }}><fieldset disabled={busy} className="account-sections">
     <section className="dash-card"><div className="account-section-title"><UserRound size={20} /><h2>Persoonlijke gegevens</h2></div><div className="account-fields"><div className="admin-form-row">{field("voornaam", "Voornaam", "text", true)}{field("achternaam", "Achternaam", "text", true)}</div>{field("email", "E-mailadres", "email", true)}</div></section>
     <section className="dash-card"><div className="account-section-title"><Building2 size={20} /><h2>Bedrijfsgegevens</h2></div><div className="account-fields">{field("bedrijfsnaam", "Bedrijfsnaam")}{field("kvk_nummer", "KVK-nummer")}</div></section>
-    <section className="dash-card"><div className="account-section-title"><ShieldCheck size={20} /><h2>Beveiliging</h2></div><p><Link to="/privacy">Lees wat we met je gegevens doen</Link></p></section>
-    <section className="dash-card"><div className="account-actions"><button className="dash-button admin-primary" disabled={busy || !dirty}>{busy ? "Opslaan…" : "Wijzigingen opslaan"}</button><button type="button" className="dash-button" disabled={busy || !dirty} onClick={() => { setForm(initial); setError(""); setNotice(""); }}>Herstellen</button></div></section>
+    <div className="account-actions"><button className="dash-button admin-primary" disabled={busy || !dirty}>{busy ? "Opslaan…" : "Wijzigingen opslaan"}</button><button type="button" className="dash-button" disabled={busy || !dirty} onClick={() => { setForm(initial); setError(""); setNotice(""); }}>Herstellen</button><Link className="admin-text-button" to="/privacy">Lees wat we met je gegevens doen</Link></div>
   </fieldset>{error && <p className="admin-warning" role="alert">{error}</p>}{notice && <p className="admin-notice" role="status">{notice}</p>}</form><WeeklyMail profile={profile} onSaved={onSaved} /><DeleteAccount /></>;
 }
 

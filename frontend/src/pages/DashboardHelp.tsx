@@ -3,8 +3,9 @@ import { CircleHelp, X } from "lucide-react";
 
 const help: Record<string, readonly string[]> = {
   "/dashboard": [
-    "Open bij ‘Nog doen’ de eerste bon die je moet controleren.",
-    "Onder ‘Cijfers en export’ vind je de bedragen en download je gecontroleerde bonnen met de originele bestanden.",
+    "Bovenaan staat hoeveel bonnen je nog moet controleren. Je opent meteen de eerste.",
+    "De bedragen tellen alleen gecontroleerde bonnen in de gekozen periode. Met ‘Exporteren’ download je die bonnen met de originele bestanden.",
+    "De btw op je bonnen is niet automatisch aftrekbaar.",
   ],
   "/dashboard/upload": [
     "Kies bestanden, maak een foto of sleep bonnen naar het uploadvak. Gebruik één bon per bestand.",
@@ -47,13 +48,13 @@ export default function DashboardHelp({ path, title }: { path: string; title: st
   if (!lines) return null;
 
   return <>
-    <button className="dash-button dash-help-trigger" type="button" aria-label={`Hulp bij ${title}`} title={`Hulp bij ${title}`} aria-haspopup="dialog" onClick={() => panel.current?.showModal()}>
+    <button className="dash-icon-button" type="button" aria-label={`Hulp bij ${title}`} title={`Hulp bij ${title}`} aria-haspopup="dialog" onClick={() => panel.current?.showModal()}>
       <CircleHelp size={20} aria-hidden="true" />
     </button>
     <dialog className="dash-help" ref={panel} aria-labelledby={titleId}>
       <div className="dash-help-heading">
         <h2 id={titleId}>Hulp bij {title}</h2>
-        <form method="dialog"><button className="dash-button dash-help-close" aria-label="Hulp sluiten"><X size={18} aria-hidden="true" /></button></form>
+        <form method="dialog"><button className="dash-icon-button" aria-label="Hulp sluiten"><X size={18} aria-hidden="true" /></button></form>
       </div>
       {lines.map(line => <p key={line}>{line}</p>)}
     </dialog>

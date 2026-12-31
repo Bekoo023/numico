@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, Download, ChevronLeft, ChevronRight, FileText, ReceiptText, Search, Upload, Wallet } from "lucide-react";
+import { Camera, Download, ChevronLeft, ChevronRight, ReceiptText, Search, Upload } from "lucide-react";
 import { errorMessage, money, statusLabels, useAdministrationApi } from "./api";
 import type { Receipt, ReceiptResponse, RuleOffer } from "./api";
 import RuleOffers from "./RuleOffers";
 import ReceiptEditor from "./ReceiptEditor";
 import PeriodFilter from "./PeriodFilter";
 import OverviewActivity from "./OverviewActivity";
+import OverviewFigures from "./OverviewFigures";
 import ReceiptStatus from "./ReceiptStatus";
 import BulkUpload, { BATCH_LIMIT } from "./BulkUpload";
 import EmailInbox from "./EmailInbox";
@@ -14,7 +15,6 @@ import QuarterPackage from "./QuarterPackage";
 import ReviewList from "./ReviewList";
 import type { ReviewReason } from "./ReviewList";
 import { Link, useSearchParams } from "react-router-dom";
-import "./administration.css";
 
 // A failed or stuck background extraction, carrying the receipt as the server last reported it.
 class ExtractionError extends Error {
@@ -30,7 +30,6 @@ export default function Administration({ refresh, view }: { refresh: number; vie
   const [snapshot, setSnapshot] = useState<{ data: ReceiptResponse; from: string; to: string } | null>(null);
   const data = snapshot?.data ?? null;
   const [loading, setLoading] = useState(true);
-  const [figuresOpen, setFiguresOpen] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [revision, setRevision] = useState(0);
@@ -83,7 +82,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
 
   useEffect(() => { const timer = setTimeout(() => { setQuery(search); setPage(1); }, 250); return () => clearTimeout(timer); }, [search]);
   useEffect(() => {
-    if (invalidDates || (view === "overview" && !figuresOpen)) return;
+    if (invalidDates) return;
     const controller = new AbortController();
     const params = new URLSearchParams({ page: String(page), search: query, status });
     if (from) params.set("from", from);
@@ -96,7 +95,7 @@ export default function Administration({ refresh, view }: { refresh: number; vie
     }).catch(error => { if (!controller.signal.aborted) setError(errorMessage(error)); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [api, page, query, status, from, to, revision, refresh, invalidDates, attention, undated, view, figuresOpen]);
+  }, [api, page, query, status, from, to, revision, refresh, invalidDates, attention, undated]);
 
   // With background extraction the server answers 202: poll until the receipt leaves "processing".
   async function waitForExtraction(receipt: Receipt) {
@@ -148,8 +147,6 @@ export default function Administration({ refresh, view }: { refresh: number; vie
     } catch (error) { setUploadStep(0); setNotice(errorMessage(error)); }
     finally { setUploading(false); setUploadStatus(""); }
   }
-  const summary = data?.summary;
-  const euro = summary?.currencies.find(item => item.currency === "EUR");
   const stale = loading || Boolean(error) || invalidDates;
   const receiptPage = stale ? undefined : data?.receipts;
   const filtered = Boolean(query || status || from || to || attention || undated);
@@ -159,25 +156,11 @@ export default function Administration({ refresh, view }: { refresh: number; vie
 
   return <>
     {view === "overview" && <OverviewActivity revision={revision + refresh} onOpen={({ receipt, reasons }) => { setSelectedReasons(reasons); setSelected(receipt); }} />}
-    {view === "overview" && <details className="overview-details" onToggle={event => setFiguresOpen(event.currentTarget.open)}>
-      <summary>Cijfers en export</summary>
-      {figuresOpen && filterAndExport}
-      {figuresOpen && invalidDates && <p className="admin-warning" role="alert">De einddatum moet op of na de begindatum liggen.</p>}
-      {figuresOpen && error && <p className="admin-warning" role="alert">{error} <button onClick={reload}>Opnieuw proberen</button></p>}
-      {figuresOpen && !stale && data && <>
-        <section className="dash-stats overview-figures" aria-label="Administratiecijfers">
-          <article className="dash-stat dash-stat-featured"><div className="dash-stat-top"><span>Uitgaven inclusief btw</span><span className="dash-icon"><Wallet size={20} /></span></div><strong className="dash-stat-value admin-money">{money(euro?.total_cents ?? 0)}</strong><div className="dash-stat-foot">Gecontroleerde bonnen · EUR</div></article>
-          <article className="dash-stat"><div className="dash-stat-top"><span>Btw op je bonnen</span><span className="dash-icon mint"><ReceiptText size={20} /></span></div><strong className="dash-stat-value admin-money">{money(euro?.vat_cents ?? 0)}</strong><div className="dash-stat-foot">Vermelde btw · niet automatisch aftrekbaar</div></article>
-          <article className="dash-stat"><div className="dash-stat-top"><span>Bonnetjes</span><span className="dash-icon lavender"><FileText size={20} /></span></div><strong className="dash-stat-value">{summary?.count}</strong><div className="dash-stat-foot">{summary?.confirmed ?? "—"} gecontroleerd in deze periode</div></article>
-        </section>
-        {summary?.currencies.filter(item => item.currency !== "EUR").map(item => <p className="admin-currency-note" key={item.currency}>{item.currency}: {money(item.total_cents, item.currency)} uitgaven · {money(item.vat_cents, item.currency)} btw.</p>)}
-        {(from || to) && !!summary?.undated && <p className="admin-currency-note"><Link to="/dashboard/bonnetjes?undated=1">{summary.undated} {summary.undated === 1 ? "bon" : "bonnen"} zonder datum</Link></p>}
-      </>}
-      {figuresOpen && loading && !invalidDates && !error && <p className="dash-muted" role="status">Cijfers ophalen…</p>}
-    </details>}
+    {view === "overview" && filterAndExport}
     {view === "receipts" && filterAndExport}
-    {view !== "overview" && invalidDates && <p className="admin-warning" role="alert">De einddatum moet op of na de begindatum liggen.</p>}
-    {view !== "overview" && error && <p className="admin-warning" role="alert">{error} <button onClick={reload}>Opnieuw proberen</button></p>}
+    {invalidDates && <p className="admin-warning" role="alert">De einddatum moet op of na de begindatum liggen.</p>}
+    {error && <p className="admin-warning" role="alert">{error} <button onClick={reload}>Opnieuw proberen</button></p>}
+    {view === "overview" && !error && !invalidDates && <OverviewFigures data={data} stale={stale} onOpen={receipt => { setSelectedReasons([]); setSelected(receipt); }} />}
     {view === "upload" && <section className="admin-upload dash-card" id="upload" onDragOver={e => { e.preventDefault(); setDragging(true); }} onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }} onDrop={e => { e.preventDefault(); setDragging(false); if (!uploading) chooseFiles(e.dataTransfer.files); }} data-dragging={dragging}>
       <span className="admin-upload-icon"><Upload size={27} /></span><div><h2>{uploading ? "Je bonnetje wordt verwerkt" : "Upload je bonnen"}</h2>{uploading && <p>{uploadStatus}</p>}<span>JPG, PNG, WebP of PDF · maximaal {uploadLimitLabel} MB per bestand · {BATCH_LIMIT} tegelijk</span></div><button className="dash-button admin-primary" onClick={() => input.current?.click()} disabled={uploading}><Upload size={16} />{uploading ? "Bezig…" : "Bonnetjes kiezen"}</button><input className="admin-sr-only" type="file" multiple tabIndex={-1} ref={input} accept="image/jpeg,image/png,image/webp,application/pdf" aria-label="Bonnetjes kiezen" onChange={e => { const files = Array.from(e.target.files ?? []); e.target.value = ""; chooseFiles(files); }} />
       <button className="dash-button" onClick={() => camera.current?.click()} disabled={uploading}><Camera size={18} />Foto maken</button>
@@ -194,14 +177,14 @@ export default function Administration({ refresh, view }: { refresh: number; vie
 
     {view === "review" && <ReviewList revision={revision + refresh} onOpen={(receipt, reasons) => { setSelectedReasons(reasons); setSelected(receipt); }} onOpenId={id => { setSelectedReasons([]); void openReceipt(id); }} onApproved={(message, asked) => { setNotice(message); setOffers(asked); reload(); requestAnimationFrame(() => feedback.current?.scrollIntoView({ block: "start" })); }} />}
     {view === "receipts" && <QuarterPackage revision={revision + refresh} onDownloaded={reload} />}
-    {view === "receipts" && <section className="dash-card admin-receipts" id="receipts"><div className="dash-section-heading"><div><h2>Bonnetjes</h2></div><span className="dash-tag">{receiptPage ? `${receiptPage.total} ${receiptPage.total === 1 ? "resultaat" : "resultaten"}` : "—"}</span></div>
+    {view === "receipts" && <section className="dash-card admin-receipts" id="receipts" aria-label="Je bonnen">
       <div className="admin-toolbar"><label className="admin-search"><Search size={16} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Zoek leverancier of bestandsnaam…" aria-label="Bonnetjes zoeken" maxLength={255} /></label><label><span className="admin-sr-only">Status filteren</span><select aria-label="Status filteren" value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">Alle statussen</option>{Object.entries(statusLabels).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label></div>
       {(attention || undated) && <div className="active-filters">{attention && <button className="dash-button" onClick={() => { setAttention(false); setPage(1); }}>Nog controleren ×</button>}{undated && <button className="dash-button" onClick={() => { setUndated(false); setPage(1); }}>Zonder datum ×</button>}</div>}
       <div className="admin-table-wrap" aria-busy={loading} tabIndex={0} role="region" aria-label="Bonnetjes, horizontaal schuiven voor meer kolommen"><table className="admin-table"><thead><tr><th>Leverancier</th><th>Datum</th><th>Bedrag</th><th>Btw</th><th>Status</th><th><span className="admin-sr-only">Acties</span></th></tr></thead><tbody>
         {receiptPage?.data.map(receipt => <tr key={receipt.id}><td><button className="receipt-vendor-button" onClick={() => setSelected(receipt)}>{receipt.vendor || receipt.original_name}</button><span>#{receipt.id} · {receipt.category || "Nog geen categorie"}</span></td><td data-label="Datum">{receipt.receipt_date ? new Date(`${receipt.receipt_date.slice(0, 10)}T12:00:00`).toLocaleDateString("nl-NL") : "—"}</td><td data-label="Totaal">{receipt.currency ? money(receipt.total_cents, receipt.currency) : "—"}</td><td data-label="Btw">{receipt.currency ? money(receipt.vat_cents, receipt.currency) : "—"}</td><td data-label="Status"><ReceiptStatus status={receipt.status} /></td><td><button className="admin-text-button" onClick={() => setSelected(receipt)}>{receipt.status === "confirmed" ? "Bekijken" : "Controleren"}</button></td></tr>)}
         {!receiptPage?.data.length && <tr><td colSpan={6}><div className="admin-empty"><ReceiptText size={30} /><h3>{emptyHeading}</h3>{receiptPage && (filtered ? <p>Pas je zoekopdracht of filters aan.</p> : <Link to="/dashboard/upload" className="admin-text-button">Upload je eerste bon</Link>)}</div></td></tr>}
       </tbody></table></div>
-      <div className="admin-pagination"><span>{receiptPage ? `Pagina ${receiptPage.current_page} van ${receiptPage.last_page}` : ""}</span><div><button className="dash-button" aria-label="Vorige pagina" disabled={!receiptPage || page <= 1} onClick={() => setPage(value => value - 1)}><ChevronLeft size={16} /></button><button className="dash-button" aria-label="Volgende pagina" disabled={!receiptPage || page >= receiptPage.last_page} onClick={() => setPage(value => value + 1)}><ChevronRight size={16} /></button></div></div>
+      <div className="admin-pagination"><span>{receiptPage ? `${receiptPage.total} ${receiptPage.total === 1 ? "bon" : "bonnen"} · pagina ${receiptPage.current_page} van ${receiptPage.last_page}` : ""}</span><div><button className="dash-button" aria-label="Vorige pagina" disabled={!receiptPage || page <= 1} onClick={() => setPage(value => value - 1)}><ChevronLeft size={16} /></button><button className="dash-button" aria-label="Volgende pagina" disabled={!receiptPage || page >= receiptPage.last_page} onClick={() => setPage(value => value + 1)}><ChevronRight size={16} /></button></div></div>
     </section>
     }
     {view === "receipts" && <ExportHistory revision={revision + refresh} />}

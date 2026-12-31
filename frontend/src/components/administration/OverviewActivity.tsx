@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAdministrationApi } from "./api";
 import type { ReviewResponse } from "./ReviewList";
@@ -33,19 +33,15 @@ export default function OverviewActivity({ revision, onOpen }: { revision: numbe
     return () => { controller.abort(); clearTimeout(next); };
   }, [api, key]);
 
-  return <section className="dash-card overview-work" aria-labelledby="overview-work-title">
-    <h2 id="overview-work-title">Nog doen</h2>
-    {!current && <p className="dash-muted" role="status">Bonnen ophalen…</p>}
-    {current?.failed && <p className="admin-warning" role="alert">Kon de bonnen niet ophalen. <button onClick={() => setAttempt(n => n + 1)}>Opnieuw proberen</button></p>}
-    {data && <>
-      {data.total > 0 && <div className="overview-work-row">
-        {first
-          ? <button className="dash-button" onClick={() => onOpen(first)}>{data.total}{data.truncated ? "+" : ""} {data.total === 1 ? "bon" : "bonnen"} controleren <ArrowRight size={16} aria-hidden="true" /></button>
-          : <Link className="dash-button" to="/dashboard/controleren">Bonnen controleren <ArrowRight size={16} aria-hidden="true" /></Link>}
-        {data.total > 1 && <Link className="admin-text-button" to="/dashboard/controleren">Bekijk alle</Link>}
-      </div>}
-      {data.processing > 0 && <p className="dash-muted" role="status">{data.processing} {data.processing === 1 ? "bon wordt" : "bonnen worden"} uitgelezen.</p>}
-      {!data.processing && !data.total && <p className="overview-work-done" role="status"><Check size={17} aria-hidden="true" /> Je bent bij met je bonnen.</p>}
-    </>}
+  if (current?.failed) return <p className="admin-warning" role="alert">Kon de bonnen niet ophalen. <button onClick={() => setAttempt(n => n + 1)}>Opnieuw proberen</button></p>;
+  const reading = data?.processing ? `${data.processing} ${data.processing === 1 ? "bon wordt" : "bonnen worden"} uitgelezen.` : "";
+  return <section className={`overview-work${data?.total ? " has-work" : ""}`} aria-label="Nog doen" aria-busy={!data}>
+    {!data ? <p role="status">Bonnen ophalen…</p> : data.total > 0 ? <>
+      <div><h2>{data.total}{data.truncated ? "+" : ""} {data.total === 1 ? "bon" : "bonnen"} om te controleren</h2>{reading && <p role="status">{reading}</p>}</div>
+      {data.total > 1 && <Link className="overview-work-all" to="/dashboard/controleren">Bekijk alle</Link>}
+      {first
+        ? <button className="dash-button" onClick={() => onOpen(first)}>Nu controleren</button>
+        : <Link className="dash-button" to="/dashboard/controleren">Nu controleren</Link>}
+    </> : <p role="status">{reading || <><Check size={18} aria-hidden="true" />Je bent bij met je bonnen.</>}</p>}
   </section>;
 }

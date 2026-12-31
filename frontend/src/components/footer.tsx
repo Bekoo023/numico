@@ -1,6 +1,12 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight } from "lucide-react";
 import { Brand } from "./header";
+
 export default function Footer() {
-  return <footer className="site-footer"><div className="container"><div className="footer-top"><div><Brand /></div><div className="footer-links"><strong>Numico</strong><Link to="/mogelijkheden">Mogelijkheden</Link><Link to="/prijzen">Prijzen</Link><Link to="/privacy">Privacy</Link></div><div className="footer-links"><strong>Account</strong><Link to="/login">Inloggen</Link><Link to="/register">Account aanmaken <ArrowUpRight size={14} /></Link><Link to="/dashboard">Dashboard</Link></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} Numico</span></div></div></footer>;
+  return <footer className="site-footer"><div className="container footer-inner">
+    <Brand />
+    <nav className="footer-links" aria-label="Voettekst">
+      <Link to="/mogelijkheden">Mogelijkheden</Link><Link to="/prijzen">Prijzen</Link><Link to="/privacy">Privacy</Link><Link to="/login">Inloggen</Link>
+    </nav>
+    <span>© {new Date().getFullYear()} Numico</span>
+  </div></footer>;
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { Pause, Play, Plus, Sparkles } from "lucide-react";
+import { Pause, Play, Plus } from "lucide-react";
 import AutopilotCard from "./AutopilotCard";
 import type { AutopilotState } from "./AutopilotCard";
 import { errorMessage, jsonRequest, money, toCents, useAdministrationApi } from "./api";
@@ -104,7 +104,7 @@ export default function Rules({ refresh }: { refresh: number }) {
     {loadError && <p className="admin-warning" role="alert">{loadError}</p>}
 
     {!!data?.candidates.length && <section className="dash-card rules-candidates" aria-label="Voorgestelde regels">
-      <div className="dash-section-heading"><div><h2><Sparkles size={17} aria-hidden="true" /> Voorgesteld uit je bonnen</h2></div></div>
+      <div className="dash-section-heading"><div><h2>Voorgesteld uit je bonnen</h2></div></div>
       <ul className="bulk-upload-list">{data.candidates.map(candidate => <li key={candidate.vendor_key}>
         <span className="bulk-upload-name"><strong>{candidate.vendor_name}</strong> → {candidate.category}<span className="review-meta">{candidate.receipts} bonnen op rij{candidate.max_seen_cents !== null && ` · hoogste bedrag ${money(candidate.max_seen_cents)}`}</span></span>
         <span className="bulk-upload-actions"><button className="dash-button" onClick={() => takeCandidate(candidate)}>Overnemen</button></span>

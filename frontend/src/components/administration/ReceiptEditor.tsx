@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Check, Download, RefreshCw, Undo2, X } from "lucide-react";
 import { errorMessage, jsonRequest, statusLabels, toCents, useAdministrationApi } from "./api";
@@ -73,7 +73,7 @@ export default function ReceiptEditor({ receipt, reasons = [], onClose, onSaved,
     try { await onExtract(receipt); } catch (error) { setError(errorMessage(error)); } finally { setBusy(false); }
   }
   return <dialog ref={dialog} className="admin-dialog" onCancel={event => { event.preventDefault(); closeEditor(); }} aria-labelledby="receipt-title">
-    <div className="admin-dialog-heading"><div><p className="dash-eyebrow">BON #{receipt.id} · {statusLabels[receipt.status]}</p><h2 id="receipt-title">Controleer je bonnetje</h2></div><button className="admin-icon-button" onClick={closeEditor} disabled={busy} aria-label="Sluiten"><X size={20} /></button></div>
+    <div className="admin-dialog-heading"><div><p className="dash-muted">Bon #{receipt.id} · {statusLabels[receipt.status]}</p><h2 id="receipt-title">Controleer je bonnetje</h2></div><button className="admin-icon-button" onClick={closeEditor} disabled={busy} aria-label="Sluiten"><X size={20} /></button></div>
     <div className="admin-editor-grid"><div className="admin-preview">
       {preview ? <>{receipt.mime === "application/pdf" ? <iframe src={preview} title="Originele bon" /> : <img src={preview} alt="Origineel geüpload bonnetje" />}<a className="dash-button" href={preview} download={receipt.original_name}><Download size={15} />Origineel downloaden</a></> : <div><p role="status">{previewError || "Origineel ophalen…"}</p>{previewError && <button type="button" className="dash-button" onClick={() => { setPreviewError(""); setPreviewAttempt(attempt => attempt + 1); }}><RefreshCw size={15} />Origineel opnieuw ophalen</button>}</div>}
     </div><form onSubmit={save} className="admin-form">

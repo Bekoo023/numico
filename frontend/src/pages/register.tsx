@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Check } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { API_BASE, MIN_PASSWORD_LENGTH } from "../components/administration/api";
 const initialForm = { voornaam: "", achternaam: "", email: "", password: "", password_confirmation: "", bedrijfsnaam: "", kvk_nummer: "" };
@@ -71,6 +70,6 @@ export default function Register() {
     {step === 2 && <>{field("bedrijfsnaam", "Bedrijfsnaam", "text", false, "organization")}{field("kvk_nummer", "KVK-nummer · 8 cijfers")}</>}
     {step === 3 && <dl className="auth-review"><div><dt>Naam</dt><dd>{form.voornaam} {form.achternaam}</dd></div><div><dt>E-mailadres</dt><dd>{form.email}</dd></div><div><dt>Bedrijf</dt><dd>{form.bedrijfsnaam || "Niet ingevuld"}</dd></div><div><dt>KVK-nummer</dt><dd>{form.kvk_nummer || "Niet ingevuld"}</dd></div></dl>}
     {step === 3 && <p className="auth-hint"><Link to="/privacy" target="_blank">Privacyverklaring</Link></p>}
-    <div className="auth-actions">{step > 1 && <button type="button" className="button button-secondary" disabled={loading} onClick={() => { setStep(step - 1); setError(null); }}>Vorige</button>}<button className="button" type="submit" disabled={loading}>{loading ? "Account aanmaken…" : step === 3 ? "Account aanmaken" : "Volgende stap"}{step === 3 ? <Check size={17} /> : <ArrowRight size={17} />}</button></div>
+    <div className="auth-actions">{step > 1 && <button type="button" className="button button-secondary" disabled={loading} onClick={() => { setStep(step - 1); setError(null); }}>Vorige</button>}<button className="button" type="submit" disabled={loading}>{loading ? "Account aanmaken…" : step === 3 ? "Account aanmaken" : "Volgende stap"}</button></div>
     </form><div className="auth-bottom">Al een account? <Link to="/login">Log in</Link></div></div></section>;
 }

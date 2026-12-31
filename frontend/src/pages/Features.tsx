@@ -10,7 +10,7 @@ const features = [
 export default function Features() {
   return <section className="section container public-subpage features-page">
     <header className="public-page-heading"><h1>Mogelijkheden</h1></header>
-    <ul className="capability-list">{features.map(({ title, icon: Icon, text, detail }) => <li key={title}>
+    <ul className="capability-list">{features.map(({ title, icon: Icon, text, detail }) => <li key={title} data-reveal>
       <Icon size={22} aria-hidden="true" />
       <div><h2>{title}</h2><p>{text}</p>{detail && <p className="capability-detail">{detail}</p>}</div>
     </li>)}</ul>
