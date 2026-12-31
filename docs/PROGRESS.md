@@ -254,6 +254,15 @@ Nieuwe stijl (branch `feature/nieuwe-stijl`, op verzoek van de eigenaar):
 - [x] Productietest 31 dec met een tijdelijk e2e-account en voorbeeldbonnen (geen AI-aanroepen): registreren, bon controleren, bankimport met koppelvoorstel, export en kwartaalpakket (200), zonder login 401, 390 px zonder overloop, account verwijderd; 2 gebruikers en totalen gelijk
 - [ ] **(eigenaar)** Backend, database en cache staan sinds 31 dec uit. Weer aan? Zet dan `SIGNUPS_OPEN` in `frontend/src/components/administration/api.ts` op `true`, zodat registreren terugkomt
 
+Vragenlijst en kleiner menu (branch `feature/vragenlijst`, op verzoek van de eigenaar):
+
+- [x] Eén vraag tegelijk op het overzicht (bon goedkeuren, betaling koppelen, missende bon, vaste categorie), met Later en Ongedaan maken; bestaande endpoints, geen automatische bevestiging
+- [x] Menu met alleen Overzicht en Bonnen; Bank als tab bij Bonnen, Regels als tab bij Mijn account, assistent verborgen in menu en op de website; oude adressen en maillinks werken nog
+- [x] Browsertest 31 dec (headless Chrome, nagebootste API): alle soorten vragen, foutmelding, Later en Ongedaan maken op 1440 en 390 px zonder overloop; acht dashboardpagina's met juiste titel en gemarkeerd menu
+- [x] Test 31 dec met de echte backend op een tijdelijke lokale SQLite-database (OpenAI geblokkeerd): goedkeuren met koppeling, terugdraaien, betaling kiezen, bon aanvullen, "nooit nodig" en een bon toevoegen vanuit de vraag
+- [x] Controle 31 dec: 213 backendtests gedraaid, 212 geslaagd (1 bekende Windows-test); lint en build groen; audits schoon; geen migratie
+- [ ] Bekeken en goedgekeurd door de eigenaar, daarna live
+
 Fase 7b en 7c:
 
 - [ ] Criteria gehaald (≥ 100 voorstellen, ≥ 99 juist, ≥ 10 op rij per regel) — **anders blijft de pilot in voorstelmodus**

@@ -89,4 +89,12 @@ return [
             'Ondernemers zien hun cijfers, laatste bonnen en uitgaven per categorie meteen op het overzicht.',
         ],
     ],
+    '2026-12-vragen-en-klein-menu' => [
+        'title' => 'Eén vraag tegelijk en een kleiner menu',
+        'items' => [
+            'Op het overzicht stelt Numico één vraag tegelijk: klopt deze bon, hoort hij bij deze betaling, heb je hier een bon van? Een verkeerde klik op een bon is meteen terug te draaien.',
+            'Het menu heeft nog twee onderdelen: Overzicht en Bonnen. Bank staat bij Bonnen en Regels staat bij Mijn account.',
+            'De assistent is voorlopig uit het menu en van de website gehaald. De pagina zelf bestaat nog.',
+        ],
+    ],
 ];
