@@ -9,7 +9,7 @@ export const pages = publicPages.map(({ path, Page, title, description }) => ({
   path,
   url: origin + path,
   head: renderToStaticMarkup(<>
-    <title>{title} | Numico</title>
+    <title>{title + " | Numico"}</title>
     <meta data-seo="" name="description" content={description} />
     <link data-seo="" rel="canonical" href={origin + path} />
     {path === "/" && <script data-seo="" type="application/ld+json">{siteSchema}</script>}

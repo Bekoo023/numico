@@ -273,3 +273,9 @@ Fase 7b en 7c:
 - [ ] Tijdwinst t.o.v. nulmeting gerapporteerd
 - [ ] Besluit over prijs en betaald abonnement
 - [ ] Foutenoverzicht en verbeterlijst
+
+## Vindbaarheid van de openbare website (1 januari 2027)
+
+- De Vite-build maakt statische HTML voor de homepage, mogelijkheden, prijzen en privacy. De controle in `frontend/scripts/prerender.mjs` draait bij `npm run build` en controleert onder meer titels, koppen, canonieke adressen en de openbare routes.
+- In de Vercel-preview zijn de sitemap, robots.txt en de vier openbare pagina’s opgehaald (HTTP 200). Login en dashboard bevatten `noindex`. Een onbekend adres geeft HTTP 404. De preview zelf heeft een extra noindex-header van Vercel.
+- [ ] Controleer na publicatie op mynumico.com dat de vier pagina’s zonder noindex-header bereikbaar zijn. Verifieer het domein in Google Search Console, dien https://mynumico.com/sitemap.xml in en controleer de homepage met URL-inspectie.

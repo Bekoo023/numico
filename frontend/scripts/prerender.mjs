@@ -29,6 +29,7 @@ for (const { path, url, head, body } of pages) {
   const file = path === "/" ? "index.html" : path.slice(1) + ".html";
   if (path !== "/") assert.equal(rewrites.find(rule => rule.source === path)?.destination, "/" + file);
   const html = template.replace(title, () => head).replace(root, () => '<div id="root">' + body + '</div>');
+  assert.match(html, /<title>[^<]+ \| Numico<\/title>/, path);
   assert.equal(html.match(/<h1\b/g)?.length, 1, path);
   assert.equal(html.match(/rel="canonical"/g)?.length, 1, path);
   assert.ok(html.includes('href="' + url + '"') && !html.includes("noindex"), path);
