@@ -38,6 +38,16 @@
 }
 @media (max-width: 800px) {
   .hero { min-height: calc(100svh - 66px); justify-content: flex-start; padding-top: 5vh; }
+  /* Keep the falling receipts below the copy, even when the text wraps. */
+  .hero-copy { position: relative; isolation: isolate; width: 100%; margin-bottom: 36svh; }
+  .hero-copy::before {
+    content: "";
+    position: absolute;
+    inset: -20svh -10vw -48px;
+    z-index: -1;
+    background: linear-gradient(var(--desk) calc(100% - 48px), transparent);
+    pointer-events: none;
+  }
   .hero h1 { font-size: clamp(42px, 13vw, 76px); }
   .hero p { margin: 18px 0 24px; }
   .story-step { min-height: 118svh; align-items: end; padding-bottom: 12svh; }

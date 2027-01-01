@@ -44,6 +44,17 @@ function CheckedList() {
 }
 
 export default function Home() {
+  const story = useRef<HTMLElement>(null);
+  function showStory() {
+    const first = story.current?.querySelector<HTMLElement>("[data-story-step]");
+    if (!first) return;
+    first.focus({ preventScroll: true });
+    first.scrollIntoView({
+      block: "center",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }
+
   const { hash, search } = useLocation();
   if (hash === "#how-it-works" || hash === "#features") {
     return <Navigate to={{ pathname: "/mogelijkheden", search }} replace />;
@@ -51,13 +62,15 @@ export default function Home() {
 
   return <>
     <section className="hero container">
-      <h1>Je bonnen<br />en uitgaven<br />bij elkaar</h1>
-      <p>Maak een foto van je bon. Numico leest hem uit, jij controleert de bedragen.</p>
-      <SignupLink className="button button-large" />
+      <div className="hero-copy">
+        <h1>Je bonnen<br />en uitgaven<br />bij elkaar</h1>
+        <p>Maak een foto van je bon. Numico leest hem uit, jij controleert de bedragen.</p>
+        <button type="button" className="button button-large" onClick={showStory}>Bekijk hoe het werkt</button>
+      </div>
     </section>
 
-    <section className="story container" aria-label="Zo werkt het">
-      {steps.map(({ title, text }) => <div className="story-step" key={title} data-story-step>
+    <section ref={story} className="story container" aria-label="Zo werkt het">
+      {steps.map(({ title, text }) => <div className="story-step" key={title} tabIndex={-1} data-story-step>
         <div className="story-copy"><h2>{title}</h2><p>{text}</p></div>
       </div>)}
     </section>
