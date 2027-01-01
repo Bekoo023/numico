@@ -279,3 +279,11 @@ Fase 7b en 7c:
 - De Vite-build maakt statische HTML voor de homepage, mogelijkheden, prijzen en privacy. De controle in `frontend/scripts/prerender.mjs` draait bij `npm run build` en controleert onder meer titels, koppen, canonieke adressen en de openbare routes.
 - In de Vercel-preview zijn de sitemap, robots.txt en de vier openbare pagina’s opgehaald (HTTP 200). Login en dashboard bevatten `noindex`. Een onbekend adres geeft HTTP 404. De preview zelf heeft een extra noindex-header van Vercel.
 - [ ] Controleer na publicatie op mynumico.com dat de vier pagina’s zonder noindex-header bereikbaar zijn. Verifieer het domein in Google Search Console, dien https://mynumico.com/sitemap.xml in en controleer de homepage met URL-inspectie.
+
+Vervolg op 1 januari 2027, op verzoek van de eigenaar:
+
+- [x] Drie uitlegpagina’s: `/bonnetjes-scannen-zzp`, `/bonnen-digitaal-bewaren` en `/bonnen-aanleveren-boekhouder`, met links in de voettekst en in de sitemap. De controle in `prerender.mjs` slaagt voor zeven pagina’s.
+- [x] Open Graph-tags en deelafbeelding op alle openbare pagina’s, gecontroleerd in `prerender.mjs`.
+- [x] Dashboard apart geladen: hoofdbundel van 117 naar 88 kB (gzip). Berekende stijlen van alle elementen op zeven dashboardpagina’s gelijk aan de vorige versie (headless Chrome, 1280 px, nagebootste API).
+- [x] Maillink voor wie bericht wil als aanmelden weer kan. `SIGNUPS_OPEN` blijft `false` zolang de backend uit staat.
+- [ ] **(eigenaar)** Domein verifiëren in Google Search Console en de sitemap indienen.

@@ -52,7 +52,7 @@ export default function Home() {
   return <>
     <section className="hero container">
       <h1>Je bonnen<br />en uitgaven<br />bij elkaar</h1>
-      <p>Maak een foto van je bon. Numico leest hem uit, jij controleert de bedragen.</p>
+      <p>Scan de bonnetjes voor je zzp-boekhouding met je telefoon. Numico leest ze uit, jij controleert de bedragen.</p>
       <SignupLink className="button button-large" />
     </section>
 

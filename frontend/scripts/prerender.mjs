@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile, writeFile } from "node:fs/promises";
+import { access, readFile, writeFile } from "node:fs/promises";
 import { build } from "vite";
 
 // Only the generated HTML goes to dist. No server runtime is needed on Vercel.
@@ -24,6 +24,7 @@ assert.ok(template.includes(title) && template.includes(root), "Vite HTML templa
 const app = template.replace(title, title + '<meta data-seo name="robots" content="noindex">');
 await save("app.html", app);
 await save("404.html", app);
+await access("dist/og.png");
 const urls = [];
 for (const { path, url, head, body } of pages) {
   const file = path === "/" ? "index.html" : path.slice(1) + ".html";
@@ -34,6 +35,7 @@ for (const { path, url, head, body } of pages) {
   assert.equal(html.match(/rel="canonical"/g)?.length, 1, path);
   assert.ok(html.includes('href="' + url + '"') && !html.includes("noindex"), path);
   assert.ok(html.includes('name="description"') && html.includes('href="/mogelijkheden"'), path);
+  assert.ok(html.includes('property="og:image" content="' + new URL("/og.png", url).href + '"'), path);
   if (path === "/") {
     const schema = html.match(/<script[^>]*type="application\/ld\+json"[^>]*>(.*?)<\/script>/)?.[1];
     assert.equal(JSON.parse(schema).url, url);
@@ -41,7 +43,7 @@ for (const { path, url, head, body } of pages) {
   await save(file, html);
   urls.push(url);
 }
-assert.deepEqual(urls.map(url => new URL(url).pathname).sort(), ["/", "/mogelijkheden", "/prijzen", "/privacy"]);
+assert.deepEqual(urls.map(url => new URL(url).pathname).sort(), ["/", "/bonnen-aanleveren-boekhouder", "/bonnen-digitaal-bewaren", "/bonnetjes-scannen-zzp", "/mogelijkheden", "/prijzen", "/privacy"]);
 for (const { source, destination } of rewrites) {
   if (!pages.some(page => page.path === source)) assert.equal(destination, "/app.html", source);
 }

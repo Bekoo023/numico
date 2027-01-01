@@ -2,7 +2,7 @@ import { publicPages } from "./publicPages";
 
 export const origin = "https://mynumico.com";
 export const siteSchema = JSON.stringify({
-  "@context": "https://schema.org", "@type": "WebSite", name: "Numico",
+  "@context": "https://schema.org", "@type": "WebSite", name: "Numico", alternateName: "mynumico.com",
   url: origin + "/", inLanguage: "nl-NL",
 });
 

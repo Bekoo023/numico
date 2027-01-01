@@ -103,4 +103,13 @@ return [
             'Zoekmachines kunnen de vier openbare pagina’s direct lezen. De sitemap verwijst alleen naar die pagina’s.',
         ],
     ],
+    '2027-01-deelvoorbeeld' => [
+        'title' => 'Meer openbare pagina’s en een deelvoorbeeld',
+        'items' => [
+            'De homepage en de pagina Mogelijkheden noemen nu bonnetjes scannen en de zzp-boekhouding.',
+            'Er zijn drie pagina’s bij: bonnetjes scannen als zzp’er, bonnen digitaal bewaren en bonnen aanleveren bij je boekhouder.',
+            'Zolang aanmelden dicht is, kunnen bezoekers je mailen om bericht te krijgen als het weer kan.',
+            'Wie een link naar Numico deelt, ziet een afbeelding met titel en uitleg.',
+        ],
+    ],
 ];

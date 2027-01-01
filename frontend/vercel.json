@@ -7,6 +7,9 @@
   "rewrites": [
     { "source": "/mogelijkheden", "destination": "/mogelijkheden.html" },
     { "source": "/prijzen", "destination": "/prijzen.html" },
+    { "source": "/bonnetjes-scannen-zzp", "destination": "/bonnetjes-scannen-zzp.html" },
+    { "source": "/bonnen-digitaal-bewaren", "destination": "/bonnen-digitaal-bewaren.html" },
+    { "source": "/bonnen-aanleveren-boekhouder", "destination": "/bonnen-aanleveren-boekhouder.html" },
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/register", "destination": "/app.html" },
     { "source": "/login", "destination": "/app.html" },

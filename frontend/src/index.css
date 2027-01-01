@@ -70,6 +70,7 @@ a { color: inherit; text-decoration: none; }
 .button-small { min-height: 42px; padding: 8px 16px; }
 .button-large { min-height: 56px; padding: 14px 28px; font-size: 17px; }
 .signup-closed, .hero .signup-closed, .pilot-price .signup-closed { margin: 0; font-size: 17px; font-weight: 600; }
+.signup-closed a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .button-secondary { background: transparent; border-color: var(--field-line); color: var(--ink); }
 .button-secondary:hover:not(:disabled) { background: var(--wash); border-color: var(--ink); }
 .text-link { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--pen); transition: text-underline-offset .18s; }
@@ -112,8 +113,13 @@ a { color: inherit; text-decoration: none; }
 .legal-text h2 { margin: 44px 0 10px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
 .legal-text p { margin: 0 0 14px; }
 .legal-text ul { list-style: disc; margin: 0 0 16px; padding-left: 20px; }
+.legal-text ol { list-style: decimal; margin: 0 0 16px; padding-left: 24px; }
 .legal-text li { margin-bottom: 8px; }
 .legal-text a, .auth-hint a { color: var(--pen); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+
+.guide-page .legal-text h2:first-child { margin-top: 0; }
+.guide-action { margin-top: 48px; }
+.page-loading { padding: 32px; color: var(--soft); }
 
 /* Account pages */
 .auth-page { display: grid; place-items: center; padding-block: clamp(28px, 7vh, 84px); }

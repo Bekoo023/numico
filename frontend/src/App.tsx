@@ -1,15 +1,25 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
 import { publicPages } from "./publicPages";
 import Layout from "./components/layout";
 import Register from "./pages/register";
-import Dashboard, { DashboardAccount, DashboardAdministration, DashboardAssistant, DashboardBank, DashboardRules } from "./pages/dashboard";
 import ProtectedRoute from "./pages/ProtectedRoute";
 import Login from "./pages/login";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import WeeklyMailOff from "./pages/WeeklyMailOff";
 import { API_BASE } from "./components/administration/api";
+
+// A new deployment removes the old file names. Reload once to fetch the current ones.
+const DashboardRoutes = lazy(() => import("./pages/DashboardRoutes").then(module => {
+  sessionStorage.removeItem("dashboard-reload");
+  return module;
+}, error => {
+  if (sessionStorage.getItem("dashboard-reload")) throw error;
+  sessionStorage.setItem("dashboard-reload", "1");
+  window.location.reload();
+  return new Promise<never>(() => {});
+}));
 
 function AccountPage({ children }: { children: React.ReactNode }) {
   // Without a configured API, the static deployment cannot handle account requests.
@@ -43,24 +53,7 @@ const App: React.FC = () => {
             <Route path="wachtwoord-herstellen" element={<AccountPage><ResetPassword /></AccountPage>} />
             <Route path="weekmail-uit" element={<AccountPage><WeeklyMailOff /></AccountPage>} />
             <Route path="*" element={<section className="section container page-heading"><h1>Pagina niet gevonden</h1><Link to="/" className="button">Terug naar de homepage</Link></section>} />
-            <Route
-              path="dashboard"
-              element={
-                <ProtectedRoute>
-                  <Dashboard />
-                </ProtectedRoute>
-              }
-            >
-              <Route index element={<DashboardAdministration view="overview" />} />
-              <Route path="upload" element={<DashboardAdministration view="upload" />} />
-              <Route path="controleren" element={<DashboardAdministration view="review" />} />
-              <Route path="bonnetjes" element={<DashboardAdministration view="receipts" />} />
-              <Route path="bank" element={<DashboardBank />} />
-              <Route path="regels" element={<DashboardRules />} />
-              <Route path="assistent" element={<DashboardAssistant />} />
-              <Route path="account" element={<DashboardAccount />} />
-              <Route path="*" element={<section className="dash-card dash-page"><h2>Pagina niet gevonden</h2><Link to="/dashboard" className="dash-button">Naar overzicht</Link></section>} />
-            </Route>
+            <Route path="dashboard/*" element={<ProtectedRoute><Suspense fallback={<p className="page-loading" role="status">Dashboard laden</p>}><DashboardRoutes /></Suspense></ProtectedRoute>} />
           </Route>
         </Routes>
       </Router>
