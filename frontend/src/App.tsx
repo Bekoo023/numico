@@ -1,9 +1,6 @@
 import React from "react";
 import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation } from "react-router-dom";
-import Home from "./pages/home";
-import Features from "./pages/Features";
-import Pricing from "./pages/pricing";
-import Privacy from "./pages/Privacy";
+import { publicPages } from "./publicPages";
 import Layout from "./components/layout";
 import Register from "./pages/register";
 import Dashboard, { DashboardAccount, DashboardAdministration, DashboardAssistant, DashboardBank, DashboardRules } from "./pages/dashboard";
@@ -37,12 +34,9 @@ const App: React.FC = () => {
       <Router>
         <Routes>
           <Route path="/" element={<Layout />}>
-            <Route index element={<Home />} />
-            <Route path="mogelijkheden" element={<Features />} />
+            {publicPages.map(({ path, Page }) => <Route key={path} path={path} element={<Page />} />)}
             <Route path="demo" element={<Navigate to="/mogelijkheden" replace />} />
-            <Route path="prijzen" element={<Pricing />} />
             <Route path="pricing" element={<LegacyPricing />} />
-            <Route path="privacy" element={<Privacy />} />
             <Route path="register" element={<AccountPage><Register /></AccountPage>} />
             <Route path="login" element={<AccountPage><Login /></AccountPage>} />
             <Route path="wachtwoord-vergeten" element={<AccountPage><ForgotPassword /></AccountPage>} />

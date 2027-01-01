@@ -97,4 +97,10 @@ return [
             'De assistent is voorlopig uit het menu en van de website gehaald. De pagina zelf bestaat nog.',
         ],
     ],
+    '2027-01-openbare-paginas' => [
+        'title' => 'Numico in zoekmachines',
+        'items' => [
+            'Zoekmachines kunnen de vier openbare pagina’s direct lezen. De sitemap verwijst alleen naar die pagina’s.',
+        ],
+    ],
 ];
