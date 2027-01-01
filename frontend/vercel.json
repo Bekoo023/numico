@@ -5,14 +5,14 @@
     { "source": "/pricing", "destination": "/prijzen", "permanent": true }
   ],
   "rewrites": [
-    { "source": "/mogelijkheden", "destination": "/index.html" },
-    { "source": "/prijzen", "destination": "/index.html" },
-    { "source": "/privacy", "destination": "/index.html" },
-    { "source": "/register", "destination": "/index.html" },
-    { "source": "/login", "destination": "/index.html" },
-    { "source": "/wachtwoord-vergeten", "destination": "/index.html" },
-    { "source": "/wachtwoord-herstellen", "destination": "/index.html" },
-    { "source": "/weekmail-uit", "destination": "/index.html" },
-    { "source": "/dashboard/:path*", "destination": "/index.html" }
+    { "source": "/mogelijkheden", "destination": "/mogelijkheden.html" },
+    { "source": "/prijzen", "destination": "/prijzen.html" },
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/register", "destination": "/app.html" },
+    { "source": "/login", "destination": "/app.html" },
+    { "source": "/wachtwoord-vergeten", "destination": "/app.html" },
+    { "source": "/wachtwoord-herstellen", "destination": "/app.html" },
+    { "source": "/weekmail-uit", "destination": "/app.html" },
+    { "source": "/dashboard/:path*", "destination": "/app.html" }
   ]
 }
